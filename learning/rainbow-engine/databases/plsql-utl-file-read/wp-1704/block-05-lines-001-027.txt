@@ -1,0 +1,27 @@
+CREATE OR REPLACE
+PROCEDURE TEST_FILEREAD
+IS
+  read utl_file.file_type;
+  buf varchar2(1022);
+  vDirname VARCHAR2(250);
+BEGIN
+  --/* Open file in 'Read Mode' */
+  vDirname := 'RBWEG_0001';
+  read := utl_file.fopen(vDirname,'test.txt','r');
+  loop
+    begin
+      --/* read the file */
+      utl_file.get_line(read,buf);
+      dbms_output.put_line('data: '||buf);
+    exception
+      --/* end the loop when we come to the end of file */
+      when no_data_found then
+      exit;
+    end;
+  end loop;
+  --/* file close */
+  utl_file.fclose(read);
+EXCEPTION
+  WHEN OTHERS THEN
+    dbms_output.put_line('ER-0000 : Other Exception');
+END TEST_FILEREAD;
