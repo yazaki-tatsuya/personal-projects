@@ -1,0 +1,21 @@
+package application;
+public class JDBCoperator {
+    public static void main(String[] args) {
+        String select = "SELECT * FROM ACCOUNT";
+        ResultSet rs = null;
+        JDBCmanager dbms = new JDBCmanager();
+        try(Connection conn= dbms.getConn();){
+            try(Statement stmt = conn.createStatement();){
+                rs = stmt.executeQuery(select);
+                while(rs.next()) {
+                    System.out.println("ACCOUNT_ID: "+rs.getInt("ACCOUNT_ID"));
+                    System.out.println(", BALANCE: "+rs.getInt("AVAIL_BALANCE"));
+                }
+            }
+        } catch (ClassNotFoundException e2) {
+            e2.printStackTrace();
+        } catch (SQLException e3) {
+            e3.printStackTrace();
+        }
+    }
+}

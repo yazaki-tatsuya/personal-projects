@@ -1,0 +1,29 @@
+public class JDBCmanager {
+    // DB Connection Info/DB接続情報
+    // ① = "HostName"or"IP Address"/「ホスト名」または「IPアドレス」
+    // ② = "Port Numer"/「ポート番号」
+    // ③ = "Net Service Name"/「ネットサービス名」
+    // ④ = "Schema Name"/「スキーマ名」
+    // ⑤ = "Password of Schema"/「スキーマのパスワード」
+    private final String jdbc_url = "jdbc:oracle:thin:@//example.invalid:1521/EXAMPLE";
+    private final String username = "example_user";
+    private final String password = "REPLACE_ME";
+    /* Connect to Database */
+    public Connection getConn() throws ClassNotFoundException, SQLException {
+        Class.forName("oracle.jdbc.driver.OracleDriver");
+        Connection conn = DriverManager.getConnection(jdbc_url, username, password);
+        System.out.println("Database connection success/DBへの接続が完了しました");
+        return conn;
+    }
+    /* End Database Connection */
+    public void close(Connection conn) {
+        try {
+            if(conn != null) {
+                conn.close();
+                System.out.println("Database connection Ended/DBへの接続を終了しました");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+}
