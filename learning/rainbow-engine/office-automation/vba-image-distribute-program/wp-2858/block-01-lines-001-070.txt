@@ -1,0 +1,70 @@
+Sub DistributeImage()
+
+    '変数定義
+    Dim RowStart As Integer: RowStart = Sheets("Controller").Cells(4, 3).Value  '# 読取開始　行
+    Dim RowEnd As Integer: RowEnd = Sheets("Controller").Cells(5, 3).Value      '# 読取終了　行
+
+    Dim ImageName As String         '# tiffファイル名
+    Dim ClsfResult As String        '# 書類分類結果
+
+    Dim Fso As FileSystemObject     '# ファイル移動用のオブジェクト
+    Set Fso = New FileSystemObject
+
+    Dim Dist As Worksheet           '# ワークシートの変数
+    Set Dist = Sheets("Distribute")
+
+    Dim fl As Folder                '# フォルダの変数
+    Dim f As File                   '# ファイルの変数
+
+    Dim InFolder As String          '# INPUT画像のフォルダ
+    InFolder = "[任意のファイルパス]\INPUT_2\"
+    Dim OutFolder As String         '# OUTPUT画像のフォルダ
+    OutFolder = "[任意のファイルパス]\OUTPUT\"
+
+    'ForループStart
+    '　○列目の○行目以降の「画像名」＆「分類」の値を順番に読む
+     For i = RowStart To RowEnd
+
+        '「画像名」および「分類」の値を取得
+        ImageName = Dist.Cells(i, 1)
+        ClsfResult = Dist.Cells(i, 2)
+        Debug.Print "Distributeリストの　" & i & "番目のImageName: " & ImageName & " , ClsfResult: " & ClsfResult
+
+            'INPUTフォルダのサブフォルダ内にある全ファイルを一つずつチェックする
+            For Each f In Fso.GetFolder(InFolder).Files
+                Debug.Print "　∟探索 フォルダ名: " & Fso.GetFolder(InFolder).Name
+                Debug.Print "　　∟探索 画像名：　" & f
+
+                'INPUTフォルダ内の画像とリストの画像名が一致しているかチェックする
+                If f.Name = ImageName Then
+                    Call f.Copy(OutFolder & ClsfResult & "\" & ClsfResult & "_" & ImageName)
+                    Debug.Print "　　　∟Distributeリストの　" & i & "番目の画像でフォルダ内画像と「一致」が発見されました。コピー先は: " & OutFolder & ClsfResult & "\" & ClsfResult & "_" & ImageName
+                End If
+            Next
+
+
+        'INPUTフォルダ内のサブフォルダを順番にチェックする
+        For Each fl In Fso.GetFolder(InFolder).SubFolders
+
+            Debug.Print "　∟探索 サブフォルダ名: " & fl
+
+            'INPUTフォルダのサブフォルダ内にある全ファイルを一つずつチェックする
+            For Each f In fl.Files
+
+                Debug.Print "　　∟探索 画像名：　" & f
+
+                'サブフォルダ内の画像とリストの画像名が一致しているかチェックする
+                If f.Name = ImageName Then
+                    Call f.Copy(OutFolder & ClsfResult & "\" & ClsfResult & "_" & ImageName)
+                    Debug.Print "　　　∟Distributeリストの　" & i & "番目の画像でフォルダ内画像と「一致」が発見されました。コピー先は: " & OutFolder & ClsfResult & "\" & ClsfResult & "_" & ImageName
+                End If
+            Next
+        Next
+
+    'ForループEnd
+    Next i
+
+    'ファイルシステムオブジェクトの後処理
+    Set Fso = Nothing
+
+End Sub
