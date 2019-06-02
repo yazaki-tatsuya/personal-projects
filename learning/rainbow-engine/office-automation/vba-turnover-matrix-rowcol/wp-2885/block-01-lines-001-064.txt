@@ -1,0 +1,64 @@
+Sub TurnOverMatrixRowCol()
+
+    'コピー元シートから情報取得
+    Dim SheetName   As String:  SheetName = Worksheets("2.Controller").Cells(2, 3).Value  '転記元シート
+    Dim RowStart    As Integer: RowStart = Worksheets("2.Controller").Cells(3, 3).Value
+    Dim RowEnd      As Integer: RowEnd = Worksheets("2.Controller").Cells(4, 3).Value
+    Dim ColStart    As Integer: ColStart = Worksheets("2.Controller").Cells(5, 3).Value
+    Dim ColEnd      As Integer: ColEnd = Worksheets("2.Controller").Cells(6, 3).Value
+    Dim MatrixSize  As Integer: MatrixSize = (RowEnd - RowStart + 1) * (ColEnd - ColStart + 1)
+    Dim RowBand     As Variant: ReDim RowBand(MatrixSize)
+    Dim ColBand     As Variant: ReDim ColBand(MatrixSize)
+    Dim Value       As Variant: ReDim Value(MatrixSize)
+
+    Worksheets("2.NewMatrix").Activate
+
+    '行のループ
+    For i = RowStart To RowEnd
+        '列のループ
+        For j = ColStart To ColEnd
+
+            Count = Count + 1
+
+            '列の帯にある値を取得
+            ColBand(Count) = Worksheets(SheetName).Cells(RowStart - 1, j).Value
+
+            '行の帯にある値を取得
+            RowBand(Count) = Worksheets(SheetName).Cells(i, ColStart - 1).Value
+
+            '行列の交点にある値を取得
+            Value(Count) = Worksheets(SheetName).Cells(i, j)
+        Next j
+    Next i
+
+    'コピー先のシートに転記
+    Dim SheetName2  As String:  SheetName2 = Worksheets("2.Controller").Cells(2, 4).Value  '転記先シート
+    Dim RowStart2   As Integer: RowStart2 = Worksheets("2.Controller").Cells(3, 4).Value
+    Dim RowEnd2     As Integer: RowEnd2 = Worksheets("2.Controller").Cells(4, 4).Value
+    Dim ColStart2   As Integer: ColStart2 = Worksheets("2.Controller").Cells(5, 4).Value
+    Dim ColEnd2     As Integer: ColEnd2 = Worksheets("2.Controller").Cells(6, 4).Value
+
+    '行のループ
+    For k = RowStart2 To RowEnd2
+        '列のループ
+        For m = ColStart2 To ColEnd2
+
+            '取得した全項目について、新マトリクスの行列のどこに当てはまるかをチェック
+            For n = 1 To Count
+
+                '項目に対して以下のチェックを行い、TRUEなら正しい転記先とみなす。
+                '　①転記先シートの「新」列帯（元行帯）と名前が一致するか？
+                '　かつ（AND）
+                '　②転記先シートの「新」行帯（元列帯）と名前が一致するか？
+                If Worksheets(SheetName2).Cells(RowStart2 - 1, m).Value = RowBand(n) _
+                And Worksheets(SheetName2).Cells(k, ColStart2 - 1).Value = ColBand(n) Then
+
+                    '一致した場合は値の正しい転記先であると判断して、転記を行う
+                    Worksheets(SheetName2).Cells(k, m).Value = Value(n)
+
+                End If
+            Next n
+        Next m
+    Next k
+
+End Sub
