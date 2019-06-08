@@ -1,0 +1,24 @@
+Function RegularExpressionReplace(Text As String, Condition As String, ReplaceWord As String)
+
+    Dim Reg As Variant
+    Dim AfterReplace As String
+
+    '正規表現のオブジェクト作成
+    Set Reg = CreateObject("VBScript.RegExp")
+
+    '①検索する正規表現をFunctionの引数から代入
+    Reg.Pattern = Condition
+
+    '②大文字と小文字を区別しない場合はTrueをセット
+    '（デフォルトはFalseに設定されている）
+    Reg.IgnoreCase = False
+
+    '③文字列の最初の１ヶ所のみならず全体の一致チェックをする場合
+    Reg.Global = True
+
+    '④任意の文字列から"Condition"で指定した正規表現にマッチする文字列について、"ReplaceWord"で指定した文字に置き換える
+    AfterReplace = Reg.Replace(Text, ReplaceWord)
+
+    RegularExpressionReplace = AfterReplace
+
+End Function

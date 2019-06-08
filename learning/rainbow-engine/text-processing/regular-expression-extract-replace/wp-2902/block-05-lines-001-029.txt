@@ -1,0 +1,29 @@
+'変数の宣言を省略させないようにする
+Option Explicit
+
+Function RegularExpressionCheck(Condition As String, TestWord As String)
+
+    Dim Reg As Variant
+    Dim Flag As Boolean
+
+    '正規表現のオブジェクト作成
+    Set Reg = CreateObject("VBScript.RegExp")
+
+    '①検索する正規表現をFunctionの引数から代入
+    Reg.Pattern = Condition
+
+    '②大文字と小文字を区別しない場合はTrueをセット
+    '（デフォルトはFalseに設定されている）
+    Reg.IgnoreCase = False
+
+    '③文字列の最初の１ヶ所のみならず全体の一致チェックをする場合
+    Reg.Global = True
+
+    '④指定した文字列が正規表現にマッチするかどうか返す
+    Flag = Reg.Test(TestWord)
+
+    Set Reg = Nothing
+
+    RegularExpressionCheck = Flag
+
+End Function
