@@ -1,0 +1,18 @@
+--DEPTテーブルの作成
+CREATE TABLE DEPT (
+   DEPTNO NUMBER(7),
+   DNAME varchar2(500),
+   LOC varchar2(500)
+);
+
+--EMPテーブルの作成
+CREATE TABLE EMP (
+  EMPNO               NUMBER(8) ,
+  ENAME               varchar2(500),
+  JOB                 varchar2(150),
+  MGR                 NUMBER(8),
+  HIREDATE            DATE,
+  SAL                 NUMBER(9,2),
+  COMM                NUMBER(9,2),
+  DEPTNO              NUMBER(7)
+);

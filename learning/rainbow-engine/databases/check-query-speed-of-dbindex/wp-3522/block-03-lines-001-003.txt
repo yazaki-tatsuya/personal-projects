@@ -1,0 +1,3 @@
+--テーブル作成
+--既存のテーブルをコピーしてテーブルを作成する
+CREATE TABLE EMP_IDX AS SELECT * FROM EMP;
