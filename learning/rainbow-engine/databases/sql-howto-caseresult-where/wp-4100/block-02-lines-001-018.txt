@@ -1,0 +1,18 @@
+SELECT
+  TA.*
+  ,TB.*
+FROM
+ (
+  SELECT
+    --CASE文で下記のルールで値を動的に取得
+    --SALが40万以上なら「HIGH SAL」／40万未満なら「LOW SAL」
+    CASE
+      WHEN E.SAL >= 400000 THEN 'HIGH SAL'
+      WHEN E.SAL < 400000 THEN 'LOW SAL'
+    END AS SALARY
+    ,E.*
+  FROM EMP E
+ ) TA
+,DEPT TB
+WHERE   TA.DEPTNO = TB.DEPTNO
+AND     SALARY = 'HIGH SAL'

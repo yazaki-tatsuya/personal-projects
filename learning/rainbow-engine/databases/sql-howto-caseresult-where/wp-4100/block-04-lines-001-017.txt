@@ -1,0 +1,17 @@
+SELECT
+  SALARY
+  ,COUNT(SALARY)
+FROM
+    (
+      SELECT
+        CASE
+          WHEN E.SAL >= 400000 THEN 'HIGH SAL'
+          WHEN E.SAL < 400000 THEN 'LOW SAL'
+        END AS SALARY
+        ,E.*
+      FROM EMP E
+    ) TA
+    ,DEPT TB
+WHERE   TA.DEPTNO = TB.DEPTNO
+GROUP BY SALARY
+ORDER BY SALARY
