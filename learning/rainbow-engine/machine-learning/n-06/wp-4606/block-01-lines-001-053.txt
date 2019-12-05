@@ -1,0 +1,53 @@
+/*******************************************/
+/* ニューラルネットワークを用いたAND回路の学習
+/* Coded by : Rainbow Engine
+/*******************************************/
+public class DeepLearn_AndGate {
+    public static void main(String args[]) {
+
+        //@@@ 解説1 @@@//
+        int N=4;
+        int x1[]=new int[N];
+        int x2[]=new int[N];
+        int t[]=new int[N];
+            x1[0]=0; x2[0]=0; t[0]=0;
+            x1[1]=0; x2[1]=1; t[1]=0;
+            x1[2]=1; x2[2]=0; t[2]=0;
+            x1[3]=1; x2[3]=1; t[3]=1;
+        int w1=0, w2=0, theta=0;    //Set as default test Value
+        int y=0;
+        int dw1=0, dw2=0, dtheta=0;
+        int counter=0;
+        boolean flg[] = new boolean[4];
+        for(int i=0; i<N; i++) { flg[i]=false; }
+
+        //@@@ 解説2 @@@//
+        while(flg[0]==false || flg[1]==false || flg[2]==false || flg[3]==false) {
+            //@@@ 解説3 @@@//
+            for(int i=0; i<N; i++) { flg[i]=false; }
+
+            //@@@ 解説4 @@@//
+            for(int i=0; i<N; i++) {
+
+                //1.Update the variables
+                w1=w1+dw1;      w2=w2+dw2;      theta=theta+dtheta;
+
+                //2.Caluculate x1*w1+x2*w2-theta & decide y
+                if( (x1[i]*w1+x2[i]*w2-theta)>=0 ) {y=1;}
+                else{y=0;}
+
+                //3.Calculate dw1,dw2,dtheta
+                dw1=(t[i]-y)*x1[i];   dw2=(t[i]-y)*x2[i];   dtheta=(y-t[i]);
+
+                //4.Check the result
+                if(dw1==0 && dw2==0 && dtheta==0) {
+                        flg[i]=true;
+                }
+                //@@@ 解説5 @@@//
+                System.out.println("No: "+(counter+1)+"  x1=["+x1[i]+"]  x2=["+x2[i]+"]  t=["+t[i]+"]  w1=["+w1+"]  w2=["+w2+"]  theta=["+theta+"]  y=["+y+"]  t-y=["+(t[i]-y)+"]  dw1=["+dw1+"]  dw2=["+dw2+"]  dtheta=["+dtheta+"]  tr1=["+flg[0]+"]  tr2=["+flg[1]+"]  tr3=["+flg[2]+"]  tr4=["+flg[3]+"]");
+                counter++;
+            }
+        }
+        System.out.println("Result : "+w1+"*(x1)+"+w2+"*(x2)-"+theta+"=0");
+    }
+}
