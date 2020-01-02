@@ -1,0 +1,14 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>After Forward</title>
+</head>
+<body>
+</br>
+<h2>Screen #5</h2>
+<p>Go back to "IT0059_Forward4.jsp"</br>
+<a href="IT0059_Forward4.jsp" >IT0059_Forward4.jsp</a></p>
+</body>
+</html>

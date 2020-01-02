@@ -1,0 +1,15 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Before Forward</title>
+</head>
+<body>
+(Method#1) Use the form tag</br>
+<form method="POST" action="IT0059_Forward2.jsp" name="Forward1">
+<input type="text" name="field1" /></br>
+<input type="submit" value="Go To IT0059_Forward2.jsp"/>
+</form>
+</body>
+</html>

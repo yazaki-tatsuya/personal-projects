@@ -1,0 +1,4 @@
+String nextPage;
+nextPage = "/[JSP name].jsp";
+RequestDispatcher rd = getServletContext().getRequestDispatcher(nextPage);
+rd.forward(request, response);
