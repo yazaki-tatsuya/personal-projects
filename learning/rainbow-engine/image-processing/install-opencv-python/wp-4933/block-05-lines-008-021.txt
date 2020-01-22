@@ -1,0 +1,14 @@
+    #IMG_SIZE=(400,400)     #意図しない縦横比率になるためresizeには使用せず
+    img=cv2.imread(TARGET_FILE,cv2.IMREAD_COLOR)
+    try:
+        height,width=img.shape[0],img.shape[1]
+        resized_img = cv2.resize(img,(width//8,height//8))
+        cv2.imshow('RainbowImage',resized_img)
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
+    except AttributeError:
+        print("Failed to load image file.")
+        sys.exit(1)
+
+if __name__ == '__main__':
+    main()
