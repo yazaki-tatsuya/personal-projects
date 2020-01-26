@@ -1,0 +1,12 @@
+    public Connection DbConnect (HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        Connection conn = null;
+        DBMS dbms = new DBMS();
+        try(Connection conn_temp = dbms.getConn();){
+            conn = conn_temp;
+        } catch (ClassNotFoundException e1) {
+            e1.printStackTrace();
+        } catch (SQLException e2) {
+            e2.printStackTrace();
+        }
+        return conn;
+    }
