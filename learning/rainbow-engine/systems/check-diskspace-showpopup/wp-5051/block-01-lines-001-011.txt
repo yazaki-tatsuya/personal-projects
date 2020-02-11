@@ -1,0 +1,11 @@
+setlocal ENABLEDELAYEDEXPANSION
+for /F "tokens=2 delims=: " %%a in ('fsutil volume diskfree c: ^| find /i "空きバイト総数"') do (
+    set bytes=%%a
+    set bytes1=!bytes:,=!
+    echo ****Value Check 1**** !bytes1!
+    set /A bytes2=!bytes1:~0,-3!
+    echo ****Value Check 2**** !bytes2!
+    rem 3連続で1024除算すると0になってしまうので途中で1000を掛けておく
+    set /A GB=!bytes2!/1024/1024*1000/1024
+    echo ****Value Check 3**** !GB!
+)
