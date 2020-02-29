@@ -1,0 +1,13 @@
+import datapackage
+import sqlalchemy
+
+def main():
+
+    pkg = datapackage.package.Package('https://datahub.io/core/s-and-p-500-companies/datapackage.json')
+    from sqlalchemy import create_engine
+    engine = create_engine('sqlite:///periodic-table-datapackage_company3.db')
+    datapackage.package.Package('https://datahub.io/core/s-and-p-500-companies/datapackage.json').save(storage='sql', engine=engine)
+    print(list(engine.execute('SELECT * from constituents_csv where Name like \'%Bank%\'')))
+
+if __name__ == '__main__':
+    main()
