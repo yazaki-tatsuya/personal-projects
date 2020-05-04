@@ -1,0 +1,27 @@
+package jfreechart;
+
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartFrame;
+import org.jfree.chart.JFreeChart;
+import org.jfree.data.general.DefaultPieDataset;
+
+public class JFreeChartSampePieChart {
+        public static void main(String args[]) {
+                //(1)データセットの作成
+                DefaultPieDataset ds_pie = new DefaultPieDataset();
+                ds_pie.setValue("みかん",12);
+                ds_pie.setValue("バナナ",18);
+                ds_pie.setValue("りんご",20);
+                ds_pie.setValue("ぶどう",27);
+                ds_pie.setValue("オレンジ",23);
+
+                //(2)チャートの作成
+                JFreeChart chart=ChartFactory.createPieChart3D("好きなフルーツは？", ds_pie,true,false,false);
+
+                //(3)出力処理
+                ChartFrame frame1 = new ChartFrame("Rainbow Planet Sample Chart(^o^)", chart);
+                frame1.setVisible(true);
+                frame1.setSize(600,400);
+
+        }
+}

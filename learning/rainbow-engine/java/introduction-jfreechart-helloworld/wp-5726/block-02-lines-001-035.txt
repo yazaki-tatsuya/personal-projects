@@ -1,0 +1,35 @@
+package jfreechart;
+import java.awt.BasicStroke;
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartFrame;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.data.category.DefaultCategoryDataset;
+
+public class JFreeChartSampeCategoryChart {
+        public static void main(String args[]) {
+                //(1)データセットの作成
+                DefaultCategoryDataset ds_cat = new DefaultCategoryDataset();
+                ds_cat.setValue(120,"チョコ","３月");
+                ds_cat.setValue(130,"チョコ","４月");
+                ds_cat.setValue(140,"チョコ","５月");
+                ds_cat.setValue(150,"クッキー","３月");
+                ds_cat.setValue(120,"クッキー","４月");
+                ds_cat.setValue(130,"クッキー","５月");
+                ds_cat.setValue(250,"グミ","３月");
+                ds_cat.setValue(190,"グミ","４月");
+                ds_cat.setValue(210,"グミ","５月");
+
+                //(2)チャートの作成
+                JFreeChart chart=ChartFactory.createLineChart("お菓子の売上数", "月", "売れた数", ds_cat, PlotOrientation.VERTICAL, true, false, false);
+                chart.getCategoryPlot().getRenderer().setSeriesStroke(0, new BasicStroke(4));
+                chart.getCategoryPlot().getRenderer().setSeriesStroke(1, new BasicStroke(4));
+                chart.getCategoryPlot().getRenderer().setSeriesStroke(2, new BasicStroke(4));
+
+                //(3)出力処理
+                ChartFrame frame1 = new ChartFrame("Rainbow Planet Sample Chart(^o^)", chart);
+                frame1.setVisible(true);
+                frame1.setSize(800,400);
+
+        }
+}

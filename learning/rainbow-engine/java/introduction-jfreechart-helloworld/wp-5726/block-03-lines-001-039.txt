@@ -1,0 +1,39 @@
+package jfreechart;
+
+import java.awt.BasicStroke;
+
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartFrame;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.data.general.DefaultPieDataset;
+import org.jfree.data.xy.XYSeries;
+import org.jfree.data.xy.XYSeriesCollection;
+
+public class JFreeChartSampeXYLineChart {
+        public static void main(String args[]) {
+                //(1)データセットの作成
+                XYSeries xy1 = new XYSeries("あああ商店");
+                xy1.add(1,150);
+                xy1.add(2,160);
+                xy1.add(3,180);
+                XYSeries xy2 = new XYSeries("いいい書店");
+                xy2.add(1,200);
+                xy2.add(2,180);
+                xy2.add(3,220);
+                XYSeriesCollection ds_xy = new XYSeriesCollection();
+                ds_xy.addSeries(xy1);
+                ds_xy.addSeries(xy2);
+
+                //(2)チャートの作成
+                JFreeChart chart=ChartFactory.createXYLineChart("商店街売上", "日", "来店数", ds_xy, PlotOrientation.VERTICAL, true, false, false);
+                chart.getXYPlot().getRenderer().setSeriesStroke(0, new BasicStroke(4));
+                chart.getXYPlot().getRenderer().setSeriesStroke(1, new BasicStroke(4));
+
+                //(3)出力処理
+                ChartFrame frame1 = new ChartFrame("Rainbow Planet Sample Chart(^o^)", chart);
+                frame1.setVisible(true);
+                frame1.setSize(600,400);
+
+        }
+}
