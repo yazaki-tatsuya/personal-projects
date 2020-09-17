@@ -1,0 +1,27 @@
+public class IT0126_Double_Error2 {
+        public static void main (String args[]) {
+
+                //↓結果は10.0には戻らず、9.999999999999998になってしまう計算
+                //そのため、10.0との誤差は(2E-15)となり次のif分岐で②の条件に合致する想定
+                double db1 = 10.0 / 154.0 * 154.0;
+
+                //①10.0と比較しても一致しない
+                if(db1==10.0) {
+                        System.out.println("完全一致で同じ値です");
+                //②10.0±(10E-10)の範囲と一致するか？を確認
+                }else if(doubleCheck(10.0,db1)) {
+                        System.out.println("誤差±10E-10の範囲では一致します");
+                //③それ以外のパターン（誤差が10E-10以上）
+                }else {
+                        System.out.println("誤差が±10E-10以上あります");
+                }
+        }
+        //doubleCheck()メソッド
+        //＜処理概要＞
+        //引数に与えた２つのdouble型の変数の差の絶対値（abs）が10E-10の範囲内に収まっているか？の確認
+        public static boolean doubleCheck(double d1, double d2) {
+                System.out.println("d1= "+d1);
+                System.out.println("d2= "+d2);
+                return Math.abs(d1-d2) < 0.0000000001;
+        }
+}

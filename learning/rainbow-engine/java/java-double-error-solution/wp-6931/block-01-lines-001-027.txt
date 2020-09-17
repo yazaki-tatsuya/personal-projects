@@ -1,0 +1,27 @@
+public class IT0126_Double_Error {
+        public static void main (String args[]) {
+                d_err_sol1_p2(6.29,2.48,1.23);
+        }
+
+        public static void d_err_sol1_p2(double price1, double price2, double price3) {
+
+                //引数（ドル）に100を掛けてセントに換算
+                //その際にint型にキャストして、最後の除算まではint型で計算を進める
+                int pc1 = (int)(price1*100);
+                int pc2 = (int)(price2*100);
+                int pc3 = (int)(price3*100);
+                System.out.println("pc1= "+pc1+", pc2= "+pc2+", pc3= "+pc3);
+
+                //極力int型で計算を進める
+                int sum = pc1+pc2+pc3;
+
+                //最後に割合を算出する時だけdouble型にキャストする
+                //→除算前にキャストしないと、分母分子ともに小数点以下が切り捨てされてしまうため
+                //→分子がdouble型にキャストされれば、分母は暗黙的にdouble型にキャストされる
+                double rate1 = (double)pc1/sum;
+                double rate2 = (double)pc2/sum;
+                double rate3 = (double)pc3/sum;
+                System.out.println("rate1= "+rate1+", rate2= "+rate2+", rate3= "+rate3);
+        }
+
+}
