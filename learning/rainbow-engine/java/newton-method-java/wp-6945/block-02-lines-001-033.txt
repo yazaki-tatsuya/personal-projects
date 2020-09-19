@@ -1,0 +1,33 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public class Newton1 {
+        public static void main(String[] args) {
+
+                //平方根を求める数字「a」を引数から取得
+                BigDecimal a = new BigDecimal(args[0]);
+
+                //引数から「x」の初期値を取得（一旦は「a」と同じ値にしています）
+                BigDecimal x = new BigDecimal(args[0]);
+
+                //「f(x)=x*x-a」を微分した結果「f'(x)=2x」の係数「2」をBigDecimalで定義
+                BigDecimal c2 = new BigDecimal("2");
+                //誤差の閾値をBigDecimalで定義
+                BigDecimal err = BigDecimal.valueOf(1E-50);
+                //誤差の初期値をBigDecimalで定義
+                BigDecimal delta = new BigDecimal("1");
+                int count = 0;
+                while (err.compareTo(delta)<0 ) {
+                        //【★実装に使う式】に、今回の方程式「f(x)=x*x-a」を当てはめて計算した式
+                        x = x.subtract(x.multiply(x).subtract(a).divide(c2.multiply(x),51,RoundingMode.HALF_UP));
+                        //誤差の計算
+                        //　⇒今回はaの平方根を求めているのでxを二乗したらaに限りなく近くなるはず
+                        //　⇒よってx*x-aの絶対値を計算する
+                        delta = x.multiply(x).subtract(a).abs();
+                        ++count;
+                        System.out.println("Count="+count+" Error="+delta);
+                }
+                System.out.println("x = " + x);
+                System.out.println("x * x = " + x.multiply(x));
+        }
+}
