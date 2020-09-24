@@ -1,0 +1,48 @@
+import java.util.Scanner;
+
+public class IT0131_UFO_Catcher {
+    public static void main(String[] args) {
+        //１：コンソールからの入力を受ける「Scanner」クラスのインスタンス化
+        Scanner sc = new Scanner(System.in);
+
+        //２：ロボットアームの座標管理やアーム移動をするための
+        //  「RobotArm」クラスをインスタンス化
+        IT0131_RobotArm rb = new IT0131_RobotArm();
+
+        //３：while(true)は無限ループなので、内部でbreakするまで処理を続ける
+        while(true) {
+            //４：コンソールからコマンド(UP/DOWN/LEFT/RIGHT)入力を求める文言表示
+            System.out.print("Enter Command : ");
+
+            //５：コンソールから入力された内容(コマンド)を受け取る
+            String in = sc.next();
+
+            //６：moveArmメソッドを実行して、結果がtrueかfalseかで分岐します
+            // 　falseの場合は「if(!rb.moveArm(in))」の部分を通ります
+            //
+            //   moveArm()メソッド内部の処理は、
+            //   次の「サンプルプログラム（座標操作側）」を参照ください
+            if(!rb.moveArm(in)) {
+                //７：[A]再計算された座標が（５×５）マスの範囲外 OR
+                //    [B]コマンドがnullの場合は「Error」を返します
+                //　　※エラーとなっても、次の操作で範囲内に復活できればOK
+                System.out.println("("+rb.Xpos+","+rb.Ypos+")\r\nError\r\n");
+            } else {
+                //８：移動後の座標がOKなら、マス目（５×５）の文字列を生成
+                String out = "";
+                for(int i=0; i<5 ; i++) {
+                    for(int j=0; j<5; j++) {
+                        if(i==rb.Ypos && j==rb.Xpos) {
+                            out = out + "○";
+                        }else {
+                            out = out + "ー";
+                        }
+                    }
+                    out = out + "\r\n";
+                }
+                //９：座標とマス目（５×５）をコンソールに表示
+                System.out.println("("+rb.Xpos+","+rb.Ypos+")\r\n"+out+"\r\n");
+            }
+        }
+    }
+}

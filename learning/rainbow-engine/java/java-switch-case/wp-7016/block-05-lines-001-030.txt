@@ -1,0 +1,30 @@
+public class IT0131_RobotArm {
+    int Xpos = 0;
+    int Ypos = 0;
+    boolean moveArm(String dir) {
+        //①最初に入力されたコマンドを使い、座標を再計算します(switch文)
+        switch(dir) {
+            case "UP":
+                --Ypos;
+                break;
+            case "DOWN":
+                ++Ypos;
+                break;
+            case "RIGHT":
+                ++Xpos;
+                break;
+            case "LEFT":
+                --Xpos;
+                break;
+            default:
+                return false;
+        }
+        //②次の条件に該当する場合はfalseを返します(OR条件)
+        //　　[A]再計算された座標が範囲外（５×５のマス目外になってしまった場合）
+        //　　[B]コマンドがnullの場合
+        if(dir==null || Xpos < 0 || Ypos < 0 || Xpos > 4 || Ypos > 4) {
+            return false;
+        }
+        return true;
+    }
+}
