@@ -1,0 +1,38 @@
+public class IT0145_BinarySearch {
+  public static void main(String[] args) {
+    //探索対象の配列。探索するためにはここがソートされている必要あり。
+    String[] name = {"Cilic","delPotro","Djokovic","Federer","Murray","Nadal","Nishikori","Thiem","Wawrinka","Zverev"};
+    System.out.println("Serach Result : " + name[binarySearch(name,"Nishikori")] +" exists.");
+  }
+  static int binarySearch(String[] a, String key) {
+    //lo = 比較範囲の下限のインデックス(初期値は0)
+    int lo = 0;
+    //hi = 比較範囲の上限のインデックス(初期値はa.length-1)
+    int hi = a.length - 1;
+    while(lo <= hi) {
+      //midはloとhiの平均で求めます（※注１）
+      int mid = (lo + hi) / 2;
+      //求めたい値(key)と最新の中央値(mid)の大小関係をcompareToで比較します
+      int cmp = key.compareTo(a[mid]);
+      System.out.println("Lo="+lo+"("+a[lo]+")"+" Hi="+hi+"("+a[hi]+")"+" Mid="+mid+"("+a[mid]+")"+" cmp="+cmp);
+      //求めたい値(key) < 最新の中央値(mid)ならば
+      if (cmp < 0) {
+        //中央値(mid)より大きい部分には求めたい解は存在しないため
+        //hiの値を(mid - 1)で更新する（＝探索範囲を半分に絞る）
+        hi = mid - 1;
+      }
+      //求めたい値(key) > 最新の中央値(mid)ならば
+      else if (cmp > 0) {
+        //中央値(mid)より小さい部分には求めたい解は存在しないため
+        //loの値を(mid + 1)で更新する（＝探索範囲を半分に絞る）
+        lo = mid + 1;
+      }
+      //求めたい値(key) = 最新の中央値(mid)ならば
+      else {
+        //中央値＝解のため、midを解として返す
+        return mid;
+      }
+    }
+    return lo;
+  }
+}
