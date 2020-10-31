@@ -1,0 +1,23 @@
+@echo off
+SETLOCAL ENABLEDELAYEDEXPANSION
+set SRV_LIST=[ServiceName1],[ServiceName2],[ServiceName3]
+
+rem forループでサービスの数だけループします。
+rem その際に半角スペースが区切られない様に「@」に置換します。
+for %%a in (%SERVICE_LIST: =@%) do (
+    rem 変数SRV_NAMEに「%%a」を代入
+    set SRV_NAME= %%a
+    echo "Check Point #1 : " !SRV_NAME!
+    rem 先程置換した「@」を元に戻して、正しいサービス名に戻します
+    set SRV_NAME=!SRV_NAME:@= !
+    rem 先頭に来る余分なスペースを削る（もしあれば）
+    set SRV_NAME=!SRV_NAME: =!
+    echo "Check Point #2 : " !SRV_NAME!
+
+    rem サービスの状態を取得します
+    rem （詳細については下の「プログラム補足」を参照）
+    for /f "delims=" %%f in ('sc query "!SRV_NAME!" ^| findstr STATE') do (
+        echo "Check Point #3 : %%f
+    )
+)
+ENDLOCAL
