@@ -1,0 +1,7 @@
+@echo off
+SETLOCAL ENABLEDELAYEDEXPANSION
+
+for /f "delims=" %%b in ('dir /b *.bat ^| find "Test"') do (
+    echo %%b
+)
+ENDLOCAL
