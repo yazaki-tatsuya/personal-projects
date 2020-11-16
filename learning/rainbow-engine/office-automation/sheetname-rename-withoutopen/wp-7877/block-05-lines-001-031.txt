@@ -1,0 +1,31 @@
+Sub ModifySheetName()
+  '### ファイルシステムを扱うためのオブジェクトや変数を定義
+  Dim Fso As FileSystemObject
+  Set Fso = New FileSystemObject
+  Dim fl As Folder
+  Dim f As File
+  Dim InputPath As String: InputPath = ThisWorkbook.Worksheets("F_RenameSheet").Cells(3, 3).Value
+
+  '### フォルダの中のファイルをループ
+  For Each f In Fso.GetFolder(InputPath).Files
+    '### ワークブック（ファイル）を開く
+    Dim wb As Workbook
+    Set wb = Workbooks.Open(f.Path)
+    '### ワークブックの中のシートをループ
+    For Each Sheet In wb.Sheets
+      '### 変更前の情報
+      Debug.Print "処理ブック：" & f.Name & " 【変更前】シート名： " & Sheet.Name
+      '### シート名の変更
+      Sheet.Name = "XXXXXXXX"
+      '### 変更後の情報
+      Debug.Print "処理ブック：" & f.Name & " 【変更後】シート名： " & Sheet.Name
+    Next
+    '### ブックを保存して閉じる
+    '### 　⇒通常はポップアップが出てしまい処理中断するため、保存前に一時的にDisplayAlerts属性をFalseに変更
+    Application.DisplayAlerts = False
+    wb.Close SaveChanges:=True, Filename:=f.Path
+    Application.DisplayAlerts = True
+  Next
+  '### 任意の完了メッセージを出力
+  MsgBox "aaaaaaaaaaa"
+End Sub
