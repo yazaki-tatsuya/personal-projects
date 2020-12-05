@@ -1,0 +1,36 @@
+package studyc;
+import java.lang.annotation.*;
+import java.lang.reflect.Method;
+//##(1)カスタムアノテーションの定義
+//####(1-1)メタアノテーションの追加
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+//####(1-2)アノテーション本体の定義
+@interface AuthorInfo {
+  public enum AuthorColor {RED,BLUE,GREEN}
+  String Author() default "Rainbow";
+  int AuthorAge() default 18;
+  AuthorColor Color() default AuthorColor.RED;
+}
+class UseCustomAnnotation {
+  //###(2)カスタムアノテーションの使用
+  @AuthorInfo(Author="Rainbow",Color=AuthorInfo.AuthorColor.BLUE)
+  public void sample() {
+    System.out.println("Your custom annotation is used now");
+  }
+}
+public class FetchAnnotationInfo {
+  //###(3)カスタムアノテーションの呼び出し
+  public static void main(String args[]) throws Exception {
+    //(3-1)自作アノテーションクラスのインスタンス生成
+    UseCustomAnnotation uca = new UseCustomAnnotation();
+    //(3-2)リフレクションのMethodクラスにより、アノテーションを付けたメソッドの情報を取得
+    Method m = uca.getClass().getMethod("sample");
+    //(3-3)メソッドオブジェクトから自作アノテーションの情報を取得
+    AuthorInfo td = m.getAnnotation(AuthorInfo.class);
+    //(3-4)アノテーションの情報をコンソール出力
+    System.out.println("author is "+td.Author());
+    System.out.println("author age is "+td.AuthorAge());
+    System.out.println("priority is "+td.Color());
+  }
+}
