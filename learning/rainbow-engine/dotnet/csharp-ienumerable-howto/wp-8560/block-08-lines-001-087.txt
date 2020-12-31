@@ -1,0 +1,87 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IEnumeratorTest2
+{
+  //①個人を管理するPersonクラス
+  class Person
+  {
+    private string FirstName;
+    private string LastName;
+    private int Age;
+    public Person(string firstName, string lastName, int age)
+    {
+      this.FirstName = firstName;
+      this.LastName = lastName;
+      this.Age = age;
+    }
+    public override string ToString()
+    {
+      return "Name:" + FirstName + " " + LastName + " Age: " + Age.ToString();
+    }
+  }
+  //②複数人の集団を管理するPeopleクラス
+  class People : IEnumerable, IEnumerator
+  {
+    ArrayList PersonList = new ArrayList();
+    public void AddPerson(Person oPeople)
+    {
+      PersonList.Add(oPeople);
+    }
+    // (1) IEnumerableの実装（★追記）
+    public IEnumerator GetEnumerator()
+    {
+      return (IEnumerator)this;
+    }
+    // (2) IEnumeratorの実装（★追記）
+    //　現在位置（カレントポジション）の変数定義
+    private int CurrPosition = -1;
+    // (2-1) void Reset()メソッド（★追記）
+    public bool MoveNext()
+    {
+      if (CurrPosition < PersonList.Count - 1)
+      {
+        ++CurrPosition;
+        return true;
+      }
+      return false;
+    }
+    // (2-2) bool MoveNext()メソッドの実装（★追記）
+    public void Reset()
+    {
+      CurrPosition = -1;
+    }
+    // (2-3) object Current()メソッドの実装（★追記）
+    public object Current
+    {
+      get
+      {
+        return PersonList[CurrPosition];
+      }
+    }
+  }
+
+  class Program
+  {
+    static void Main(string[] args)
+    {
+      //Peopleクラス（複数人の集団）のインスタンス作成
+      People plist = new People();
+      //Personクラス（個人）のインスタンス作成
+      Person p1 = new Person("Suzuki", "Hanako", 29);
+      Person p2 = new Person("Yamada", "Taro", 19);
+      //People（集団）にPerson（個人）を追加
+      plist.AddPerson(p1);
+      plist.AddPerson(p2);
+      Console.WriteLine("### foreachを用いてPersonsを数え上げ開始 ###");
+      foreach (Person person in plist)
+      {
+        Console.WriteLine(person);
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IEnumeratorTest
+{
+  //①個人を管理するPersonクラス
+  class Person
+  {
+    private string FirstName;
+    private string LastName;
+    private int Age;
+    public Person(string firstName, string lastName, int age)
+    {
+      this.FirstName = firstName;
+      this.LastName = lastName;
+      this.Age = age;
+    }
+    public override string ToString()
+    {
+      return "Name:" + FirstName + " " + LastName + " Age: " + Age.ToString();
+    }
+  }
+  //②複数人の集団を管理するPeopleクラス
+  class People
+  {
+    ArrayList PersonList = new ArrayList();
+    public void AddPerson(Person oPeople)
+    {
+      PersonList.Add(oPeople);
+    }
+  }
+
+  class Program
+  {
+    static void Main(string[] args)
+    {
+      //Peopleクラス（複数人の集団）のインスタンス作成
+      People plist = new People();
+      //Personクラス（個人）のインスタンス作成
+      Person p1 = new Person("Suzuki", "Hanako", 29);
+      Person p2 = new Person("Yamada", "Taro", 19);
+      //People（集団）にPerson（個人）を追加
+      plist.AddPerson(p1);
+      plist.AddPerson(p2);
+      Console.WriteLine("### foreachを用いてPersonsを数え上げ開始 ###");
+      foreach (Person person in plist)
+      {
+        Console.WriteLine(person);
+      }
+    }
+  }
+}
