@@ -1,0 +1,41 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DelegateTest
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            SampleClass sc = new SampleClass();
+            //⑤関数実行時の引数に④の関数を与える
+            sc.LoopPrint(Callback);
+        }
+        //④コールバック時に実行する関数の処理を定義します
+        //　※例えるなら使節が派遣先で行う支援内容を定義する
+        static void Callback(int i)
+        {
+            Console.WriteLine("Current counter is " + i);
+        }
+    }
+    public class SampleClass
+    {
+        //①デリゲートの定義
+        //　※例えるなら他組織（クラス）から送り込まれる使節
+        public delegate void Callback(int i);
+        //②引数にデリゲートを与えます
+        public void LoopPrint(Callback callback)
+        {
+            //何かしらの処理
+            for (int i = 0; i < 2000; i++)
+            {
+                //③デリゲートが参照する関数を呼び出します
+                //（ここがコールバックに相当します）
+                callback(i);
+            }
+        }
+    }
+}
