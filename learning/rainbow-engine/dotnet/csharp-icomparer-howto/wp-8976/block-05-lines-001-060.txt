@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace IComparerTest
+{
+    // STEP0：比較をするクラスの定義
+    // STEP1：IComparableインターフェイスの実装
+    class Big4Players : IComparable<Big4Players>
+    {
+        // メンバ変数
+        public string Name { get; set; }
+        public int GrandSlamWin { get; set; }
+
+        // STEP2：CompareToメソッドの実装
+        public int CompareTo(Big4Players other)
+        {
+            // 降順にソートしたいので、this(自分) < other(相手) に1を割り当て
+            if (this.GrandSlamWin < other.GrandSlamWin)
+            {
+                return 1;
+            }
+            // 降順にソートしたいので、this(自分) > other(相手) に-1を割り当て
+            else if (this.GrandSlamWin > other.GrandSlamWin)
+            {
+                return -1;
+            }
+            else
+            {
+                return 0;
+            }
+        }
+
+        // コンソール出力用のメソッド
+        public override string ToString()
+        {
+            return $"{this.Name} {this.GrandSlamWin}";
+        }
+    }
+
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            // var（暗黙型）でBig4Players2のリストを定義
+            var big4 = new List<Big4Players>();
+            // リストに要素を追加
+            big4.Add(new Big4Players() { Name = "Roger Federer", GrandSlamWin = 20 });
+            big4.Add(new Big4Players() { Name = "Rafale Nadal", GrandSlamWin = 20 });
+            big4.Add(new Big4Players() { Name = "Novak Djokovic", GrandSlamWin = 17 });
+            big4.Add(new Big4Players() { Name = "Andy Murray", GrandSlamWin = 3 });
+            // ソートの実行（内部的にCompareToメソッドが使われる）
+            big4.Sort();
+            // コンソール出力
+            big4.ForEach(big4player => Console.WriteLine(big4player));
+        }
+    }
+}
