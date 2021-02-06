@@ -1,0 +1,18 @@
+#Imageモジュールのインポート
+from PIL import Image
+
+def main():
+    # ２つの画像を開く
+    im_bef1 = Image.open(r"N:\softwaretools\TestData\TestImage1.PNG")
+    im_bef2 = Image.open(r"N:\softwaretools\TestData\TestImage2.PNG")
+    # 結合後の画像の「枠」を作成
+    im_aft = Image.new('RGB',((im_bef1.width + im_bef2.width),max(im_bef1.height,im_bef2.height)))
+    # 「枠」に1つ目の画像を貼り付け
+    im_aft.paste(im_bef1,(0,0))
+    # 「枠」に2つ目の画像を貼り付け
+    im_aft.paste(im_bef2,(im_bef1.width,0))
+    # 結合後の画像を表示
+    im_aft.show()
+
+if __name__ == '__main__':
+    main()
