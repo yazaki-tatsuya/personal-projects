@@ -1,0 +1,59 @@
+public class IT0XXX_OpenAddress_Before {
+    public static void main(String args[]) {
+        CustomHashMap3 cm = new CustomHashMap3(1000);
+        cm.put("rumble", 15);  //index=369
+        cm.put("fairly", 20);  //index=369
+        cm.put("severe", 10);  //index=372
+        cm.put("stuff", 35);  //index=372
+        System.out.println("Point of team rumble : "+cm.get("rumble"));
+        System.out.println("Point of team fairly : "+cm.get("fairly"));
+        System.out.println("Point of team severe : "+cm.get("severe"));
+        System.out.println("Point of team stuff : "+cm.get("stuff"));
+    }
+}
+class CustomHashMap3 {
+    //【メンバ変数】
+    public Word[] wordmix;
+    int mapsize;
+    //【コンストラクタ】CustomHashMapのコンストラクタ
+    public CustomHashMap3(int mapsize) {
+        this.wordmix = new Word[mapsize];
+        this.mapsize = mapsize;
+    }
+    //【値の更新】Wordクラスのインスタンスを更新
+    public void put(String w, int c) {
+        //単語のインデックスを計算
+        int index = (w.hashCode() & 0x7fffffff) % mapsize;
+        //インデックスの要素がnullの場合　→新規追加
+        if(wordmix[index]==null) {
+            wordmix[index] = new Word(w,c);
+        }
+        //インデックスの要素がnullでない場合　→既存更新
+        else {
+            wordmix[index].setValue(c);
+        }
+    }
+    //【値の取得】キーからインデックスを計算して値を取得
+    public int get(String w) {
+        int index = (w.hashCode() & 0x7fffffff) % mapsize;
+        //インデックスの要素がnullの場合　→未使用の要素のため０を返却
+        if(wordmix[index]==null) {
+            System.out.println("### [String]="+w+" [index]="+index);
+            return 0;
+        }
+        //インデックスの要素がnullでない場合　→使用中の要素のためカウンタの値を返却
+        else {
+            System.out.println("@@@ [String]="+w+" [index]="+index);
+            return wordmix[index].getValue();
+        }
+    }
+    //【クラス】Wordクラス
+    class Word {
+        private String word; //Key
+        private int wordcode;       //Value
+        public Word(String w, int c) {word = w; wordcode = c;}
+        public String getKey() {return word;}
+        public int getValue() {return wordcode;}
+        public void setValue(int c) {wordcode = c; }
+    }
+}
