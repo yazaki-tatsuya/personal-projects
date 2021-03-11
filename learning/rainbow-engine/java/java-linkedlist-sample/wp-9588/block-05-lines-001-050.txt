@@ -1,0 +1,50 @@
+public class IT0279_LinkedListTest {
+    public static void main(String args[]) {
+        ListController lc = new ListController();
+        lc.addLast("Monday");
+        lc.addLast("Tueseday");
+        lc.addLast("Wednesday");
+        lc.addLast("Thursday");
+        lc.addLast("Friday");
+        lc.addLast("Saturday");
+        lc.addLast("Sunday");
+        System.out.println(lc);
+    }
+}
+
+class ListController{
+
+    class Node {
+        //次の要素のアドレス（リンク）
+        Node next = null;
+        //現在の要素の値
+        String data;
+        //コンストラクタ
+        public Node(String d) {data=d;}
+    }
+
+    //先頭要素へのポインタ
+    Node head = new Node(null);
+
+    public void addLast(String d) {
+        //先頭から辿るために、先頭要素へのポインタheadを取得
+        Node n = head;
+        //末尾の要素を探索
+        while(n.next != null) {
+            n = n.next;
+        }
+        //末尾に新規要素を追加
+        n.next = new Node(d);
+    }
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        //先頭から辿るために、先頭要素へのポインタheadを取得
+        Node n = head;
+        //各要素を順番に辿り、値を追加
+        while(n.next != null) {
+            n = n.next;
+            sb.append(n.data+"\n");
+        }
+        return sb.toString();
+    }
+}
