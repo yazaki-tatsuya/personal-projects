@@ -1,0 +1,11 @@
+function ProcessOrderCheck() {
+    /* 非同期処理A */
+    var func_a = function(){
+        return [何らかの非同期処理]
+    }
+
+    /* 非同期処理B（非同期処理Aの結果を利用） */
+    $.when(func_a()).then(function(){
+        /* 非同期処理B */
+    });
+}
