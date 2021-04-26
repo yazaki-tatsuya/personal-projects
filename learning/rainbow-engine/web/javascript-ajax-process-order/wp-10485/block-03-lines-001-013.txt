@@ -1,0 +1,13 @@
+/* 繰り返しの非同期処理 */
+function nextAjax(i){
+  /* 何らかの非同期処理 */
+  $.get(
+      /* 中略 */
+      function(responseText) {
+        /* 中略 */
+        if(counter<[ループ回数]){
+           nextAjax(counter);
+        }
+      }
+    );
+}
