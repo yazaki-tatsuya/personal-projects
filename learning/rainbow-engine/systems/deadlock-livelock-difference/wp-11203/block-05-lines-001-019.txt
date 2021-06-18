@@ -1,0 +1,19 @@
+public class LiveLockSample {
+
+    static final LiveLockPerson1 lp1 = new LiveLockPerson1();
+  static final LiveLockPerson2 lp2 = new LiveLockPerson2();
+  public static void main(String args[]) {
+    Thread t1 = new Thread(new Runnable() {
+      public void run() {
+        lp1.moveToPass(lp2);
+      }
+    });
+    t1.start();
+    Thread t2 = new Thread(new Runnable() {
+      public void run() {
+        lp2.moveToPass(lp1);
+      }
+    });
+    t2.start();
+  }
+}

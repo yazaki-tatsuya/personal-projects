@@ -1,0 +1,18 @@
+public class DeadLockSample {
+
+  static final DeadLockSampleClass dlock = new DeadLockSampleClass();
+  public static void main(String args[]) {
+    Thread t1 = new Thread(new Runnable() {
+      public void run() {
+        dlock.someFunction1();;
+      }
+    });
+    t1.start();
+    Thread t2 = new Thread(new Runnable() {
+      public void run() {
+        dlock.someFunction2();;
+      }
+    });
+    t2.start();
+  }
+}

@@ -1,0 +1,35 @@
+public class LiveLockPerson1 {
+  //# 最初は「右」に避ける
+  private boolean move_right = true; //# true=右側に避けた、false=左側に避けた
+  //# 相手に道を譲るメソッド
+  public void moveToPass(LiveLockPerson2 lp2) {
+    while(this.move_right==lp2.hasMovedRight()) {
+      try {
+        Thread.sleep(1000);
+        //# では、私が反対方向に避けますので、どうぞお通りくだだい
+        System.out.println("「A」です。私が反対方向に避けますので、どうぞお通りください");
+        this.move_right = moveOpposite(this.move_right);
+        Thread.sleep(1000);
+      } catch (InterruptedException e) {
+        e.printStackTrace();
+      }
+    }
+    System.out.println("「A」です。無事に通れました。");
+  }
+  //# どちらの方向に避けたかどうか？を教えるメソッド
+  public boolean hasMovedRight() {
+    //# true=右側に避けた、false=左側に避けた
+    return this.move_right;
+  }
+  //# 反対方向に避けるメソッド
+  public boolean moveOpposite(boolean isRight) {
+    //# いま右なら左に避ける
+    if(isRight==true) {
+      return false;
+    }
+    //# いま左なら右に避ける
+    else {
+      return true;
+    }
+  }
+}

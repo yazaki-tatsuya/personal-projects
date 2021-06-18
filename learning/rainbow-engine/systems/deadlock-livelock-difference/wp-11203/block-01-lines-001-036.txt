@@ -1,0 +1,36 @@
+public class DeadLockSampleClass {
+
+  private static String strA = "abcde";
+  private static String strB = "fghij";
+
+  public void someFunction1() {
+    synchronized(strA) {
+      try {
+        Thread.sleep(1000);
+      } catch (InterruptedException e) {
+        e.printStackTrace();
+      }
+      System.out.println("Thread#1 : strB　の開放待ち");
+      synchronized(strB) {
+        String strC = strA + strB;
+        System.out.println("Thread#1 : 完成品 = "+strC);
+      }
+    }
+  }
+
+  public void someFunction2() {
+    synchronized(strB) {
+      try {
+        Thread.sleep(1000);
+      } catch (InterruptedException e) {
+        e.printStackTrace();
+      }
+      System.out.println("Thread#2 : strA　の開放待ち");
+      synchronized(strA) {
+        String strD = strA + strB;
+        System.out.println("Thread#2 : 完成品 = "+strD);
+      }
+    }
+  }
+
+}
