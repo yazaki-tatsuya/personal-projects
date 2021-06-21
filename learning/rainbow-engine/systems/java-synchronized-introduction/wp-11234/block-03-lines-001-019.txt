@@ -1,0 +1,19 @@
+//# 【クラス】各スレッドの中で実行する処理
+public class SyncTask extends Thread {
+
+    //# メンバ変数
+    private SyncCalc sc;
+    private int calctarget;
+
+    //# コンストラクタ
+    SyncTask(SyncCalc sc,int calctarget){
+        this.sc = sc;
+        this.calctarget = calctarget;
+    }
+
+    //# スレッドに必要なrunメソッドのオーバーライド
+    public void run() {
+        //# 累乗の計算を実行
+        sc.calculate(calctarget);
+    }
+}

@@ -1,0 +1,7 @@
+    //# スレッドに必要なrunメソッドのオーバーライド
+    public void run() {
+        //# 累乗の計算を実行
+        synchronized(sc){
+            sc.calculate(calctarget);
+        }
+    }

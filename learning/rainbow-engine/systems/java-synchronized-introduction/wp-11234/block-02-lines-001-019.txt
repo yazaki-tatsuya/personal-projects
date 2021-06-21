@@ -1,0 +1,19 @@
+//# 【クラス】２つのスレッドで処理を流すmain文
+//# （synchronized確認用）
+public class SynchronizedSample {
+    //# main文
+    public static void main(String args[]) {
+
+        //# 同期対象のリソース
+        //#（１度に１スレッドのみ専有可能）
+        SyncCalc scobj = new SyncCalc();
+
+        //# 各スレッドのインスタンス生成
+        SyncTask st1 = new SyncTask(scobj, 2);
+        SyncTask st2 = new SyncTask(scobj, 3);
+        //# 各スレッドの処理実行
+        st1.start();
+        st2.start();
+    }
+
+}

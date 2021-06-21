@@ -1,0 +1,15 @@
+//# 【クラス】同期対象のオブジェクト（各スレッドのロック対象）
+public class SyncCalc {
+  void calculate(int num) {
+    //引数の１乗～５乗を計算
+    for(int i=1; i<=5; i++) {
+      System.out.println(num+" の "+i
+          +" 乗 = "+(int)Math.pow(num,i));
+      try {
+        Thread.sleep(500);
+      } catch (InterruptedException e) {
+        e.printStackTrace();
+      }
+    }
+  }
+}
