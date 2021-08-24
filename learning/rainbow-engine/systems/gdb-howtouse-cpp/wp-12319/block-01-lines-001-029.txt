@@ -1,0 +1,29 @@
+#include <iostream>
+#include <cmath>
+
+using namespace std;
+
+int CalcPow(int n) {
+    int powResult = 0;
+    powResult = powResult * n * n;
+    return powResult;
+}
+
+double CalcPowSum(int n) {
+    double powSum = 0.0;
+    for (int i = 1; i <= n; i++) {
+        powSum += 1.0 / CalcPow(n);
+    }
+    return powSum;
+}
+
+int main() {
+
+    cout << "[INPUT] Enter value of n : ";
+    int n;
+    cin >> n;
+    cout << endl;
+
+    double powsum = CalcPowSum(n);
+    cout << "[RESULT] The value of PowSum is : " << powsum << endl;
+}
