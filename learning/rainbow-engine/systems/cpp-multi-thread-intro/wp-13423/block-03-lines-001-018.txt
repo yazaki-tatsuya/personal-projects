@@ -1,0 +1,18 @@
+#include <iostream>
+#include <thread>
+using namespace std;
+
+//# スレッドの中で呼び出す関数
+void hoge(int Z)
+{
+    cout << Z << endl;
+}
+
+int main()
+{
+    //# スレッド起動（関数ポインタをCallableとして起動）
+    thread thr1(hoge, 999);
+    //# th1の完了を待つ
+    thr1.join();
+    return 0;
+}
