@@ -1,0 +1,27 @@
+#include <time.h>
+#include <iostream>
+#include <chrono>
+#include <thread>
+#pragma warning(disable: 4996)
+using namespace std;
+
+int main ()
+{
+    time_t t1 = time(nullptr);
+    this_thread::sleep_for(chrono::seconds(2));
+    time_t t2 = time(nullptr);
+
+    //# tm*はstaticな領域を参照しており、
+    //# この後、新規にlocaltime関数をコールした場合に上書きされてしまう。
+
+    //# (1)localtimeの初回呼び出し（t1のlocaltime結果「t1_tm」を出力）
+    tm* t1_tm = localtime(&t1);
+    cout<<"t1 (Before): "<<asctime(t1_tm)<<'\n';
+
+    //# (2)localtimeの２回目呼び出し（t1_tmはt2_tmの値で上書きされてしまう事の確認）
+    tm* t2_tm = localtime(&t2);
+    cout<<"t1 (After): "<<asctime(t1_tm)<<'\n';
+    cout<<"t2        : "<<asctime(t2_tm)<<'\n';
+
+    return 0;
+}
