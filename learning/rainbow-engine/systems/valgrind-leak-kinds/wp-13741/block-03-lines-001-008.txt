@@ -1,0 +1,8 @@
+#include <stdlib.h>
+int main()
+{
+    char *x1 = new char[100];
+    delete []x1;
+
+    return 0;
+}

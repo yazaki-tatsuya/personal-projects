@@ -1,0 +1,7 @@
+#include <stdlib.h>
+int main()
+{
+    char *x1 = new char[3];
+
+    return 0;
+}
