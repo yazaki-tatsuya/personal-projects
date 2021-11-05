@@ -1,0 +1,16 @@
+#include <iostream>
+using namespace std;
+int main(void){
+    //# gの三重ポインタを定義
+    //# int型のポインタのポインタの配列（１要素）のアドレスを割り当て
+    int ***val = new int**;
+    //# gのポインタの値に
+    //# int型のポインタの配列（１要素）を格納
+    *val = new int*;
+    //# gのポインタのポインタの値に
+    //# int型の配列（１要素）を格納
+    **val = new int;
+    //# gのポインタのポインタのポインタの値に99をセット
+    ***val = 99;
+    delete val;
+}

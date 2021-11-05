@@ -1,0 +1,11 @@
+#include <iostream>
+using namespace std;
+int main(void){
+
+    double **h = new double*[5];
+    h[0] = new double;
+    h[1] = new double;
+    h[2] = new double;
+    h[3] = new double;
+    h[4] = new double;
+}
