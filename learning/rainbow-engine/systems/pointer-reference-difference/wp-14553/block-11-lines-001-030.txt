@@ -1,0 +1,30 @@
+#include <time.h>
+#include <iostream>
+using namespace std;
+
+int main ()
+{
+    int i1 = 10;
+
+    //# ポインタの宣言／初期化
+    int *ptr1 = &i1;
+
+    //# (1)&ptr1: ポインタ自体のアドレス
+    //# (2)&il: 変数のアドレス
+    //# →異なるアドレスになる
+    cout << &ptr1 << endl << &i1 << endl;
+
+    //# 参照の宣言／初期化
+    int &rfr1 = i1;
+
+    //# (3)&rfr: 参照自体のアドレス
+    //# (4)&il: 変数のアドレス
+    //# →同じアドレスになる
+    cout << &rfr1 << endl << &i1 << endl;
+
+    //# <想定結果>
+    //# (1)≠(2)=(3)=(4)
+
+    return 0;
+
+}
