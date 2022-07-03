@@ -1,0 +1,40 @@
+//# ユーザーの入力値をString型の変数に格納
+
+var pass = string.Empty;
+//# ConsoleKeyはクラスではなくEnum
+//# キーボードのキーと対応するコードをセットで持っています。
+//# 例：A=65、Z=90、F10=121など
+ConsoleKey key;
+do
+{
+    //# Console.ReadKeyメソッド
+    //# ユーザーが「次に」押す「文字キーorFunctionキー」の情報を取得する
+    //# 通常は押したキーがコンソールに表示されてしまうため、
+    //# それを抑止するために、引数の「intercept; true」を指定している。
+    var keyInfo = Console.ReadKey(intercept: true);
+    //# 押されたキーの値を取得
+    key = keyInfo.Key;
+
+    //# BackSpaceで文字を消した場合
+    if (key == ConsoleKey.Backspace && pass.Length > 0)
+    {
+        //# 1文字目の「\b」でカーソルを1つ前に移動します→最後の「*」の位置に移動する
+        //# 2文字目の[space]で「*」を空白に書き換え。→それに伴いカーソルが次の位置に移動
+        //# 3文字目の「\b」で再度、カーソルを1つ前に移動します　→元々「*」があった位置に戻る
+        Console.Write("\b \b");
+        //# 最後の1文字を削除
+        pass = pass.Remove(pass.Length - 1);
+    }
+    //# 制御文字（通信制御や機器制御に用いる特殊文字）かどうかのチェック
+    //# 制御文字でないなら
+    else if (!char.IsControl(keyInfo.KeyChar))
+    {
+        //# 入力した文字を「*」でマスキングして出力
+        Console.Write("*");
+
+        //# 裏では入力した文字をしっかり記録
+        pass += keyInfo.KeyChar;
+    }
+}
+//# Enter押下までの間続ける
+while (key != ConsoleKey.Enter);
