@@ -1,0 +1,55 @@
+import requests
+import json
+import requests
+
+def main():
+    url = 'https://zipcloud.ibsnet.co.jp/api/search'
+    param = '?zipcode=221-0866'
+    # APIコール
+    response = requests.get(url+param)
+    # レスポンスをテキスト形式に変換
+    result = response.text
+    # テキスト形式のデータを、JSONディクショナリーとして返却します。
+    json_object = json.loads(result)
+
+    # JSON取り出し関数の実行
+    padding_count = 0
+    parse_json(json_object,padding_count)
+
+# JSON取り出し関数
+def parse_json(json_object,padding_count):
+    padding_count += 1
+    # dict()型のkey/valueの組を順番にループ
+    for key,value in json_object.items():
+
+        # ネスト内部の要素がdict()の場合、再帰的呼び出し（もう一段内部を確認）
+        if type(value) == type(dict()):
+            parse_json(value,padding_count)
+
+        # ネスト内部の要素がlistの場合
+        elif type(value) == type(list()):
+
+            # list要素を順番にループ
+            padding_count += 1
+            for val in value:
+                # 文字列の場合は、そのkey/valueを出力
+                if type(val) == type(str()):
+                    print (('[-]'*padding_count+':')+str(key)+'->'+str(val))
+                # list()型の場合は中身をループして、そのkey/valueを出力
+                # 　→listについては、これ以上のネストは追わない（2段階のみを想定）
+                elif type(val) == type(list()):
+                    padding_count += 1
+                    for i in val:
+                        print (('[-]'*padding_count+':')+str(key)+'->'+str(i))
+                    padding_count -= 1
+                # dict()の場合、再帰的呼び出し（もう一段内部を確認）
+                else:
+                    parse_json(val,padding_count)
+            padding_count -= 1
+        # valueが更なるネストなく（dict()でもlist()でもない）単なる値の場合は、そのkey/valueを出力
+        else:
+            print (('[-]'*padding_count+':')+str(key)+'->'+str(value))
+    padding_count -= 1
+
+if __name__ == "__main__":
+     main()

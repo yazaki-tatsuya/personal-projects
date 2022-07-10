@@ -1,0 +1,20 @@
+import json
+import pandas as pd
+
+def parse_json_pandas_main():
+    # JSON形式のデータの保存パス
+    path = r"[ご自身のテストデータのパス]\XXXX.json"
+
+    # JSONライブラリを用いて、JSONファイルのデータをJSONオブジェクトとしてロード
+    with open(path,'r',encoding='utf-8', errors='ignore') as f:
+        json_object = json.loads(f.read())
+
+    # pandasの「json_normalize」関数を用いてデータを正規化
+    # 第１引数：json形式のオブジェクト
+    # 第２引数：分解対象のデータのkey
+    # 第３引数：その他、分解した明細に付与するデータ
+    df = pd.json_normalize(json_object, record_path =['students'],meta=['school_name', 'class'])
+    print (df)
+
+# if __name__ == "__main__":
+#      main()

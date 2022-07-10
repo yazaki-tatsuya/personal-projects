@@ -1,0 +1,12 @@
+import json
+import pandas as pd
+
+def parse_json_pandas_main():
+    # JSON形式のデータの保存パス
+    path = r"C:\dev\Python\00_LocalPythonApp\Sample_JsonParse\TestData\TestData_After.json"
+    # JSONライブラリを用いて、JSONファイルのデータをJSONオブジェクトとしてロード
+    df = pd.read_json(path)
+    print(df)
+
+if __name__ == "__main__":
+    parse_json_pandas_main()
