@@ -1,0 +1,67 @@
+$(document).on('change', '#Issues_Status', function () {
+    console.log("活性制御テスト");
+    switch($("#Issues_Status").val()) {
+        // 未着手
+        case '100':
+            // 非活性
+            $('#Issues_ClassA').prop('disabled', true).css('background-color','#5b5b5b');
+            $('#Issues_ClassB').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassC').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassD').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassE').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassF').prop('disabled', false).css('background-color','#ffffff');
+            break;
+        // 準備中
+        case '150':
+            // 非活性
+            $('#Issues_ClassA').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassB').prop('disabled', true).css('background-color','#5b5b5b');
+            $('#Issues_ClassC').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassD').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassE').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassF').prop('disabled', false).css('background-color','#ffffff');
+            break;
+        // 実施中
+        case '200':
+            // 非活性
+            $('#Issues_ClassA').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassB').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassC').prop('disabled', true).css('background-color','#5b5b5b');
+            $('#Issues_ClassD').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassE').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassF').prop('disabled', false).css('background-color','#ffffff');
+            break;
+        // レビュー
+        case '300':
+            // 非活性
+            $('#Issues_ClassA').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassB').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassC').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassD').prop('disabled', true).css('background-color','#5b5b5b');
+            $('#Issues_ClassE').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassF').prop('disabled', false).css('background-color','#ffffff');
+            break;
+        // 完了
+        case '900':
+            // 非活性
+            $('#Issues_ClassA').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassB').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassC').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassD').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassE').prop('disabled', true).css('background-color','#5b5b5b');
+            $('#Issues_ClassF').prop('disabled', false).css('background-color','#ffffff');
+            break;
+        // 保留
+        case '910':
+            // 非活性
+            $('#Issues_ClassA').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassB').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassC').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassD').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassE').prop('disabled', false).css('background-color','#ffffff');
+            $('#Issues_ClassF').prop('disabled', true).css('background-color','#5b5b5b');
+            break;
+        default:
+            break;
+    }
+})

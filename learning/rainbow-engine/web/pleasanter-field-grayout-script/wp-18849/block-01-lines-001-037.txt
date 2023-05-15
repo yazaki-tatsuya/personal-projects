@@ -1,0 +1,37 @@
+$p.events.on_editor_load =  function () {
+    console.log("活性制御テスト");
+    switch($("#Issues_Status").val()) {
+        // 未着手
+        case '100':
+            // 非活性
+            $('#Issues_ClassA').prop('disabled', true).css('background-color','#5b5b5b');
+            break;
+        // 準備中
+        case '150':
+            // 非活性
+            $('#Issues_ClassB').prop('disabled', true).css('background-color','#5b5b5b');
+            break;
+        // 実施中
+        case '200':
+            // 非活性
+            $('#Issues_ClassC').prop('disabled', true).css('background-color','#5b5b5b');
+            break;
+        // レビュー
+        case '300':
+            // 非活性
+            $('#Issues_ClassD').prop('disabled', true).css('background-color','#5b5b5b');
+            break;
+        // 完了
+        case '900':
+            // 非活性
+            $('#Issues_ClassE').prop('disabled', true).css('background-color','#5b5b5b');
+            break;
+        // 保留
+        case '910':
+            // 非活性
+            $('#Issues_ClassF').prop('disabled', true).css('background-color','#5b5b5b');
+            break;
+        default:
+            break;
+    }
+}
