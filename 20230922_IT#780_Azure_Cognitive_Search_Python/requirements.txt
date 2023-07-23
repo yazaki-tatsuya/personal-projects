@@ -1,0 +1,8 @@
+azure-functions
+azure-core
+python-dotenv==1.0.0
+requests==2.24.0
+flake8==3.8.4
+black==20.8b1
+azure-identity==1.12.0
+azure-storage-blob
