@@ -19,6 +19,14 @@ class SummaryGenerator:
         risks = task_breakdown.get("risks", []) + implementation_plan.get("risks", [])
         breakdown_items = task_breakdown.get("outputs", {}).get("breakdown", [])
         plan = implementation_plan.get("outputs", {}).get("implementation_plan", {})
+        impact_scope = task_breakdown.get("outputs", {}).get("impact_scope", {})
+        prerequisites = task_breakdown.get("outputs", {}).get("prerequisites", [])
+        open_questions = task_breakdown.get("outputs", {}).get("open_questions", [])
+
+        def render_list(items: list[str]) -> str:
+            if not items:
+                return "- なし\n"
+            return "".join(f"- {item}\n" for item in items)
 
         content = f"""# AIスクラムPoC Sprint 1 実行サマリ
 
@@ -31,18 +39,46 @@ class SummaryGenerator:
 ## 2. 対象PBI概要
 {work_item['description']}
 
+### 受け入れ条件
+{render_list(work_item.get('acceptance_criteria', []))}
+
 ## 3. AIによるタスク分解
 """
         for item in breakdown_items:
-            content += f"- Step {item['step']}: {item['name']} - {item['description']}\n"
+            content += (
+                f"### Step {item['step']}: {item['name']}\n"
+                f"- 目的: {item.get('purpose', '未設定')}\n"
+                f"- 確認対象: {', '.join(item.get('verification_targets', [])) or 'なし'}\n"
+                f"- 成果物: {', '.join(item.get('deliverables', [])) or 'なし'}\n"
+            )
+
+        content += "\n### 影響範囲\n"
+        content += "#### In Scope\n"
+        content += render_list(impact_scope.get("in_scope", []))
+        content += "\n#### Out of Scope\n"
+        content += render_list(impact_scope.get("out_of_scope", []))
+        content += "\n### 前提条件\n"
+        content += render_list(prerequisites)
+        content += "\n### 未確認事項\n"
+        content += render_list(open_questions)
 
         content += "\n## 4. 実装方針案\n"
-        for approach in plan.get("approach", []):
-            content += f"- {approach}\n"
+        content += "### 対象ファイル候補\n"
+        content += render_list(plan.get("target_file_candidates", []))
+        content += "\n### 修正方針\n"
+        content += render_list(plan.get("modification_policy", []))
+        content += "\n### 変更しない範囲\n"
+        content += render_list(plan.get("non_goals", []))
+        content += "\n### テスト方針\n"
+        test_strategy = plan.get("test_strategy", {})
+        content += render_list(test_strategy.get("focus", []))
+        content += "\n### リスク\n"
+        content += render_list(plan.get("risks", []))
+        content += "\n### 人間PMへの確認事項\n"
+        content += render_list(plan.get("pm_confirmations", []))
 
         content += "\n## 5. リスク・懸念点\n"
-        for risk in risks:
-            content += f"- {risk}\n"
+        content += render_list(risks)
 
         content += f"""
 
@@ -57,13 +93,26 @@ class SummaryGenerator:
 - reason: {approval_log['reason']}
 - approved_by: {approval_log['approved_by']}
 
-## 8. 監査ログ要約
+## 8. PM判断サマリ
+### 実装に進んでよいか
+- 判定: {"はい（承認後に実装フェーズへ着手可能）" if policy_result['approval_required'] else "はい"}
+
+### 追加確認が必要な点
+{render_list(open_questions + plan.get('pm_confirmations', []))}
+
+### 実装に進む場合の対象候補
+{render_list(impact_scope.get('in_scope', []) + plan.get('target_file_candidates', []))}
+
+### 今回の実行では対象外とした操作
+{render_list(impact_scope.get('out_of_scope', []) + plan.get('non_goals', []))}
+
+## 9. 監査ログ要約
 - 監査ログ: {audit_log_path.as_posix()}
 
-## 9. Sprint 2に向けた申し送り
+## 10. 次フェーズに向けた申し送り
 - Agent Runtimeを本物のLLM呼び出しに差し替え可能な構造のまま維持する
 - Azure DevOps実接続前に入出力スキーマを固定化する
-- コード修正フローは承認後の次Sprintで実装する
+- コード修正フローは、人間PMの承認後に次フェーズで扱う
 """
 
         with summary_path.open("w", encoding="utf-8") as file:
