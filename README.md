@@ -4,6 +4,27 @@
 
 このPoCは、AIスクラムチームの最小実行フローをローカル環境で検証するためのものです。Sprint 1では、Work Itemの読み込みから、タスク生成、モックAgentによる分析、Policy判定、人間承認、監査ログ保存、サマリ生成までをローカルファイルだけで完結させます。
 
+Sprint 2時点では、approve 後のみローカルのサンプルコードを軽微修正し、[`git_diff.patch`](artifacts) と [`pr_draft.md`](artifacts) まで生成できる状態です。
+
+## PM兼メンバー向けの読む順番
+
+最短で全体を理解するには、以下の順で読むのがおすすめです。
+
+1. [`docs/01_overview.md`](docs/01_overview.md)
+2. [`docs/02_how_to_run.md`](docs/02_how_to_run.md)
+3. [`docs/05_artifact_guide.md`](docs/05_artifact_guide.md)
+4. [`docs/04_test_guide.md`](docs/04_test_guide.md)
+5. [`docs/03_module_map.md`](docs/03_module_map.md)
+6. [`orchestrator/workflow.py`](orchestrator/workflow.py)
+
+関連ドキュメント:
+
+- [`docs/01_overview.md`](docs/01_overview.md)
+- [`docs/02_how_to_run.md`](docs/02_how_to_run.md)
+- [`docs/03_module_map.md`](docs/03_module_map.md)
+- [`docs/04_test_guide.md`](docs/04_test_guide.md)
+- [`docs/05_artifact_guide.md`](docs/05_artifact_guide.md)
+
 ## Sprint 1でやること
 
 - ローカルの[`examples/sample_work_item.json`](examples/sample_work_item.json)を読み込む
@@ -80,3 +101,5 @@ Sprint 1では[`--work-item-id`](orchestrator/main.py:14)を受け取ります�
 - コード修正フローの実装
 - Git/PR連携
 - Policyの高度化
+
+上記予定のうち、ローカルコード修正フロー、差分生成、PR本文案生成までは実装済みです。外部接続を伴う処理は引き続き未実装です。
