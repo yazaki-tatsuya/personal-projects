@@ -10,8 +10,11 @@ from stores.audit_logger import AuditLogger
 from stores.summary_generator import SummaryGenerator
 from stores.task_store import TaskStore
 from tools.approval_manager import ApprovalManager
+from tools.code_modifier import CodeModifier
+from tools.git_diff_tool import GitDiffTool
 from tools.mock_azure_devops_client import MockAzureDevOpsClient
 from tools.policy_checker import PolicyChecker
+from tools.pr_draft_generator import PRDraftGenerator
 
 
 class Sprint1Workflow:
@@ -29,9 +32,13 @@ class Sprint1Workflow:
         self.policy_checker = PolicyChecker()
         self.approval_manager = ApprovalManager()
         self.summary_generator = SummaryGenerator()
+        self.code_modifier = CodeModifier(base_dir, self.task_store)
+        self.git_diff_tool = GitDiffTool(base_dir)
+        self.pr_draft_generator = PRDraftGenerator()
 
     def run(self, work_item_id: int) -> dict:
         task_id = "UNKNOWN"
+        code_change_result = self._build_skipped_code_change_result(reason="承認前")
         try:
             self.audit_logger.log(
                 task_id=task_id,
@@ -119,6 +126,28 @@ class Sprint1Workflow:
                 related_artifacts=[approval_log_path.as_posix()],
             )
 
+            if approval_log["decision"] == "approve":
+                code_change_result = self._execute_code_change_flow(
+                    task_id=task_id,
+                    task_dir=task_dir,
+                    task=task,
+                    work_item=work_item,
+                    task_breakdown=task_breakdown,
+                    implementation_plan=implementation_plan,
+                )
+            else:
+                code_change_result = self._build_skipped_code_change_result(
+                    reason=f"approval decision: {approval_log['decision']}"
+                )
+                self.audit_logger.log(
+                    task_id=task_id,
+                    event_type="code_change_skipped",
+                    actor="workflow",
+                    action="skip_code_change_flow",
+                    output_data=code_change_result,
+                    result="success",
+                )
+
             summary_path = self.summary_generator.generate(
                 task_dir=task_dir,
                 task=task,
@@ -128,6 +157,7 @@ class Sprint1Workflow:
                 policy_result=policy_result,
                 approval_log=approval_log,
                 audit_log_path=self.logs_root / task_id / "audit_log.jsonl",
+                code_change_result=code_change_result,
             )
             self.audit_logger.log(
                 task_id=task_id,
@@ -164,4 +194,115 @@ class Sprint1Workflow:
                 error=str(exc),
             )
             raise
+
+    def _execute_code_change_flow(
+        self,
+        task_id: str,
+        task_dir: Path,
+        task: dict,
+        work_item: dict,
+        task_breakdown: dict,
+        implementation_plan: dict,
+    ) -> dict:
+        modification_result = self.code_modifier.apply(task_id)
+        self.audit_logger.log(
+            task_id=task_id,
+            event_type="code_change_planned",
+            actor="code_modifier",
+            action="plan_code_change",
+            output_data={
+                "target_files": modification_result["modified_files"],
+                "plan_path": modification_result["plan_path"],
+                "before_snapshot_path": modification_result["before_snapshot_path"],
+                "after_snapshot_path": modification_result["after_snapshot_path"],
+                "test_points": modification_result["test_points"],
+            },
+            related_artifacts=[
+                modification_result["plan_path"],
+                modification_result["before_snapshot_path"],
+                modification_result["after_snapshot_path"],
+            ],
+        )
+        self.audit_logger.log(
+            task_id=task_id,
+            event_type="code_modified",
+            actor="code_modifier",
+            action="modify_local_sample_code",
+            output_data={
+                "target_files": modification_result["modified_files"],
+                "modified_files_path": modification_result["modified_files_path"],
+                "change_summary": modification_result["change_summary"],
+            },
+            related_artifacts=[
+                modification_result["modified_files_path"],
+                modification_result["before_snapshot_path"],
+                modification_result["after_snapshot_path"],
+            ],
+        )
+
+        diff_result = self.git_diff_tool.generate(
+            task_dir,
+            before_snapshot_path=modification_result["before_snapshot_path"],
+            after_snapshot_path=modification_result["after_snapshot_path"],
+        )
+        self.audit_logger.log(
+            task_id=task_id,
+            event_type="git_diff_generated",
+            actor="git_diff_tool",
+            action="generate_git_diff",
+            output_data=diff_result,
+            result="success" if diff_result["status"] == "success" else "warning",
+            error=diff_result.get("error"),
+            related_artifacts=[diff_result["diff_path"]],
+        )
+
+        risks = list(task_breakdown.get("risks", [])) + list(implementation_plan.get("risks", []))
+        remaining_risks = risks + [
+            "ローカル差分のみ確認しており、実PR作成やリモートCI確認は未実施",
+            "sample_app 以外への影響確認は限定的",
+        ]
+        pr_draft_path = self.pr_draft_generator.generate(
+            task_dir=task_dir,
+            task=task,
+            work_item=work_item,
+            modified_files=modification_result["modified_files"],
+            change_summary=modification_result["change_summary"],
+            test_points=modification_result["test_points"],
+            risks=remaining_risks,
+        )
+        self.audit_logger.log(
+            task_id=task_id,
+            event_type="pr_draft_generated",
+            actor="pr_draft_generator",
+            action="generate_pr_draft",
+            output_data={"pr_draft_path": pr_draft_path.as_posix()},
+            related_artifacts=[pr_draft_path.as_posix()],
+        )
+
+        return {
+            "executed": True,
+            "modified_files": modification_result["modified_files"],
+            "change_summary": modification_result["change_summary"],
+            "test_points": modification_result["test_points"],
+            "diff_path": diff_result["diff_path"],
+            "pr_draft_path": pr_draft_path.as_posix(),
+            "remaining_risks": remaining_risks,
+            "plan_path": modification_result["plan_path"],
+            "modified_files_path": modification_result["modified_files_path"],
+            "before_snapshot_path": modification_result["before_snapshot_path"],
+            "after_snapshot_path": modification_result["after_snapshot_path"],
+            "diff_status": diff_result["status"],
+        }
+
+    def _build_skipped_code_change_result(self, reason: str) -> dict:
+        return {
+            "executed": False,
+            "modified_files": [],
+            "change_summary": [f"コード修正フローは未実施: {reason}"],
+            "test_points": [],
+            "diff_path": "なし",
+            "pr_draft_path": "なし",
+            "remaining_risks": ["コード修正が未実施のため、差分レビューは未実施"],
+            "diff_status": "skipped",
+        }
 

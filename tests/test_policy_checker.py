@@ -16,4 +16,6 @@ def test_policy_checker_requires_approval_for_start_implementation() -> None:
 
     assert result["approval_required"] is True
     assert "start_implementation" in result["approval_required_for"]
+    assert "modify_local_sample_code" in result["allowed_actions_on_approval"]
+    assert "commit_changes" in result["prohibited_actions"]
 

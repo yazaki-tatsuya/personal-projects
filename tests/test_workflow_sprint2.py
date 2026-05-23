@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+import builtins
+from pathlib import Path
+
+from orchestrator.workflow import Sprint1Workflow
+
+
+def _run_workflow_with_decision(monkeypatch, tmp_path: Path, selection: str, reason: str = "test") -> tuple[dict, Path]:
+    base_dir = tmp_path
+    source_examples = Path("examples")
+    target_examples = base_dir / "examples"
+    target_examples.mkdir(parents=True, exist_ok=True)
+    (target_examples / "sample_work_item.json").write_text(
+        (source_examples / "sample_work_item.json").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+
+    inputs = iter([selection, reason])
+    monkeypatch.setattr(builtins, "input", lambda _: next(inputs))
+
+    workflow = Sprint1Workflow(base_dir)
+    result = workflow.run(12345)
+    return result, base_dir
+
+
+def test_workflow_runs_code_change_flow_only_on_approve(monkeypatch, tmp_path: Path) -> None:
+    result, base_dir = _run_workflow_with_decision(monkeypatch, tmp_path, "1", "approve for local change")
+
+    task_dir = Path(result["artifacts_dir"])
+    assert (task_dir / "code_change_plan.json").exists()
+    assert (task_dir / "modified_files.json").exists()
+    assert (task_dir / "git_diff.patch").exists()
+    assert (task_dir / "pr_draft.md").exists()
+    assert (task_dir / "human_summary.md").exists()
+    assert (task_dir / "before_logging_utils.py").exists()
+    assert (task_dir / "after_logging_utils.py").exists()
+
+    diff_text = (task_dir / "git_diff.patch").read_text(encoding="utf-8")
+    assert "--- before_logging_utils.py" in diff_text or "diff --git" in diff_text
+    assert "+    normalized_level = level.upper()" in diff_text or "[INFO]" in diff_text
+
+    summary = (task_dir / "human_summary.md").read_text(encoding="utf-8")
+    assert "## 11. コード修正結果" in summary
+    assert "- 実施有無: 実施" in summary
+
+    audit_log = (base_dir / "logs" / result["task_id"] / "audit_log.jsonl").read_text(encoding="utf-8")
+    assert '"event_type": "code_change_planned"' in audit_log
+    assert '"event_type": "code_modified"' in audit_log
+    assert '"event_type": "git_diff_generated"' in audit_log
+    assert '"event_type": "pr_draft_generated"' in audit_log
+
+
+def test_workflow_skips_code_change_for_non_approve_decisions(monkeypatch, tmp_path: Path) -> None:
+    for selection in ("2", "3", "4"):
+        case_dir = tmp_path / f"case_{selection}"
+        result, base_dir = _run_workflow_with_decision(monkeypatch, case_dir, selection, "skip code change")
+        task_dir = Path(result["artifacts_dir"])
+
+        assert not (task_dir / "code_change_plan.json").exists()
+        assert not (task_dir / "modified_files.json").exists()
+        assert not (task_dir / "git_diff.patch").exists()
+        assert not (task_dir / "pr_draft.md").exists()
+        assert (task_dir / "human_summary.md").exists()
+
+        summary = (task_dir / "human_summary.md").read_text(encoding="utf-8")
+        assert "- 実施有無: 未実施" in summary
+
+        audit_log = (base_dir / "logs" / result["task_id"] / "audit_log.jsonl").read_text(encoding="utf-8")
+        assert '"event_type": "code_change_skipped"' in audit_log
+
+
+def test_git_diff_tool_never_runs_commit_push_or_merge() -> None:
+    source = Path("tools/git_diff_tool.py").read_text(encoding="utf-8")
+    assert "git diff" in source
+    assert "commit" not in source
+    assert "push" not in source
+    assert "merge" not in source

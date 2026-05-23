@@ -14,6 +14,7 @@ class SummaryGenerator:
         policy_result: dict,
         approval_log: dict,
         audit_log_path: Path,
+        code_change_result: dict | None = None,
     ) -> Path:
         summary_path = task_dir / "human_summary.md"
         risks = task_breakdown.get("risks", []) + implementation_plan.get("risks", [])
@@ -86,6 +87,8 @@ class SummaryGenerator:
 - policy_status: {policy_result['policy_status']}
 - approval_required: {policy_result['approval_required']}
 - approval_required_for: {', '.join(policy_result['approval_required_for'])}
+- allowed_actions_on_approval: {', '.join(policy_result.get('allowed_actions_on_approval', [])) or 'なし'}
+- prohibited_actions: {', '.join(policy_result.get('prohibited_actions', [])) or 'なし'}
 - recommendation: {policy_result['recommendation']}
 
 ## 7. 人間PMの承認結果
@@ -114,6 +117,43 @@ class SummaryGenerator:
 - Azure DevOps実接続前に入出力スキーマを固定化する
 - コード修正フローは、人間PMの承認後に次フェーズで扱う
 """
+
+        change_result = code_change_result or {}
+        executed = change_result.get("executed", False)
+        change_summary = change_result.get("change_summary", [])
+        modified_files = change_result.get("modified_files", [])
+        diff_path = change_result.get("diff_path", "なし")
+        pr_path = change_result.get("pr_draft_path", "なし")
+        remaining_risks = change_result.get("remaining_risks", [])
+
+        content += "\n## 11. コード修正結果\n"
+        content += f"- 実施有無: {'実施' if executed else '未実施'}\n"
+        content += "- 変更ファイル\n"
+        content += render_list(modified_files)
+        content += "- 変更内容\n"
+        content += render_list(change_summary)
+        content += f"- diffファイル: {diff_path}\n"
+        content += f"- PR本文案: {pr_path}\n"
+
+        content += "\n## 12. 人間PMレビュー観点\n"
+        content += render_list([
+            "変更内容はPBIの受け入れ条件に合っているか",
+            "変更範囲が過剰でないか",
+            "テスト観点が妥当か",
+            "実PR作成に進んでよいか",
+        ])
+
+        content += "\n## 13. 今回まだ実施していないこと\n"
+        content += render_list([
+            "commit",
+            "push",
+            "merge",
+            "実Azure DevOps PR作成",
+            "Azure/SaaS/DB操作",
+        ])
+
+        content += "\n### 残リスク\n"
+        content += render_list(remaining_risks)
 
         with summary_path.open("w", encoding="utf-8") as file:
             file.write(content)
