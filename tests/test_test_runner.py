@@ -30,7 +30,7 @@ def test_test_runner_generates_test_result_json(monkeypatch, tmp_path: Path) -> 
 
 
 def test_test_runner_uses_only_pytest_command() -> None:
-    assert ALLOWED_COMMAND == [sys.executable, "-m", "pytest", "-q"]
+    assert ALLOWED_COMMAND == ["pytest", "-q"]
 
 
 def test_test_runner_handles_missing_pytest_without_crashing(monkeypatch, tmp_path: Path) -> None:
