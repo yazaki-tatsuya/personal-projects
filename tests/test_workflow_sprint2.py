@@ -32,6 +32,11 @@ def test_workflow_runs_code_change_flow_only_on_approve(monkeypatch, tmp_path: P
     assert (task_dir / "modified_files.json").exists()
     assert (task_dir / "git_diff.patch").exists()
     assert (task_dir / "pr_draft.md").exists()
+    assert (task_dir / "qa_report.md").exists()
+    assert (task_dir / "code_review.md").exists()
+    assert (task_dir / "acceptance_check.json").exists()
+    assert (task_dir / "test_result.json").exists()
+    assert (task_dir / "review_summary.md").exists()
     assert (task_dir / "human_summary.md").exists()
     assert (task_dir / "before_logging_utils.py").exists()
     assert (task_dir / "after_logging_utils.py").exists()
@@ -44,11 +49,19 @@ def test_workflow_runs_code_change_flow_only_on_approve(monkeypatch, tmp_path: P
     assert "## 11. コード修正結果" in summary
     assert "- 実施有無: 実施" in summary
 
+    review_summary = (task_dir / "review_summary.md").read_text(encoding="utf-8")
+    assert "# Review Summary" in review_summary
+
     audit_log = (base_dir / "logs" / result["task_id"] / "audit_log.jsonl").read_text(encoding="utf-8")
     assert '"event_type": "code_change_planned"' in audit_log
     assert '"event_type": "code_modified"' in audit_log
     assert '"event_type": "git_diff_generated"' in audit_log
     assert '"event_type": "pr_draft_generated"' in audit_log
+    assert '"event_type": "qa_report_generated"' in audit_log
+    assert '"event_type": "code_review_generated"' in audit_log
+    assert '"event_type": "acceptance_checked"' in audit_log
+    assert '"event_type": "tests_executed"' in audit_log
+    assert '"event_type": "review_summary_generated"' in audit_log
 
 
 def test_workflow_skips_code_change_for_non_approve_decisions(monkeypatch, tmp_path: Path) -> None:
@@ -61,6 +74,11 @@ def test_workflow_skips_code_change_for_non_approve_decisions(monkeypatch, tmp_p
         assert not (task_dir / "modified_files.json").exists()
         assert not (task_dir / "git_diff.patch").exists()
         assert not (task_dir / "pr_draft.md").exists()
+        assert not (task_dir / "qa_report.md").exists()
+        assert not (task_dir / "code_review.md").exists()
+        assert not (task_dir / "acceptance_check.json").exists()
+        assert not (task_dir / "test_result.json").exists()
+        assert not (task_dir / "review_summary.md").exists()
         assert (task_dir / "human_summary.md").exists()
 
         summary = (task_dir / "human_summary.md").read_text(encoding="utf-8")
@@ -68,6 +86,7 @@ def test_workflow_skips_code_change_for_non_approve_decisions(monkeypatch, tmp_p
 
         audit_log = (base_dir / "logs" / result["task_id"] / "audit_log.jsonl").read_text(encoding="utf-8")
         assert '"event_type": "code_change_skipped"' in audit_log
+        assert '"event_type": "review_skipped"' in audit_log
 
 
 def test_git_diff_tool_never_runs_commit_push_or_merge() -> None:

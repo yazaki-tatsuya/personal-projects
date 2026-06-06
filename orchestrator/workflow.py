@@ -2,19 +2,24 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from agents.code_review_agent import CodeReviewAgent
 from agents.development_agent import DevelopmentAgent
 from agents.orchestrator_agent import OrchestratorAgent
+from agents.qa_agent import QAAgent
 from orchestrator.task_builder import build_task
 from orchestrator.task_id import generate_task_id
 from stores.audit_logger import AuditLogger
+from stores.review_summary_generator import ReviewSummaryGenerator
 from stores.summary_generator import SummaryGenerator
 from stores.task_store import TaskStore
+from tools.acceptance_checker import AcceptanceCriteriaChecker
 from tools.approval_manager import ApprovalManager
 from tools.code_modifier import CodeModifier
 from tools.git_diff_tool import GitDiffTool
 from tools.mock_azure_devops_client import MockAzureDevOpsClient
 from tools.policy_checker import PolicyChecker
 from tools.pr_draft_generator import PRDraftGenerator
+from tools.test_runner import TestRunner
 
 
 class Sprint1Workflow:
@@ -29,12 +34,17 @@ class Sprint1Workflow:
         self.audit_logger = AuditLogger(self.logs_root)
         self.orchestrator_agent = OrchestratorAgent()
         self.development_agent = DevelopmentAgent()
+        self.qa_agent = QAAgent()
+        self.code_review_agent = CodeReviewAgent()
         self.policy_checker = PolicyChecker()
         self.approval_manager = ApprovalManager()
         self.summary_generator = SummaryGenerator()
+        self.review_summary_generator = ReviewSummaryGenerator()
         self.code_modifier = CodeModifier(base_dir, self.task_store)
         self.git_diff_tool = GitDiffTool(base_dir)
         self.pr_draft_generator = PRDraftGenerator()
+        self.acceptance_checker = AcceptanceCriteriaChecker()
+        self.test_runner = TestRunner(base_dir)
 
     def run(self, work_item_id: int) -> dict:
         task_id = "UNKNOWN"
@@ -135,6 +145,14 @@ class Sprint1Workflow:
                     task_breakdown=task_breakdown,
                     implementation_plan=implementation_plan,
                 )
+                self._execute_review_flow(
+                    task_id=task_id,
+                    task_dir=task_dir,
+                    task=task,
+                    work_item=work_item,
+                    implementation_plan=implementation_plan,
+                    code_change_result=code_change_result,
+                )
             else:
                 code_change_result = self._build_skipped_code_change_result(
                     reason=f"approval decision: {approval_log['decision']}"
@@ -145,6 +163,14 @@ class Sprint1Workflow:
                     actor="workflow",
                     action="skip_code_change_flow",
                     output_data=code_change_result,
+                    result="success",
+                )
+                self.audit_logger.log(
+                    task_id=task_id,
+                    event_type="review_skipped",
+                    actor="workflow",
+                    action="skip_review_flow",
+                    output_data={"reason": f"approval decision: {approval_log['decision']}"},
                     result="success",
                 )
 
@@ -294,6 +320,86 @@ class Sprint1Workflow:
             "diff_status": diff_result["status"],
         }
 
+    def _execute_review_flow(
+        self,
+        task_id: str,
+        task_dir: Path,
+        task: dict,
+        work_item: dict,
+        implementation_plan: dict,
+        code_change_result: dict,
+    ) -> None:
+        qa_result, qa_report_path = self.qa_agent.generate_report(
+            task_dir=task_dir,
+            task=task,
+            work_item=work_item,
+            implementation_plan=implementation_plan,
+            diff_path=code_change_result["diff_path"],
+        )
+        self.audit_logger.log(
+            task_id=task_id,
+            event_type="qa_report_generated",
+            actor="qa_agent",
+            action="generate_qa_report",
+            output_data=qa_result,
+            related_artifacts=[qa_report_path.as_posix()],
+        )
+
+        code_review_result, code_review_path = self.code_review_agent.generate_report(
+            task_dir=task_dir,
+            task=task,
+            work_item=work_item,
+            diff_path=code_change_result["diff_path"],
+        )
+        self.audit_logger.log(
+            task_id=task_id,
+            event_type="code_review_generated",
+            actor="code_review_agent",
+            action="generate_code_review",
+            output_data=code_review_result,
+            related_artifacts=[code_review_path.as_posix()],
+        )
+
+        acceptance_result, acceptance_check_path = self.acceptance_checker.generate(
+            task_dir=task_dir,
+            task_id=task_id,
+            work_item=work_item,
+            diff_path=code_change_result["diff_path"],
+            pr_draft_path=code_change_result["pr_draft_path"],
+        )
+        self.audit_logger.log(
+            task_id=task_id,
+            event_type="acceptance_checked",
+            actor="acceptance_checker",
+            action="generate_acceptance_check",
+            output_data=acceptance_result,
+            related_artifacts=[acceptance_check_path.as_posix()],
+        )
+
+        test_result, test_result_path = self.test_runner.generate(task_dir)
+        self.audit_logger.log(
+            task_id=task_id,
+            event_type="tests_executed",
+            actor="test_runner",
+            action="run_pytest",
+            output_data=test_result,
+            result="success" if test_result.get("status") in {"passed", "skipped"} else "warning",
+            related_artifacts=[test_result_path.as_posix()],
+        )
+
+        review_summary_path = self.review_summary_generator.generate(
+            task_dir=task_dir,
+            task=task,
+            work_item=work_item,
+        )
+        self.audit_logger.log(
+            task_id=task_id,
+            event_type="review_summary_generated",
+            actor="review_summary_generator",
+            action="generate_review_summary",
+            related_artifacts=[review_summary_path.as_posix()],
+        )
+
     def _build_skipped_code_change_result(self, reason: str) -> dict:
         return {
             "executed": False,
@@ -305,4 +411,5 @@ class Sprint1Workflow:
             "remaining_risks": ["コード修正が未実施のため、差分レビューは未実施"],
             "diff_status": "skipped",
         }
+
 
