@@ -10,6 +10,8 @@ ALLOWED_COMMAND = ["pytest", "-q"]
 
 
 class TestRunner:
+    __test__ = False
+
     def __init__(self, base_dir: Path) -> None:
         self.base_dir = base_dir
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 
@@ -28,6 +29,69 @@ class SummaryGenerator:
             if not items:
                 return "- なし\n"
             return "".join(f"- {item}\n" for item in items)
+
+        def read_text_if_exists(path: Path) -> str | None:
+            if not path.exists():
+                return None
+            return path.read_text(encoding="utf-8")
+
+        def read_json_if_exists(path: Path) -> dict | None:
+            if not path.exists():
+                return None
+            return json.loads(path.read_text(encoding="utf-8"))
+
+        def first_bullet_from_markdown(markdown_text: str | None, heading: str) -> str:
+            if not markdown_text:
+                return "未生成"
+
+            in_section = False
+            for line in markdown_text.splitlines():
+                if line.startswith("## "):
+                    if in_section:
+                        break
+                    in_section = line.strip() == heading
+                    continue
+                if in_section and line.strip().startswith("-"):
+                    return line.strip().lstrip("- ").strip()
+            return "確認不可"
+
+        def normalize_review_decision(value: str) -> str:
+            if value.startswith("判定:"):
+                return value.split(":", 1)[1].strip()
+            return value
+
+        qa_report_path = task_dir / "qa_report.md"
+        code_review_path = task_dir / "code_review.md"
+        acceptance_check_path = task_dir / "acceptance_check.json"
+        test_result_path = task_dir / "test_result.json"
+        review_summary_path = task_dir / "review_summary.md"
+
+        qa_report_text = read_text_if_exists(qa_report_path)
+        code_review_text = read_text_if_exists(code_review_path)
+        acceptance_check = read_json_if_exists(acceptance_check_path)
+        test_result = read_json_if_exists(test_result_path)
+        review_summary_text = read_text_if_exists(review_summary_path)
+
+        review_decision = normalize_review_decision(
+            first_bullet_from_markdown(review_summary_text, "## 実PR作成に進めるか")
+        )
+        if review_decision in {"未生成", "確認不可"}:
+            acceptance_status = acceptance_check.get("overall_status") if acceptance_check else None
+            test_status = test_result.get("status") if test_result else None
+            if acceptance_status == "not_satisfied" or test_status == "failed":
+                review_decision = "needs_fix"
+            elif acceptance_check is None or test_result is None or test_status == "skipped":
+                review_decision = "needs_human_review"
+            else:
+                review_decision = "proceed_with_caution"
+
+        additional_fix_needed = (
+            "はい"
+            if review_decision == "needs_fix"
+            else "確認要"
+            if review_decision == "needs_human_review"
+            else "いいえ"
+        )
 
         content = f"""# AIスクラムPoC Sprint 1 実行サマリ
 
@@ -155,8 +219,40 @@ class SummaryGenerator:
         content += "\n### 残リスク\n"
         content += render_list(remaining_risks)
 
+        content += "\n## 14. QA・レビュー結果\n"
+        content += render_list([
+            f"QA Report: {qa_report_path.as_posix() if qa_report_text else '未生成'} ({first_bullet_from_markdown(qa_report_text, '## テスト観点')})",
+            f"Code Review: {code_review_path.as_posix() if code_review_text else '未生成'} ({first_bullet_from_markdown(code_review_text, '## 懸念点')})",
+            (
+                f"Acceptance Criteria判定: {acceptance_check_path.as_posix()} "
+                f"(overall_status: {acceptance_check.get('overall_status', '確認不可')})"
+            )
+            if acceptance_check
+            else "Acceptance Criteria判定: 未生成",
+            (
+                f"Test実行結果: {test_result_path.as_posix()} "
+                f"(status: {test_result.get('status', '確認不可')})"
+            )
+            if test_result
+            else "Test実行結果: 未生成",
+            f"Review Summary: {review_summary_path.as_posix() if review_summary_text else '未生成'} ({review_decision})",
+        ])
+
+        content += "\n## 15. 実PR作成に進む前の判断\n"
+        content += render_list([
+            f"実PR作成に進めるか: {review_decision}",
+            f"追加修正が必要か: {additional_fix_needed}",
+            (
+                "人間PMが確認すべき点: review_summary.md / acceptance_check.json / test_result.json を確認すること"
+                if review_summary_text or acceptance_check or test_result
+                else "人間PMが確認すべき点: レビュー系成果物が未生成のため、まず承認・実行状況を確認すること"
+            ),
+        ])
+
         with summary_path.open("w", encoding="utf-8") as file:
             file.write(content)
 
         return summary_path
+
+
 

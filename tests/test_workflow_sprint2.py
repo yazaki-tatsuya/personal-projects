@@ -48,6 +48,11 @@ def test_workflow_runs_code_change_flow_only_on_approve(monkeypatch, tmp_path: P
     summary = (task_dir / "human_summary.md").read_text(encoding="utf-8")
     assert "## 11. コード修正結果" in summary
     assert "- 実施有無: 実施" in summary
+    assert "## 14. QA・レビュー結果" in summary
+    assert "## 15. 実PR作成に進む前の判断" in summary
+    assert (task_dir / "qa_report.md").as_posix() in summary
+    assert (task_dir / "review_summary.md").as_posix() in summary
+    assert "実PR作成に進めるか:" in summary
 
     review_summary = (task_dir / "review_summary.md").read_text(encoding="utf-8")
     assert "# Review Summary" in review_summary
@@ -83,6 +88,10 @@ def test_workflow_skips_code_change_for_non_approve_decisions(monkeypatch, tmp_p
 
         summary = (task_dir / "human_summary.md").read_text(encoding="utf-8")
         assert "- 実施有無: 未実施" in summary
+        assert "## 14. QA・レビュー結果" in summary
+        assert "## 15. 実PR作成に進む前の判断" in summary
+        assert "QA Report: 未生成" in summary
+        assert "Review Summary: 未生成" in summary
 
         audit_log = (base_dir / "logs" / result["task_id"] / "audit_log.jsonl").read_text(encoding="utf-8")
         assert '"event_type": "code_change_skipped"' in audit_log
