@@ -3,7 +3,8 @@
 ## 1. 目的
 
 - 実LLM API接続前に、APIキーを安全にローカル管理するための手順です。
-- まだ実API接続を実装しません。
+- Sprint 5 Patch 2 で `LLMClient.generate_text()` に最小実API接続を追加しました。
+- ただし、実APIスモークテストは人間PMの明示承認後に手動で1回だけ行ってください。
 
 ## 2. .env.example と .env の違い
 
@@ -41,6 +42,8 @@ Copy-Item .env.example .env
 - `OPENAI_API_KEY` が環境変数として設定されているかどうかを boolean で確認すること
 
 これらをすべて満たした場合のみ、`safe_to_attempt_llm_connection=True` と判定します。
+
+また、Sprint 5 Patch 2 の最小実装では、APIキー実値や prompt / system_prompt の全文をログ・成果物・レスポンスメタデータへ出さない運用を前提とします。
 
 ## 6. まだ実施しないこと
 
