@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+from typing import Any
 
 from agents.llm_client import LLMClient
 from agents.llm_response import LLMResponse
@@ -18,6 +19,28 @@ class AgentMetadata:
 
 
 class MockAgentRuntime:
+    def _build_runtime_metadata(
+        self,
+        *,
+        agent_runtime_mode: str = "mock",
+        actual_execution_mode: str = "mock",
+        llm_provider: str | None = None,
+        llm_model: str | None = None,
+        llm_success: bool = False,
+        llm_error: str | None = None,
+        fallback_used: bool = False,
+    ) -> dict[str, Any]:
+        return {
+            "agent_runtime_mode": agent_runtime_mode,
+            "actual_execution_mode": actual_execution_mode,
+            "llm_provider": llm_provider,
+            "llm_model": llm_model,
+            "llm_success": llm_success,
+            "llm_error": llm_error,
+            "fallback_used": fallback_used,
+            "external_api_called": False,
+        }
+
     def _build_result(
         self,
         metadata: AgentMetadata,
@@ -27,6 +50,7 @@ class MockAgentRuntime:
         risks: list[str],
         evidence: list[str],
         status: str = "completed",
+        runtime: dict[str, Any] | None = None,
     ) -> dict:
         return {
             "task_id": task["task_id"],
@@ -41,6 +65,7 @@ class MockAgentRuntime:
             "risks": risks,
             "evidence": evidence,
             "created_at": datetime.now(timezone.utc).isoformat(),
+            "runtime": runtime or self._build_runtime_metadata(),
         }
 
     def run(self, metadata: AgentMetadata, task: dict, outputs: dict, summary: str, risks: list[str], evidence: list[str]) -> dict:
@@ -51,6 +76,7 @@ class MockAgentRuntime:
             summary=summary,
             risks=risks,
             evidence=evidence,
+            runtime=self._build_runtime_metadata(),
         )
 
 
@@ -91,7 +117,23 @@ class AgentRuntime(MockAgentRuntime):
 
     def run(self, metadata: AgentMetadata, task: dict, outputs: dict, summary: str, risks: list[str], evidence: list[str]) -> dict:
         if self.mode != "llm":
-            return super().run(metadata, task, outputs, summary, risks, evidence)
+            return self._build_result(
+                metadata=metadata,
+                task=task,
+                outputs=outputs,
+                summary=summary,
+                risks=risks,
+                evidence=evidence,
+                runtime=self._build_runtime_metadata(
+                    agent_runtime_mode=self.mode,
+                    actual_execution_mode="mock",
+                    llm_provider=self.llm_client.provider,
+                    llm_model=self.llm_client.model,
+                    llm_success=False,
+                    llm_error=None,
+                    fallback_used=False,
+                ),
+            )
 
         llm_response = self.llm_client.generate_text(
             prompt=self._build_prompt(metadata, task, outputs, summary, risks, evidence),
@@ -118,6 +160,15 @@ class AgentRuntime(MockAgentRuntime):
                 summary=summary,
                 risks=risks,
                 evidence=runtime_evidence,
+                runtime=self._build_runtime_metadata(
+                    agent_runtime_mode=self.mode,
+                    actual_execution_mode="llm",
+                    llm_provider=llm_response.provider,
+                    llm_model=llm_response.model,
+                    llm_success=True,
+                    llm_error=None,
+                    fallback_used=False,
+                ),
             )
 
         runtime_evidence.append(f"llm_error:{llm_response.error or 'unknown_error'}")
@@ -129,6 +180,15 @@ class AgentRuntime(MockAgentRuntime):
                 summary=summary,
                 risks=risks,
                 evidence=runtime_evidence,
+                runtime=self._build_runtime_metadata(
+                    agent_runtime_mode=self.mode,
+                    actual_execution_mode="llm_fallback_to_mock",
+                    llm_provider=llm_response.provider,
+                    llm_model=llm_response.model,
+                    llm_success=False,
+                    llm_error=llm_response.error,
+                    fallback_used=True,
+                ),
             )
 
         return self._build_result(
@@ -139,6 +199,15 @@ class AgentRuntime(MockAgentRuntime):
             risks=risks,
             evidence=runtime_evidence,
             status="failed",
+            runtime=self._build_runtime_metadata(
+                agent_runtime_mode=self.mode,
+                actual_execution_mode="llm",
+                llm_provider=llm_response.provider,
+                llm_model=llm_response.model,
+                llm_success=False,
+                llm_error=llm_response.error,
+                fallback_used=False,
+            ),
         )
 
 
@@ -156,6 +225,7 @@ def create_agent_runtime_from_config(config_path: str | Path = "config/llm.yaml"
         llm_client=llm_client,
         fallback_to_mock=llm_config.fallback_to_mock,
     )
+
 
 
 

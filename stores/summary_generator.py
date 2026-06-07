@@ -24,6 +24,7 @@ class SummaryGenerator:
         impact_scope = task_breakdown.get("outputs", {}).get("impact_scope", {})
         prerequisites = task_breakdown.get("outputs", {}).get("prerequisites", [])
         open_questions = task_breakdown.get("outputs", {}).get("open_questions", [])
+        orchestrator_runtime = task_breakdown.get("runtime", {})
 
         def render_list(items: list[str]) -> str:
             if not items:
@@ -133,6 +134,16 @@ class SummaryGenerator:
         content += render_list(impact_scope.get("in_scope", []))
         content += "\n#### 今回の実行で引き続き対象外とした操作\n"
         content += render_list(excluded_operations)
+        content += "\n## Orchestrator Agent実行情報\n"
+        content += f"- Runtime mode: {orchestrator_runtime.get('agent_runtime_mode', 'unknown')}\n"
+        content += f"- Actual execution mode: {orchestrator_runtime.get('actual_execution_mode', 'unknown')}\n"
+        content += f"- Provider: {orchestrator_runtime.get('llm_provider') or 'n/a'}\n"
+        content += f"- Model: {orchestrator_runtime.get('llm_model') or 'n/a'}\n"
+        content += f"- LLM success: {orchestrator_runtime.get('llm_success', False)}\n"
+        content += f"- Fallback used: {orchestrator_runtime.get('fallback_used', False)}\n"
+        content += f"- External API called: {orchestrator_runtime.get('external_api_called', False)}\n"
+        if orchestrator_runtime.get("llm_error"):
+            content += f"- Error: {orchestrator_runtime['llm_error']}\n"
         content += "\n### 前提条件\n"
         content += render_list(prerequisites)
         content += "\n### 未確認事項\n"
@@ -260,6 +271,7 @@ class SummaryGenerator:
             file.write(content)
 
         return summary_path
+
 
 
 

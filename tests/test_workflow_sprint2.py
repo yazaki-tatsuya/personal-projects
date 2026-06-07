@@ -146,9 +146,12 @@ def test_workflow_default_runtime_preserves_orchestrator_output_shape(monkeypatc
         "risks",
         "evidence",
         "created_at",
+        "runtime",
     }
     assert task_breakdown["status"] == "completed"
     assert task_breakdown["outputs"]["breakdown"]
+    assert task_breakdown["runtime"]["agent_runtime_mode"] == "mock"
+    assert task_breakdown["runtime"]["external_api_called"] is False
 
 
 def test_workflow_runs_with_mock_runtime_override(monkeypatch, tmp_path: Path) -> None:
@@ -168,6 +171,9 @@ def test_workflow_runs_with_mock_runtime_override(monkeypatch, tmp_path: Path) -
 
     assert task_breakdown["status"] == "completed"
     assert all(not item.startswith("llm_error:") for item in task_breakdown["evidence"])
+    assert task_breakdown["runtime"]["agent_runtime_mode"] == "mock"
+    assert task_breakdown["runtime"]["actual_execution_mode"] == "mock"
+    assert task_breakdown["runtime"]["external_api_called"] is False
 
 
 def test_workflow_runs_with_llm_mode_without_api_key_using_fallback(monkeypatch, tmp_path: Path) -> None:
@@ -185,11 +191,23 @@ def test_workflow_runs_with_llm_mode_without_api_key_using_fallback(monkeypatch,
     task_dir = Path(result["artifacts_dir"])
     task_breakdown = json.loads((task_dir / "task_breakdown.agent_output.json").read_text(encoding="utf-8"))
     audit_log = (tmp_path / "logs" / result["task_id"] / "audit_log.jsonl").read_text(encoding="utf-8")
+    summary = (task_dir / "human_summary.md").read_text(encoding="utf-8")
 
     assert task_breakdown["status"] == "completed"
     assert task_breakdown["outputs"]["impact_scope"]
     assert any(item.startswith("llm_error:") for item in task_breakdown["evidence"])
+    assert task_breakdown["runtime"]["agent_runtime_mode"] == "llm"
+    assert task_breakdown["runtime"]["actual_execution_mode"] == "llm_fallback_to_mock"
+    assert task_breakdown["runtime"]["fallback_used"] is True
+    assert task_breakdown["runtime"]["llm_success"] is False
+    assert task_breakdown["runtime"]["llm_error"] == "OPENAI_API_KEY is not configured."
+    assert task_breakdown["runtime"]["external_api_called"] is False
+    assert "## Orchestrator Agent実行情報" in summary
+    assert "- Actual execution mode: llm_fallback_to_mock" in summary
+    assert "- Fallback used: True" in summary
+    assert "- External API called: False" in summary
     assert '"event_type": "agent_executed"' in audit_log
+    assert '"runtime": {"agent_runtime_mode": "llm"' in audit_log or '"runtime":{"agent_runtime_mode":"llm"' in audit_log
 
 
 def test_git_diff_tool_never_runs_commit_push_or_merge() -> None:

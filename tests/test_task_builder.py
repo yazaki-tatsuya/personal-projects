@@ -91,3 +91,6 @@ def test_summary_generator_includes_pm_decision_sections(tmp_path: Path) -> None
     assert "### 追加確認が必要な点" in content
     assert "### 実装に進む場合の対象候補" in content
     assert "### 今回の実行で引き続き対象外とした操作" in content
+    assert "## Orchestrator Agent実行情報" in content
+    assert "- Runtime mode: mock" in content
+    assert "- External API called: False" in content
