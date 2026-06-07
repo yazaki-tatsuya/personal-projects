@@ -1,0 +1,43 @@
+def _extract_text(self, completion: Any) -> str:
+    choices = getattr(completion, "choices", None) or []
+    if not choices:
+        return ""
+
+    first_choice = choices[0]
+    message = getattr(first_choice, "message", None)
+    content = getattr(message, "content", None) if message is not None else None
+
+    if isinstance(content, str):
+        return content
+
+    if isinstance(content, list):
+        text_parts: list[str] = []
+        for item in content:
+            if isinstance(item, dict):
+                text = item.get("text")
+            else:
+                text = getattr(item, "text", None)
+
+            if isinstance(text, str):
+                text_parts.append(text)
+
+        return "".join(text_parts)
+
+    return ""
+
+def _extract_usage(self, completion: Any) -> dict[str, int] | None:
+    usage = getattr(completion, "usage", None)
+    if usage is None:
+        return None
+
+    usage_keys = ("prompt_tokens", "completion_tokens", "total_tokens")
+    if isinstance(usage, dict):
+        result = {key: usage[key] for key in usage_keys if key in usage and usage[key] is not None}
+        return result or None
+
+    result = {
+        key: value
+        for key in usage_keys
+        if (value := getattr(usage, key, None)) is not None
+    }
+    return result or None
