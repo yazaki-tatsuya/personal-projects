@@ -1,12 +1,20 @@
 from __future__ import annotations
 
 import builtins
+import json
+import os
 from pathlib import Path
 
 from orchestrator.workflow import Sprint1Workflow
 
 
-def _run_workflow_with_decision(monkeypatch, tmp_path: Path, selection: str, reason: str = "test") -> tuple[dict, Path]:
+def _run_workflow_with_decision(
+    monkeypatch,
+    tmp_path: Path,
+    selection: str,
+    reason: str = "test",
+    env: dict[str, str | None] | None = None,
+) -> tuple[dict, Path]:
     base_dir = tmp_path
     source_examples = Path("examples")
     target_examples = base_dir / "examples"
@@ -15,6 +23,13 @@ def _run_workflow_with_decision(monkeypatch, tmp_path: Path, selection: str, rea
         (source_examples / "sample_work_item.json").read_text(encoding="utf-8"),
         encoding="utf-8",
     )
+
+    if env:
+        for key, value in env.items():
+            if value is None:
+                monkeypatch.delenv(key, raising=False)
+            else:
+                monkeypatch.setenv(key, value)
 
     inputs = iter([selection, reason])
     monkeypatch.setattr(builtins, "input", lambda _: next(inputs))
@@ -110,6 +125,71 @@ def test_workflow_skips_code_change_for_non_approve_decisions(monkeypatch, tmp_p
         audit_log = (base_dir / "logs" / result["task_id"] / "audit_log.jsonl").read_text(encoding="utf-8")
         assert '"event_type": "code_change_skipped"' in audit_log
         assert '"event_type": "review_skipped"' in audit_log
+
+
+def test_workflow_default_runtime_preserves_orchestrator_output_shape(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.delenv("AI_SCRUM_AGENT_MODE", raising=False)
+    monkeypatch.delenv("AI_SCRUM_LLM_MODEL", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
+    result, _ = _run_workflow_with_decision(monkeypatch, tmp_path, "2", "default runtime check")
+
+    task_dir = Path(result["artifacts_dir"])
+    task_breakdown = json.loads((task_dir / "task_breakdown.agent_output.json").read_text(encoding="utf-8"))
+
+    assert set(task_breakdown) == {
+        "task_id",
+        "agent",
+        "status",
+        "summary",
+        "outputs",
+        "risks",
+        "evidence",
+        "created_at",
+    }
+    assert task_breakdown["status"] == "completed"
+    assert task_breakdown["outputs"]["breakdown"]
+
+
+def test_workflow_runs_with_mock_runtime_override(monkeypatch, tmp_path: Path) -> None:
+    result, _ = _run_workflow_with_decision(
+        monkeypatch,
+        tmp_path,
+        "2",
+        "mock runtime override",
+        env={
+            "AI_SCRUM_AGENT_MODE": "mock",
+            "OPENAI_API_KEY": None,
+        },
+    )
+
+    task_dir = Path(result["artifacts_dir"])
+    task_breakdown = json.loads((task_dir / "task_breakdown.agent_output.json").read_text(encoding="utf-8"))
+
+    assert task_breakdown["status"] == "completed"
+    assert all(not item.startswith("llm_error:") for item in task_breakdown["evidence"])
+
+
+def test_workflow_runs_with_llm_mode_without_api_key_using_fallback(monkeypatch, tmp_path: Path) -> None:
+    result, _ = _run_workflow_with_decision(
+        monkeypatch,
+        tmp_path,
+        "2",
+        "llm fallback runtime",
+        env={
+            "AI_SCRUM_AGENT_MODE": "llm",
+            "OPENAI_API_KEY": None,
+        },
+    )
+
+    task_dir = Path(result["artifacts_dir"])
+    task_breakdown = json.loads((task_dir / "task_breakdown.agent_output.json").read_text(encoding="utf-8"))
+    audit_log = (tmp_path / "logs" / result["task_id"] / "audit_log.jsonl").read_text(encoding="utf-8")
+
+    assert task_breakdown["status"] == "completed"
+    assert task_breakdown["outputs"]["impact_scope"]
+    assert any(item.startswith("llm_error:") for item in task_breakdown["evidence"])
+    assert '"event_type": "agent_executed"' in audit_log
 
 
 def test_git_diff_tool_never_runs_commit_push_or_merge() -> None:

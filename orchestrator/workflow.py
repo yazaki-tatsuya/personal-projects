@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from agents.agent_runtime import MockAgentRuntime, create_agent_runtime_from_config
 from agents.code_review_agent import CodeReviewAgent
 from agents.development_agent import DevelopmentAgent
 from agents.orchestrator_agent import OrchestratorAgent
@@ -32,7 +33,7 @@ class Sprint1Workflow:
         self.client = MockAzureDevOpsClient(self.examples_dir / "sample_work_item.json")
         self.task_store = TaskStore(self.artifacts_root)
         self.audit_logger = AuditLogger(self.logs_root)
-        self.orchestrator_agent = OrchestratorAgent()
+        self.orchestrator_agent = OrchestratorAgent(runtime=self._create_orchestrator_runtime())
         self.development_agent = DevelopmentAgent()
         self.qa_agent = QAAgent()
         self.code_review_agent = CodeReviewAgent()
@@ -45,6 +46,12 @@ class Sprint1Workflow:
         self.pr_draft_generator = PRDraftGenerator()
         self.acceptance_checker = AcceptanceCriteriaChecker()
         self.test_runner = TestRunner(base_dir)
+
+    def _create_orchestrator_runtime(self):
+        try:
+            return create_agent_runtime_from_config()
+        except Exception:
+            return MockAgentRuntime()
 
     def run(self, work_item_id: int) -> dict:
         task_id = "UNKNOWN"
@@ -411,5 +418,6 @@ class Sprint1Workflow:
             "remaining_risks": ["コード修正が未実施のため、差分レビューは未実施"],
             "diff_status": "skipped",
         }
+
 
 
