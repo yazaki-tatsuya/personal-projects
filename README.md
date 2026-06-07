@@ -56,6 +56,13 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 pip install -r requirements.txt
 ```
 
+Sprint 4 Patch 1では、LLM Adapterの土台として以下の設定例を追加しています。
+
+- [`config/llm.yaml`](config/llm.yaml)
+- [`.env.example`](.env.example)
+
+既定の実行モードは `mock` です。`llm` モードは将来差し替え用の土台であり、現時点ではAPIキー未設定時に安全に失敗し、既存のモック実行へフォールバックできる設計です。実APIキーはリポジトリに保存せず、必要になった場合のみローカルの `.env` で管理してください。
+
 ## 実行方法
 
 ```bash

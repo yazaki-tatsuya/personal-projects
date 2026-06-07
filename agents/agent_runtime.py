@@ -2,6 +2,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import json
+
+from agents.llm_client import LLMClient
+from agents.llm_response import LLMResponse
 
 
 @dataclass
@@ -12,7 +16,16 @@ class AgentMetadata:
 
 
 class MockAgentRuntime:
-    def run(self, metadata: AgentMetadata, task: dict, outputs: dict, summary: str, risks: list[str], evidence: list[str]) -> dict:
+    def _build_result(
+        self,
+        metadata: AgentMetadata,
+        task: dict,
+        outputs: dict,
+        summary: str,
+        risks: list[str],
+        evidence: list[str],
+        status: str = "completed",
+    ) -> dict:
         return {
             "task_id": task["task_id"],
             "agent": {
@@ -20,11 +33,110 @@ class MockAgentRuntime:
                 "role": metadata.role,
                 "version": metadata.version,
             },
-            "status": "completed",
+            "status": status,
             "summary": summary,
             "outputs": outputs,
             "risks": risks,
             "evidence": evidence,
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
+
+    def run(self, metadata: AgentMetadata, task: dict, outputs: dict, summary: str, risks: list[str], evidence: list[str]) -> dict:
+        return self._build_result(
+            metadata=metadata,
+            task=task,
+            outputs=outputs,
+            summary=summary,
+            risks=risks,
+            evidence=evidence,
+        )
+
+
+class AgentRuntime(MockAgentRuntime):
+    def __init__(
+        self,
+        mode: str = "mock",
+        llm_client: LLMClient | None = None,
+        fallback_to_mock: bool = True,
+    ) -> None:
+        self.mode = mode
+        self.llm_client = llm_client or LLMClient(mode=mode)
+        self.fallback_to_mock = fallback_to_mock
+        self.last_llm_response: LLMResponse | None = None
+
+    def _build_prompt(
+        self,
+        metadata: AgentMetadata,
+        task: dict,
+        outputs: dict,
+        summary: str,
+        risks: list[str],
+        evidence: list[str],
+    ) -> str:
+        payload = {
+            "agent": {
+                "name": metadata.name,
+                "role": metadata.role,
+                "version": metadata.version,
+            },
+            "task": task,
+            "expected_outputs": outputs,
+            "summary": summary,
+            "risks": risks,
+            "evidence": evidence,
+        }
+        return json.dumps(payload, ensure_ascii=False, indent=2)
+
+    def run(self, metadata: AgentMetadata, task: dict, outputs: dict, summary: str, risks: list[str], evidence: list[str]) -> dict:
+        if self.mode != "llm":
+            return super().run(metadata, task, outputs, summary, risks, evidence)
+
+        llm_response = self.llm_client.generate_text(
+            prompt=self._build_prompt(metadata, task, outputs, summary, risks, evidence),
+            system_prompt=(
+                "Return a concise agent response that can later be mapped to the existing "
+                "AI Scrum Team artifact format."
+            ),
+        )
+        self.last_llm_response = llm_response
+
+        runtime_evidence = list(evidence)
+        if llm_response.success:
+            runtime_evidence.extend(
+                [
+                    f"llm_provider:{llm_response.provider}",
+                    f"llm_model:{llm_response.model}",
+                    f"llm_mode:{llm_response.mode}",
+                ]
+            )
+            return self._build_result(
+                metadata=metadata,
+                task=task,
+                outputs=outputs,
+                summary=summary,
+                risks=risks,
+                evidence=runtime_evidence,
+            )
+
+        runtime_evidence.append(f"llm_error:{llm_response.error or 'unknown_error'}")
+        if self.fallback_to_mock:
+            return self._build_result(
+                metadata=metadata,
+                task=task,
+                outputs=outputs,
+                summary=summary,
+                risks=risks,
+                evidence=runtime_evidence,
+            )
+
+        return self._build_result(
+            metadata=metadata,
+            task=task,
+            outputs=outputs,
+            summary=f"{summary} (LLM runtime failed: {llm_response.error or 'unknown_error'})",
+            risks=risks,
+            evidence=runtime_evidence,
+            status="failed",
+        )
+
 
