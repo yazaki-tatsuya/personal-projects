@@ -71,13 +71,14 @@ class SummaryGenerator:
         acceptance_check = read_json_if_exists(acceptance_check_path)
         test_result = read_json_if_exists(test_result_path)
         review_summary_text = read_text_if_exists(review_summary_path)
+        acceptance_status = acceptance_check.get("overall_status") if acceptance_check else None
+        test_status = test_result.get("status") if test_result else None
+        code_review_concern = first_bullet_from_markdown(code_review_text, "## 懸念点")
 
         review_decision = normalize_review_decision(
             first_bullet_from_markdown(review_summary_text, "## 実PR作成に進めるか")
         )
         if review_decision in {"未生成", "確認不可"}:
-            acceptance_status = acceptance_check.get("overall_status") if acceptance_check else None
-            test_status = test_result.get("status") if test_result else None
             if acceptance_status == "not_satisfied" or test_status == "failed":
                 review_decision = "needs_fix"
             elif acceptance_check is None or test_result is None or test_status == "skipped":
@@ -85,13 +86,23 @@ class SummaryGenerator:
             else:
                 review_decision = "proceed_with_caution"
 
-        additional_fix_needed = (
-            "はい"
-            if review_decision == "needs_fix"
-            else "確認要"
-            if review_decision == "needs_human_review"
-            else "いいえ"
-        )
+        if review_decision == "needs_fix":
+            additional_fix_needed = "needs_fix"
+        elif acceptance_status == "needs_human_review" or code_review_concern not in {"未生成", "確認不可"}:
+            additional_fix_needed = "必須とは断定しないが、追加確認・テスト強化の余地あり"
+        elif review_decision == "needs_human_review":
+            additional_fix_needed = "needs_human_review"
+        else:
+            additional_fix_needed = "必須とは断定しないが、追加確認・テスト強化の余地あり"
+
+        excluded_operations = [
+            "commit",
+            "push",
+            "merge",
+            "実Azure DevOps PR作成",
+            "Azure/SaaS/DB操作",
+            "本番反映",
+        ]
 
         content = f"""# AIスクラムPoC Sprint 1 実行サマリ
 
@@ -120,8 +131,8 @@ class SummaryGenerator:
         content += "\n### 影響範囲\n"
         content += "#### In Scope\n"
         content += render_list(impact_scope.get("in_scope", []))
-        content += "\n#### Out of Scope\n"
-        content += render_list(impact_scope.get("out_of_scope", []))
+        content += "\n#### 今回の実行で引き続き対象外とした操作\n"
+        content += render_list(excluded_operations)
         content += "\n### 前提条件\n"
         content += render_list(prerequisites)
         content += "\n### 未確認事項\n"
@@ -170,8 +181,8 @@ class SummaryGenerator:
 ### 実装に進む場合の対象候補
 {render_list(impact_scope.get('in_scope', []) + plan.get('target_file_candidates', []))}
 
-### 今回の実行では対象外とした操作
-{render_list(impact_scope.get('out_of_scope', []) + plan.get('non_goals', []))}
+### 今回の実行で引き続き対象外とした操作
+{render_list(excluded_operations)}
 
 ## 9. 監査ログ要約
 - 監査ログ: {audit_log_path.as_posix()}
@@ -222,7 +233,7 @@ class SummaryGenerator:
         content += "\n## 14. QA・レビュー結果\n"
         content += render_list([
             f"QA Report: {qa_report_path.as_posix() if qa_report_text else '未生成'} ({first_bullet_from_markdown(qa_report_text, '## テスト観点')})",
-            f"Code Review: {code_review_path.as_posix() if code_review_text else '未生成'} ({first_bullet_from_markdown(code_review_text, '## 懸念点')})",
+            f"Code Review: {code_review_path.as_posix() if code_review_text else '未生成'} ({code_review_concern})",
             (
                 f"Acceptance Criteria判定: {acceptance_check_path.as_posix()} "
                 f"(overall_status: {acceptance_check.get('overall_status', '確認不可')})"
@@ -242,17 +253,14 @@ class SummaryGenerator:
         content += render_list([
             f"実PR作成に進めるか: {review_decision}",
             f"追加修正が必要か: {additional_fix_needed}",
-            (
-                "人間PMが確認すべき点: review_summary.md / acceptance_check.json / test_result.json を確認すること"
-                if review_summary_text or acceptance_check or test_result
-                else "人間PMが確認すべき点: レビュー系成果物が未生成のため、まず承認・実行状況を確認すること"
-            ),
+            "人間PMが確認すべき点: Acceptance Criteria の needs_human_review 項目 / Code Review上の懸念点 / pytest結果 / git_diff.patch の変更範囲",
         ])
 
         with summary_path.open("w", encoding="utf-8") as file:
             file.write(content)
 
         return summary_path
+
 
 
 

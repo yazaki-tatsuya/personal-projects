@@ -53,6 +53,16 @@ def test_workflow_runs_code_change_flow_only_on_approve(monkeypatch, tmp_path: P
     assert (task_dir / "qa_report.md").as_posix() in summary
     assert (task_dir / "review_summary.md").as_posix() in summary
     assert "実PR作成に進めるか:" in summary
+    assert "今回の実行で引き続き対象外とした操作" in summary
+    assert "- commit" in summary
+    assert "- push" in summary
+    assert "- merge" in summary
+    assert "- 実Azure DevOps PR作成" in summary
+    assert "- Azure/SaaS/DB操作" in summary
+    assert "- 本番反映" in summary
+    assert "実コード変更" not in summary
+    assert "Pull Request作成" not in summary
+    assert "追加修正が必要か: いいえ" not in summary
 
     review_summary = (task_dir / "review_summary.md").read_text(encoding="utf-8")
     assert "# Review Summary" in review_summary
@@ -92,6 +102,10 @@ def test_workflow_skips_code_change_for_non_approve_decisions(monkeypatch, tmp_p
         assert "## 15. 実PR作成に進む前の判断" in summary
         assert "QA Report: 未生成" in summary
         assert "Review Summary: 未生成" in summary
+        assert "今回の実行で引き続き対象外とした操作" in summary
+        assert "実コード変更" not in summary
+        assert "Pull Request作成" not in summary
+        assert "追加修正が必要か: いいえ" not in summary
 
         audit_log = (base_dir / "logs" / result["task_id"] / "audit_log.jsonl").read_text(encoding="utf-8")
         assert '"event_type": "code_change_skipped"' in audit_log

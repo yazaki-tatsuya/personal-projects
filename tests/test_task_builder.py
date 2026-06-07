@@ -90,4 +90,4 @@ def test_summary_generator_includes_pm_decision_sections(tmp_path: Path) -> None
     assert "### 実装に進んでよいか" in content
     assert "### 追加確認が必要な点" in content
     assert "### 実装に進む場合の対象候補" in content
-    assert "### 今回の実行では対象外とした操作" in content
+    assert "### 今回の実行で引き続き対象外とした操作" in content
