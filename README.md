@@ -30,6 +30,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - 本物のLLM接続前チェックリストは [`docs/sprint4_2_llm_connection_readiness_checklist.md`](docs/sprint4_2_llm_connection_readiness_checklist.md) を参照してください。
 - 実LLM接続前のローカル.env準備手順は [`docs/sprint5_local_env_setup.md`](docs/sprint5_local_env_setup.md) を参照してください。
 - 手動LLMスモークテスト手順は [`docs/sprint5_manual_llm_smoke_test.md`](docs/sprint5_manual_llm_smoke_test.md) を参照してください。
+- 手動LLMスモークテスト結果は [`docs/sprint5_manual_llm_smoke_test_result.md`](docs/sprint5_manual_llm_smoke_test_result.md) を参照してください。
 
 ## Sprint 1でやること
 
