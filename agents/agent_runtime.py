@@ -3,9 +3,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
+from pathlib import Path
 
 from agents.llm_client import LLMClient
 from agents.llm_response import LLMResponse
+from config.llm_config import load_llm_config
 
 
 @dataclass
@@ -138,5 +140,22 @@ class AgentRuntime(MockAgentRuntime):
             evidence=runtime_evidence,
             status="failed",
         )
+
+
+def create_agent_runtime_from_config(config_path: str | Path = "config/llm.yaml") -> AgentRuntime:
+    llm_config = load_llm_config(config_path)
+    llm_client = LLMClient(
+        mode=llm_config.default_mode,
+        provider=llm_config.provider,
+        model=llm_config.model,
+        temperature=llm_config.temperature,
+        timeout_seconds=llm_config.timeout_seconds,
+    )
+    return AgentRuntime(
+        mode=llm_config.default_mode,
+        llm_client=llm_client,
+        fallback_to_mock=llm_config.fallback_to_mock,
+    )
+
 
 
