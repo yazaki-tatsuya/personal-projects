@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from agents.agent_runtime import AgentMetadata, MockAgentRuntime
+from agents.agent_runtime import AgentMetadata, AgentRuntime, MockAgentRuntime
 
 
 class OrchestratorAgent:
-    def __init__(self, runtime: MockAgentRuntime | None = None) -> None:
+    def __init__(self, runtime: AgentRuntime | MockAgentRuntime | None = None) -> None:
         self.runtime = runtime or MockAgentRuntime()
         self.metadata = AgentMetadata(
             name="orchestrator-agent",
@@ -136,4 +136,5 @@ class OrchestratorAgent:
                 "local_mock:sprint1_5",
             ],
         )
+
 
