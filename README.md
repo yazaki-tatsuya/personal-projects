@@ -28,6 +28,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - [`docs/sprint4_runtime_architecture.md`](docs/sprint4_runtime_architecture.md): Sprint 4で追加したRuntime構成と境界線
 - [`docs/sprint4_commit_summary.md`](docs/sprint4_commit_summary.md): Sprint 4 Patch 1〜5のコミット整理メモ
 - 本物のLLM接続前チェックリストは [`docs/sprint4_2_llm_connection_readiness_checklist.md`](docs/sprint4_2_llm_connection_readiness_checklist.md) を参照してください。
+- 実LLM接続前のローカル.env準備手順は [`docs/sprint5_local_env_setup.md`](docs/sprint5_local_env_setup.md) を参照してください。
 
 ## Sprint 1でやること
 
