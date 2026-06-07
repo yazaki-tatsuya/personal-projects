@@ -40,6 +40,8 @@ Copy-Item .env.example .env
 - `.env` が存在するかどうかだけを確認し、中身は読み取らないこと
 - `OPENAI_API_KEY` が環境変数として設定されているかどうかを boolean で確認すること
 
+これらをすべて満たした場合のみ、`safe_to_attempt_llm_connection=True` と判定します。
+
 ## 6. まだ実施しないこと
 
 - 実API接続

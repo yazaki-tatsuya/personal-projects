@@ -53,7 +53,10 @@ def check_env_safety(project_root: str | Path = ".") -> dict:
 
     safe_to_attempt_llm_connection = (
         env_example_exists
+        and env_example_has_openai_key
+        and gitignore_exists
         and gitignore_ignores_env
+        and gitignore_allows_env_example
         and openai_api_key_configured
     )
 
