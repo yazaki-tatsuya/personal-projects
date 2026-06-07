@@ -24,6 +24,9 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - [`docs/03_module_map.md`](docs/03_module_map.md)
 - [`docs/04_test_guide.md`](docs/04_test_guide.md)
 - [`docs/05_artifact_guide.md`](docs/05_artifact_guide.md)
+- [`docs/ai_scrum_team_overview.md`](docs/ai_scrum_team_overview.md): Sprint 1〜4を含むAI Scrum Team全体の現在位置と鳥瞰図
+- [`docs/sprint4_runtime_architecture.md`](docs/sprint4_runtime_architecture.md): Sprint 4で追加したRuntime構成と境界線
+- [`docs/sprint4_commit_summary.md`](docs/sprint4_commit_summary.md): Sprint 4 Patch 1〜5のコミット整理メモ
 
 ## Sprint 1でやること
 
