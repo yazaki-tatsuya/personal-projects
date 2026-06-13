@@ -43,6 +43,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - OrchestratorAgentへのMapper接続前の差分案は [`docs/sprint5_patch4_task2_orchestrator_connection_diff_plan.md`](docs/sprint5_patch4_task2_orchestrator_connection_diff_plan.md) を参照してください。
 - Sprint 5 Patch 4の到達点整理は [`docs/sprint5_patch4_orchestrator_llm_mapping_summary.md`](docs/sprint5_patch4_orchestrator_llm_mapping_summary.md) を参照してください。
 - Sprint 5 Patch 4のCompletion Summaryは [`docs/sprint5_patch4_completion_summary.md`](docs/sprint5_patch4_completion_summary.md) を参照してください。
+- Sprint 5のCompletion Summaryは [`docs/sprint5_completion_summary.md`](docs/sprint5_completion_summary.md) を参照してください。
 
 ## Sprint 1でやること
 
