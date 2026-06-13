@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,11 +18,15 @@ class TestRunner:
 
     def run(self) -> dict:
         command = list(ALLOWED_COMMAND)
+        test_env = os.environ.copy()
+        test_env["AI_SCRUM_AGENT_MODE"] = "mock"
+        test_env.pop("OPENAI_API_KEY", None)
 
         try:
             completed = subprocess.run(
                 command,
                 cwd=self.base_dir,
+                env=test_env,
                 capture_output=True,
                 text=True,
                 check=False,
