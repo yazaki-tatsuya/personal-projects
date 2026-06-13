@@ -19,7 +19,7 @@ class TestRunner:
     def run(self) -> dict:
         command = list(ALLOWED_COMMAND)
         test_env = os.environ.copy()
-        test_env["AI_SCRUM_AGENT_MODE"] = "mock"
+        test_env.pop("AI_SCRUM_AGENT_MODE", None)
         test_env.pop("OPENAI_API_KEY", None)
 
         try:

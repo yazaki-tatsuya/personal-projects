@@ -15,7 +15,7 @@ def test_test_runner_generates_test_result_json(monkeypatch, tmp_path: Path) -> 
     def fake_run(command, cwd, env, capture_output, text, check):
         assert command == ["pytest", "-q"]
         assert cwd == tmp_path
-        assert env["AI_SCRUM_AGENT_MODE"] == "mock"
+        assert "AI_SCRUM_AGENT_MODE" not in env
         assert "OPENAI_API_KEY" not in env
         assert capture_output is True
         assert text is True
