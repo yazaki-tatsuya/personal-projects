@@ -31,6 +31,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - 実LLM接続前のローカル.env準備手順は [`docs/sprint5_local_env_setup.md`](docs/sprint5_local_env_setup.md) を参照してください。
 - 手動LLMスモークテスト手順は [`docs/sprint5_manual_llm_smoke_test.md`](docs/sprint5_manual_llm_smoke_test.md) を参照してください。
 - 手動LLMスモークテスト結果は [`docs/sprint5_manual_llm_smoke_test_result.md`](docs/sprint5_manual_llm_smoke_test_result.md) を参照してください。
+- Orchestrator LLM応答の変換設計は [`docs/sprint5_orchestrator_llm_output_mapping_design.md`](docs/sprint5_orchestrator_llm_output_mapping_design.md) を参照してください。
 
 ## Sprint 1でやること
 
