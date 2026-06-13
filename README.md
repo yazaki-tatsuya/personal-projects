@@ -31,6 +31,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - 実LLM接続前のローカル.env準備手順は [`docs/sprint5_local_env_setup.md`](docs/sprint5_local_env_setup.md) を参照してください。
 - 手動LLMスモークテスト手順は [`docs/sprint5_manual_llm_smoke_test.md`](docs/sprint5_manual_llm_smoke_test.md) を参照してください。
 - 手動LLMスモークテスト結果は [`docs/sprint5_manual_llm_smoke_test_result.md`](docs/sprint5_manual_llm_smoke_test_result.md) を参照してください。
+- Orchestrator Agent経路の手動LLMスモークテスト手順は [`docs/sprint5_orchestrator_agent_manual_llm_smoke_test.md`](docs/sprint5_orchestrator_agent_manual_llm_smoke_test.md) を参照してください。
 - Orchestrator LLM応答の変換設計は [`docs/sprint5_orchestrator_llm_output_mapping_design.md`](docs/sprint5_orchestrator_llm_output_mapping_design.md) を参照してください。
 - Sprint 5 Patch 4の最小実装タスク分解は [`docs/sprint5_patch4_minimum_implementation_task_breakdown.md`](docs/sprint5_patch4_minimum_implementation_task_breakdown.md) を参照してください。
 - OrchestratorAgentへのMapper接続前の差分案は [`docs/sprint5_patch4_task2_orchestrator_connection_diff_plan.md`](docs/sprint5_patch4_task2_orchestrator_connection_diff_plan.md) を参照してください。
