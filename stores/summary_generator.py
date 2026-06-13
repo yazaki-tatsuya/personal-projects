@@ -41,6 +41,13 @@ class SummaryGenerator:
                 return None
             return json.loads(path.read_text(encoding="utf-8"))
 
+        def format_runtime_value(value: object) -> str:
+            if value is None:
+                return "n/a"
+            if isinstance(value, (dict, list)):
+                return json.dumps(value, ensure_ascii=False, sort_keys=True)
+            return str(value)
+
         def first_bullet_from_markdown(markdown_text: str | None, heading: str) -> str:
             if not markdown_text:
                 return "未生成"
@@ -142,8 +149,12 @@ class SummaryGenerator:
         content += f"- LLM success: {orchestrator_runtime.get('llm_success', False)}\n"
         content += f"- Fallback used: {orchestrator_runtime.get('fallback_used', False)}\n"
         content += f"- External API called: {orchestrator_runtime.get('external_api_called', False)}\n"
+        if orchestrator_runtime.get("usage") is not None:
+            content += f"- Usage: {format_runtime_value(orchestrator_runtime.get('usage'))}\n"
+        if orchestrator_runtime.get("finish_reason") is not None:
+            content += f"- Finish reason: {format_runtime_value(orchestrator_runtime.get('finish_reason'))}\n"
         if orchestrator_runtime.get("llm_error"):
-            content += f"- Error: {orchestrator_runtime['llm_error']}\n"
+            content += f"- Sanitized error: {orchestrator_runtime['llm_error']}\n"
         content += "\n### 前提条件\n"
         content += render_list(prerequisites)
         content += "\n### 未確認事項\n"
@@ -271,6 +282,7 @@ class SummaryGenerator:
             file.write(content)
 
         return summary_path
+
 
 
 

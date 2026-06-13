@@ -203,11 +203,20 @@ def test_workflow_runs_with_llm_mode_without_api_key_using_fallback(monkeypatch,
     assert task_breakdown["runtime"]["llm_error"] == "OPENAI_API_KEY is not configured."
     assert task_breakdown["runtime"]["external_api_called"] is False
     assert "## Orchestrator Agent実行情報" in summary
+    assert "- Runtime mode: llm" in summary
     assert "- Actual execution mode: llm_fallback_to_mock" in summary
+    assert "- LLM success: False" in summary
     assert "- Fallback used: True" in summary
     assert "- External API called: False" in summary
+    assert "- Sanitized error: OPENAI_API_KEY is not configured." in summary
+    assert "PROMPT_SECRET_SHOULD_NOT_BE_SAVED" not in summary
+    assert "SYSTEM_PROMPT_SECRET_SHOULD_NOT_BE_SAVED" not in summary
+    assert "raw_text" not in summary
     assert '"event_type": "agent_executed"' in audit_log
     assert '"runtime": {"agent_runtime_mode": "llm"' in audit_log or '"runtime":{"agent_runtime_mode":"llm"' in audit_log
+    assert '"fallback_used": true' in audit_log or '"fallback_used":true' in audit_log
+    assert '"external_api_called": false' in audit_log or '"external_api_called":false' in audit_log
+    assert '"OPENAI_API_KEY is not configured."' in audit_log
 
 
 def test_git_diff_tool_never_runs_commit_push_or_merge() -> None:
