@@ -36,6 +36,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - Evidence表現変更後のOrchestratorAgent手動LLMスモークテスト結果は [`docs/sprint5_orchestrator_agent_manual_llm_smoke_test_result_after_evidence_update.md`](docs/sprint5_orchestrator_agent_manual_llm_smoke_test_result_after_evidence_update.md) を参照してください。
 - workflow経路の手動LLMスモークテスト手順は [`docs/sprint5_workflow_manual_llm_smoke_test_guide.md`](docs/sprint5_workflow_manual_llm_smoke_test_guide.md) を参照してください。
 - workflow経路の手動LLMスモークテスト結果は [`docs/sprint5_workflow_manual_llm_smoke_test_result.md`](docs/sprint5_workflow_manual_llm_smoke_test_result.md) を参照してください。
+- TestRunner環境分離後のworkflow LLM smoke結果は [`docs/sprint5_patch5_4_workflow_llm_smoke_test_result_after_env_isolation.md`](docs/sprint5_patch5_4_workflow_llm_smoke_test_result_after_env_isolation.md) を参照してください。
 - TestRunner実行時の環境変数分離設計は [`docs/sprint5_patch5_2_test_runner_env_isolation_design.md`](docs/sprint5_patch5_2_test_runner_env_isolation_design.md) を参照してください。
 - Orchestrator LLM応答の変換設計は [`docs/sprint5_orchestrator_llm_output_mapping_design.md`](docs/sprint5_orchestrator_llm_output_mapping_design.md) を参照してください。
 - Sprint 5 Patch 4の最小実装タスク分解は [`docs/sprint5_patch4_minimum_implementation_task_breakdown.md`](docs/sprint5_patch4_minimum_implementation_task_breakdown.md) を参照してください。
