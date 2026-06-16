@@ -40,6 +40,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - TestRunner実行時の環境変数分離設計は [`docs/sprint5_patch5_2_test_runner_env_isolation_design.md`](docs/sprint5_patch5_2_test_runner_env_isolation_design.md) を参照してください。
 - Orchestrator LLM応答の変換設計は [`docs/sprint5_orchestrator_llm_output_mapping_design.md`](docs/sprint5_orchestrator_llm_output_mapping_design.md) を参照してください。
 - Sprint 6 Development Agent LLM Output Mapping Designは [`docs/sprint6_development_agent_llm_output_mapping_design.md`](docs/sprint6_development_agent_llm_output_mapping_design.md) を参照してください。
+- Sprint 6 Task 2 Development Agent接続前Diff Planは [`docs/sprint6_task2_development_agent_connection_diff_plan.md`](docs/sprint6_task2_development_agent_connection_diff_plan.md) を参照してください。
 - Sprint 5 Patch 4の最小実装タスク分解は [`docs/sprint5_patch4_minimum_implementation_task_breakdown.md`](docs/sprint5_patch4_minimum_implementation_task_breakdown.md) を参照してください。
 - OrchestratorAgentへのMapper接続前の差分案は [`docs/sprint5_patch4_task2_orchestrator_connection_diff_plan.md`](docs/sprint5_patch4_task2_orchestrator_connection_diff_plan.md) を参照してください。
 - Sprint 5 Patch 4の到達点整理は [`docs/sprint5_patch4_orchestrator_llm_mapping_summary.md`](docs/sprint5_patch4_orchestrator_llm_mapping_summary.md) を参照してください。
