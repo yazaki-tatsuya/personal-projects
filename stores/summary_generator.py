@@ -25,6 +25,7 @@ class SummaryGenerator:
         prerequisites = task_breakdown.get("outputs", {}).get("prerequisites", [])
         open_questions = task_breakdown.get("outputs", {}).get("open_questions", [])
         orchestrator_runtime = task_breakdown.get("runtime", {})
+        development_runtime = implementation_plan.get("runtime", {}) if implementation_plan else {}
 
         def render_list(items: list[str]) -> str:
             if not items:
@@ -47,6 +48,28 @@ class SummaryGenerator:
             if isinstance(value, (dict, list)):
                 return json.dumps(value, ensure_ascii=False, sort_keys=True)
             return str(value)
+
+        def runtime_display_value(runtime: dict, key: str, default: str = "確認不可") -> str:
+            if not runtime or key not in runtime:
+                return default
+            return format_runtime_value(runtime.get(key))
+
+        def append_runtime_section(content: str, heading: str, runtime: dict) -> str:
+            content += f"\n## {heading}\n"
+            content += f"- Runtime mode: {runtime_display_value(runtime, 'agent_runtime_mode', 'unknown')}\n"
+            content += f"- Actual execution mode: {runtime_display_value(runtime, 'actual_execution_mode', 'unknown')}\n"
+            content += f"- Provider: {runtime_display_value(runtime, 'llm_provider', 'n/a')}\n"
+            content += f"- Model: {runtime_display_value(runtime, 'llm_model', 'n/a')}\n"
+            content += f"- LLM success: {runtime_display_value(runtime, 'llm_success')}\n"
+            content += f"- Fallback used: {runtime_display_value(runtime, 'fallback_used')}\n"
+            content += f"- External API called: {runtime_display_value(runtime, 'external_api_called')}\n"
+            if runtime and runtime.get("usage") is not None:
+                content += f"- Usage: {format_runtime_value(runtime.get('usage'))}\n"
+            if runtime and runtime.get("finish_reason") is not None:
+                content += f"- Finish reason: {format_runtime_value(runtime.get('finish_reason'))}\n"
+            if runtime and runtime.get("llm_error"):
+                content += f"- Sanitized error: {runtime['llm_error']}\n"
+            return content
 
         def first_bullet_from_markdown(markdown_text: str | None, heading: str) -> str:
             if not markdown_text:
@@ -141,20 +164,8 @@ class SummaryGenerator:
         content += render_list(impact_scope.get("in_scope", []))
         content += "\n#### 今回の実行で引き続き対象外とした操作\n"
         content += render_list(excluded_operations)
-        content += "\n## Orchestrator Agent実行情報\n"
-        content += f"- Runtime mode: {orchestrator_runtime.get('agent_runtime_mode', 'unknown')}\n"
-        content += f"- Actual execution mode: {orchestrator_runtime.get('actual_execution_mode', 'unknown')}\n"
-        content += f"- Provider: {orchestrator_runtime.get('llm_provider') or 'n/a'}\n"
-        content += f"- Model: {orchestrator_runtime.get('llm_model') or 'n/a'}\n"
-        content += f"- LLM success: {orchestrator_runtime.get('llm_success', False)}\n"
-        content += f"- Fallback used: {orchestrator_runtime.get('fallback_used', False)}\n"
-        content += f"- External API called: {orchestrator_runtime.get('external_api_called', False)}\n"
-        if orchestrator_runtime.get("usage") is not None:
-            content += f"- Usage: {format_runtime_value(orchestrator_runtime.get('usage'))}\n"
-        if orchestrator_runtime.get("finish_reason") is not None:
-            content += f"- Finish reason: {format_runtime_value(orchestrator_runtime.get('finish_reason'))}\n"
-        if orchestrator_runtime.get("llm_error"):
-            content += f"- Sanitized error: {orchestrator_runtime['llm_error']}\n"
+        content = append_runtime_section(content, "Orchestrator Agent実行情報", orchestrator_runtime)
+        content = append_runtime_section(content, "Development Agent実行情報", development_runtime)
         content += "\n### 前提条件\n"
         content += render_list(prerequisites)
         content += "\n### 未確認事項\n"
@@ -282,6 +293,7 @@ class SummaryGenerator:
             file.write(content)
 
         return summary_path
+
 
 
 
