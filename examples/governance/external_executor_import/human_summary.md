@@ -31,7 +31,6 @@ These inputs are synthetic and repository-safe sample files prepared in Sprint 9
 - The source metadata indicates completed status for the external executor sample.
 - executor_run.md is a safe summary and not a raw execution log.
 - git_diff.patch is a short synthetic patch sample and is treated as non-sensitive sample content.
-- 	est_result.txt shows 144 passed in 0.91s as a synthetic pytest result summary.
 - test_result.txt shows 144 passed in 0.91s as a synthetic pytest result summary.
 - policy_check_note.md confirms prohibited operations were not performed.
 
