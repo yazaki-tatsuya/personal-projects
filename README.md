@@ -49,6 +49,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - Sprint 5 Patch 4の到達点整理は [`docs/sprint5_patch4_orchestrator_llm_mapping_summary.md`](docs/sprint5_patch4_orchestrator_llm_mapping_summary.md) を参照してください。
 - Sprint 5 Patch 4のCompletion Summaryは [`docs/sprint5_patch4_completion_summary.md`](docs/sprint5_patch4_completion_summary.md) を参照してください。
 - Sprint 5のCompletion Summaryは [`docs/sprint5_completion_summary.md`](docs/sprint5_completion_summary.md) を参照してください。
+- Sprint 6.5 AI Development Governance Pivot Planning は [`docs/governance/`](docs/governance/) を参照してください。
 
 ## Sprint 1でやること
 
