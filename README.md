@@ -56,6 +56,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/11_runtime_evidence_audit_mapping.md` - Runtime / Evidence / Audit Event への変換方針
 - `docs/governance/12_human_summary_qa_policy_mapping.md` - Human Summary / QA / Policy Decision への対応方針
 - `docs/governance/13_agent_freeze_adapter_strategy.md` - 既存Agent実装の凍結範囲と将来Adapter化方針
+- `docs/governance/14_sprint8_completion_summary.md` - Sprint 8 Existing Asset Mapping / Migration Design の完了サマリ
 
 ## Sprint 1でやること
 
