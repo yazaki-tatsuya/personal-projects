@@ -53,6 +53,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - Sprint 7 Schema First は [`schemas/governance/`](schemas/governance/), [`examples/governance/`](examples/governance/), [`docs/governance/08_schema_first_design.md`](docs/governance/08_schema_first_design.md) を参照してください。
 - `docs/governance/09_sprint7_completion_summary.md` - Sprint 7 Schema First の完了サマリ
 - `docs/governance/10_existing_artifact_mapping.md` - 既存AIスクラムチーム成果物と新Governance Schemaの対応表
+- `docs/governance/11_runtime_evidence_audit_mapping.md` - Runtime / Evidence / Audit Event への変換方針
 
 ## Sprint 1でやること
 
