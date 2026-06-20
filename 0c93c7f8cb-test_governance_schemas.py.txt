@@ -1,0 +1,44 @@
+def collect_keys(value: object) -> set[str]:
+    if isinstance(value, dict):
+        keys = set(value.keys())
+        for child in value.values():
+            keys |= collect_keys(child)
+        return keys
+
+    if isinstance(value, list):
+        keys: set[str] = set()
+        for item in value:
+            keys |= collect_keys(item)
+        return keys
+
+    return set()
+
+def test_governance_schema_metadata_extension_point_is_open(schema_path: Path) -> None:
+    schema = load_json(schema_path)
+    metadata = schema.get("properties", {}).get("metadata")
+
+    if metadata is None:
+        pytest.skip("schema does not define metadata")
+
+    assert metadata["type"] == "object"
+    assert metadata["additionalProperties"] is True
+
+def test_governance_example_contains_all_top_level_required_fields(
+    example_path: Path,
+    schema_path: Path,
+) -> None:
+    example = load_json(example_path)
+    schema = load_json(schema_path)
+
+    missing_keys = [key for key in schema["required"] if key not in example]
+    assert missing_keys == []
+
+def test_governance_schema_does_not_define_forbidden_keys(schema_path: Path) -> None:
+    schema = load_json(schema_path)
+    found_keys = collect_keys(schema)
+    assert found_keys.isdisjoint(FORBIDDEN_KEYS)
+
+def test_governance_example_does_not_contain_forbidden_keys(example_path: Path) -> None:
+    example = load_json(example_path)
+    found_keys = collect_keys(example)
+    assert found_keys.isdisjoint(FORBIDDEN_KEYS)
