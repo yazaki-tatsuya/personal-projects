@@ -134,6 +134,7 @@ Sprint 1では[`--work-item-id`](orchestrator/main.py:14)を受け取ります�
 - [`logs/`](logs)
 - [`artifacts/`](artifacts)
 - [`tests/`](tests)
+- `examples/external_executor/minimal_cline_run/` - Sprint 9 外部Executor取り込みPoC向けの最小入力サンプル
 
 ## Sprint 2で追加予定
 
