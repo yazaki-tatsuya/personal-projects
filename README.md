@@ -136,6 +136,8 @@ Sprint 1では[`--work-item-id`](orchestrator/main.py:14)を受け取ります�
 - [`tests/`](tests)
 - `examples/external_executor/minimal_cline_run/` - Sprint 9 外部Executor取り込みPoC向けの最小入力サンプル
 
+- `examples/governance/external_executor_import/` - Sprint 9 外部Executor入力サンプルから手動正規化したGovernance出力サンプル
+
 ## Sprint 2で追加予定
 
 - 実LLM連携への差し替え
