@@ -51,6 +51,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - Sprint 5のCompletion Summaryは [`docs/sprint5_completion_summary.md`](docs/sprint5_completion_summary.md) を参照してください。
 - Sprint 6.5 AI Development Governance Pivot Planning は [`docs/governance/`](docs/governance/) を参照してください。
 - Sprint 7 Schema First は [`schemas/governance/`](schemas/governance/), [`examples/governance/`](examples/governance/), [`docs/governance/08_schema_first_design.md`](docs/governance/08_schema_first_design.md) を参照してください。
+- `docs/governance/09_sprint7_completion_summary.md` - Sprint 7 Schema First の完了サマリ
 
 ## Sprint 1でやること
 
