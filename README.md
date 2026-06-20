@@ -54,6 +54,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/09_sprint7_completion_summary.md` - Sprint 7 Schema First の完了サマリ
 - `docs/governance/10_existing_artifact_mapping.md` - 既存AIスクラムチーム成果物と新Governance Schemaの対応表
 - `docs/governance/11_runtime_evidence_audit_mapping.md` - Runtime / Evidence / Audit Event への変換方針
+- `docs/governance/12_human_summary_qa_policy_mapping.md` - Human Summary / QA / Policy Decision への対応方針
 
 ## Sprint 1でやること
 
