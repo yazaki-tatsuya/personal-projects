@@ -17,6 +17,8 @@ EXPECTED_OUTPUT_FILES = {
     "audit_event.jsonl",
     "ai_artifact.json",
     "qa_result.json",
+    "policy_decision.json",
+    "approval.json",
     "human_summary.md",
 }
 
@@ -25,6 +27,8 @@ JSON_OUTPUT_FILES = (
     "evidence.json",
     "ai_artifact.json",
     "qa_result.json",
+    "policy_decision.json",
+    "approval.json",
 )
 
 FALSE_ONLY_FLAGS = (
@@ -99,7 +103,7 @@ def _snapshot_directory_contents(directory: Path) -> dict[str, bytes]:
 def test_convert_external_executor_run_generates_expected_files_and_valid_payloads(tmp_path: Path) -> None:
     output_dir = tmp_path / "generated_governance_outputs"
 
-    convert_external_executor_run(SAMPLE_INPUT_DIR, output_dir)
+    outputs = convert_external_executor_run(SAMPLE_INPUT_DIR, output_dir)
 
     actual_files = {path.name for path in output_dir.iterdir() if path.is_file()}
     assert actual_files == EXPECTED_OUTPUT_FILES
@@ -117,6 +121,26 @@ def test_convert_external_executor_run_generates_expected_files_and_valid_payloa
     events = _load_jsonl(audit_path)
     assert events
     assert all(isinstance(event, dict) for event in events)
+
+    runtime = _load_json(output_dir / "runtime.json")
+    policy_decision = _load_json(output_dir / "policy_decision.json")
+    approval = _load_json(output_dir / "approval.json")
+    summary_text = (output_dir / "human_summary.md").read_text(encoding="utf-8")
+    event_types = {event["event_type"] for event in events}
+
+    assert outputs.runtime["run_id"] == runtime["run_id"]
+    assert policy_decision["run_id"] == runtime["run_id"]
+    assert approval["run_id"] == runtime["run_id"]
+    assert policy_decision["decision"] == "pass"
+    assert policy_decision["checks"]
+    assert approval["approval_status"] == "not_requested"
+    assert approval["approval_status"] != "approved"
+    assert approval["approved_by"] is None
+    assert approval["approved_at"] is None
+    assert "policy_decision.json" in summary_text
+    assert "approval.json" in summary_text
+    assert "policy_evaluated" in event_types
+    assert "approval_recorded" in event_types
 
 
 def test_generated_outputs_preserve_primary_source_information(tmp_path: Path) -> None:
@@ -168,6 +192,12 @@ def test_human_summary_contains_expected_sections_and_core_messages(tmp_path: Pa
     assert "## 8. Risks and Notes" in summary_text
     assert "## 9. Next Step" in summary_text
     assert "144 passed" in summary_text
+    assert "policy_decision.json" in summary_text
+    assert "approval.json" in summary_text
+    assert "approval_status as not_requested" in summary_text.lower()
+    assert "policy pass is not human approval" in summary_text_lower
+    assert "qa pass is not human approval" in summary_text_lower
+    assert "external executor completed status is not human approval" in summary_text_lower
     assert (
         "external executor success is separate from human approval" in summary_text_lower
         or "external executor success is not treated as approval" in summary_text_lower

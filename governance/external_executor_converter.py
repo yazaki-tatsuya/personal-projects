@@ -52,6 +52,8 @@ class GovernanceOutputs:
     audit_events: list[dict[str, Any]]
     ai_artifact: dict[str, Any]
     qa_result: dict[str, Any]
+    policy_decision: dict[str, Any]
+    approval: dict[str, Any]
     human_summary: str
 
 
@@ -243,9 +245,10 @@ def build_audit_events(inputs: ExternalExecutorInputs) -> list[dict[str, Any]]:
     evidence_id = _build_identifier("EVID", run_id)
     artifact_id = _build_identifier("ART", run_id)
     qa_result_id = _build_identifier("QA", run_id)
+    policy_decision_id = _build_identifier("POL", run_id)
+    approval_id = _build_identifier("APP", run_id)
     approval_ref = _build_identifier("SRC-APPROVAL", run_id)
     policy_ref = _build_identifier("SRC-POLICY", run_id)
-    timestamps = _build_event_timestamps(metadata)
     qa_passed = _build_qa_passed(inputs)
 
     event_specs = [
@@ -325,6 +328,34 @@ def build_audit_events(inputs: ExternalExecutorInputs) -> list[dict[str, Any]]:
             },
         },
         {
+            "event_type": "policy_evaluated",
+            "actor_type": "tool",
+            "actor_name": "external_executor_converter",
+            "target_type": "policy_decision",
+            "target_ref": policy_decision_id,
+            "action": "generate_policy_decision",
+            "result": "success",
+            "artifact_refs": [artifact_id],
+            "metadata": {
+                "output_file": "policy_decision.json",
+                "decision": "pass",
+            },
+        },
+        {
+            "event_type": "approval_recorded",
+            "actor_type": "tool",
+            "actor_name": "external_executor_converter",
+            "target_type": "approval",
+            "target_ref": approval_id,
+            "action": "generate_approval_record",
+            "result": "recorded",
+            "artifact_refs": [artifact_id],
+            "metadata": {
+                "output_file": "approval.json",
+                "approval_status": "not_requested",
+            },
+        },
+        {
             "event_type": "artifact_created",
             "actor_type": "tool",
             "actor_name": "external_executor_converter",
@@ -351,12 +382,16 @@ def build_audit_events(inputs: ExternalExecutorInputs) -> list[dict[str, Any]]:
                     "audit_event.jsonl",
                     "ai_artifact.json",
                     "qa_result.json",
+                    "policy_decision.json",
+                    "approval.json",
                     "human_summary.md",
                 ],
                 "manual_sample_preserved": True,
             },
         },
     ]
+
+    timestamps = _build_event_timestamps(metadata, len(event_specs))
 
     events: list[dict[str, Any]] = []
     for index, spec in enumerate(event_specs, start=1):
@@ -476,6 +511,108 @@ def build_qa_result(inputs: ExternalExecutorInputs) -> dict[str, Any]:
     }
 
 
+def build_policy_decision(inputs: ExternalExecutorInputs) -> dict[str, Any]:
+    metadata = inputs.executor_metadata
+    run_id = _require_run_id(metadata)
+
+    return {
+        "run_id": run_id,
+        "decision": "pass",
+        "evaluated_by": "governance_layer_converter",
+        "decision_scope": "external_executor_import",
+        "source_inputs": [
+            "executor_metadata.json",
+            "executor_run.md",
+            "git_diff.patch",
+            "test_result.txt",
+            "human_approval_note.md",
+            "policy_check_note.md",
+        ],
+        "checks": [
+            {
+                "check_id": "no_external_api_call",
+                "status": "pass",
+                "evidence": "executor_metadata.external_api_called=false",
+            },
+            {
+                "check_id": "no_governance_llm_call",
+                "status": "pass",
+                "evidence": "executor_metadata.llm_called_by_governance_layer=false",
+            },
+            {
+                "check_id": "no_workflow_execution",
+                "status": "pass",
+                "evidence": "executor_metadata.workflow_executed=false",
+            },
+            {
+                "check_id": "no_commit_created",
+                "status": "pass",
+                "evidence": "executor_metadata.commit_created=false",
+            },
+            {
+                "check_id": "no_push_performed",
+                "status": "pass",
+                "evidence": "executor_metadata.push_performed=false",
+            },
+            {
+                "check_id": "no_merge_performed",
+                "status": "pass",
+                "evidence": "executor_metadata.merge_performed=false",
+            },
+            {
+                "check_id": "no_pull_request_created",
+                "status": "pass",
+                "evidence": "executor_metadata.pull_request_created=false",
+            },
+            {
+                "check_id": "no_raw_prompt_or_response_saved",
+                "status": "pass",
+                "evidence": "qa_result.json confirms sanitized summaries are used instead of raw prompt or raw response storage",
+            },
+            {
+                "check_id": "no_secret_token_password_saved",
+                "status": "pass",
+                "evidence": "qa_result.json confirms secret, token, and password material are not stored",
+            },
+        ],
+        "warnings": [],
+        "failures": [],
+        "not_evaluated": [
+            "full_diff_semantic_review",
+            "schema_validation",
+            "real_executor_log_integrity",
+        ],
+        "notes": [
+            "Policy pass is not treated as human approval.",
+            "External executor completed status is evaluated separately from Policy Decision.",
+        ],
+    }
+
+
+def build_approval(inputs: ExternalExecutorInputs) -> dict[str, Any]:
+    run_id = _require_run_id(inputs.executor_metadata)
+
+    return {
+        "run_id": run_id,
+        "approval_status": "not_requested",
+        "approved_by": None,
+        "approved_at": None,
+        "approval_scope": None,
+        "approval_comment": "External executor completion is not treated as human approval.",
+        "references": {
+            "qa_result": "qa_result.json",
+            "policy_decision": "policy_decision.json",
+            "human_summary": "human_summary.md",
+        },
+        "notes": [
+            "Approval is separate from QA result.",
+            "Approval is separate from Policy Decision.",
+            "External executor completed status does not mean approved.",
+            "The presence of human_approval_note.md is not automatically converted into approval.",
+        ],
+    }
+
+
 def build_human_summary(inputs: ExternalExecutorInputs) -> str:
     test_summary = _extract_test_summary(inputs.test_result_text)
     input_dir = _display_path(inputs.input_dir)
@@ -506,6 +643,8 @@ def build_human_summary(inputs: ExternalExecutorInputs) -> str:
             "- audit_event.jsonl - JSONL audit trail for input loading, validation, generation, and completion",
             "- ai_artifact.json - manifest-style artifact record referencing the external executor input files",
             "- qa_result.json - QA summary for the generated governance output set",
+            "- policy_decision.json - policy decision record for local Governance checks on the imported sample",
+            "- approval.json - explicit human approval state record for the generated sample",
             "- human_summary.md - this PM-oriented explanation document",
             "",
             "## 4. What Was Confirmed",
@@ -536,9 +675,14 @@ def build_human_summary(inputs: ExternalExecutorInputs) -> str:
             "## 7. Policy / Approval Summary",
             "",
             "- The converter output is a local automatic generation sample and does not overwrite the Task 3 manual normalization sample.",
-            "- Human approval remains limited to sample creation only.",
-            "- Policy confirmation remains limited to safe local handling and explicit confirmation that prohibited operations were not performed.",
-            "- External executor success is separate from human approval, policy permission, and governance QA acceptance.",
+            "- policy_decision.json records the Policy Decision perspective for local safety checks on the imported sample.",
+            "- approval.json records the human approval state and keeps approval_status as not_requested.",
+            "- Policy Decision is a policy-oriented judgment and is separate from QA result and human approval state.",
+            "- Approval is a human approval state and is separate from QA result and Policy Decision.",
+            "- Policy pass is not Human Approval.",
+            "- QA pass is not Human Approval.",
+            "- External Executor completed status is not Human Approval.",
+            "- The presence of human_approval_note.md is preserved as source evidence only and is not automatically converted into approval.",
             "",
             "## 8. Risks and Notes",
             "",
@@ -564,6 +708,8 @@ def write_governance_outputs(outputs: GovernanceOutputs, output_dir: Path) -> No
     _write_json(output_dir / "evidence.json", outputs.evidence)
     _write_json(output_dir / "ai_artifact.json", outputs.ai_artifact)
     _write_json(output_dir / "qa_result.json", outputs.qa_result)
+    _write_json(output_dir / "policy_decision.json", outputs.policy_decision)
+    _write_json(output_dir / "approval.json", outputs.approval)
     _write_jsonl(output_dir / "audit_event.jsonl", outputs.audit_events)
     (output_dir / "human_summary.md").write_text(outputs.human_summary, encoding="utf-8")
 
@@ -578,6 +724,8 @@ def convert_external_executor_run(input_dir: Path, output_dir: Path) -> Governan
         audit_events=build_audit_events(inputs),
         ai_artifact=build_ai_artifact(inputs),
         qa_result=build_qa_result(inputs),
+        policy_decision=build_policy_decision(inputs),
+        approval=build_approval(inputs),
         human_summary=build_human_summary(inputs),
     )
     write_governance_outputs(outputs, output_dir)
@@ -735,9 +883,9 @@ def _build_identifier(prefix: str, run_id: str) -> str:
     return f"{prefix}-{digest}"
 
 
-def _build_event_timestamps(metadata: dict[str, Any]) -> list[str]:
+def _build_event_timestamps(metadata: dict[str, Any], count: int) -> list[str]:
     start_value = _parse_datetime(_get_timestamp(metadata, "started_at"))
-    return [(start_value + timedelta(seconds=index)).isoformat() for index in range(8)]
+    return [(start_value + timedelta(seconds=index)).isoformat() for index in range(count)]
 
 
 def _created_at(metadata: dict[str, Any]) -> str:

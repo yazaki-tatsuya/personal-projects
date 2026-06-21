@@ -23,13 +23,19 @@ MANUAL_GOVERNANCE_FILES = {
     "approval.json",
 }
 
-GENERATED_GOVERNANCE_FILES = set(COMMON_GOVERNANCE_FILES)
+GENERATED_GOVERNANCE_FILES = {
+    *COMMON_GOVERNANCE_FILES,
+    "policy_decision.json",
+    "approval.json",
+}
 
 JSON_FILES = (
     "runtime.json",
     "evidence.json",
     "ai_artifact.json",
     "qa_result.json",
+    "policy_decision.json",
+    "approval.json",
 )
 
 EXPECTED_INPUT_REFERENCES = {
@@ -255,6 +261,10 @@ def assert_manual_policy_decision_sample(policy_decision: dict, expected_run_id:
         ),
     ), "Expected policy sample notes to clarify policy is separate from approval"
 
+    check_ids = {check.get("check_id") for check in policy_decision["checks"]}
+    assert "no_external_api_call" in check_ids
+    assert any(str(check.get("status", "")).lower() == "pass" for check in policy_decision["checks"])
+
 
 def assert_manual_approval_sample(approval: dict, expected_run_id: str) -> None:
     assert isinstance(approval, dict)
@@ -281,6 +291,12 @@ def assert_manual_approval_sample(approval: dict, expected_run_id: str) -> None:
     ), "Expected approval sample text to clarify approval is separate from QA / policy / completion"
 
 
+def assert_policy_and_approval_event_presence(audit_rows: list[dict]) -> None:
+    event_types = {row.get("event_type") for row in audit_rows}
+    assert "policy_evaluated" in event_types
+    assert "approval_recorded" in event_types
+
+
 def test_generated_outputs_are_semantically_consistent_with_manual_normalization_sample(
     tmp_path: Path,
 ) -> None:
@@ -297,15 +313,12 @@ def test_generated_outputs_are_semantically_consistent_with_manual_normalization
     assert COMMON_GOVERNANCE_FILES.issubset(generated_files)
     assert COMMON_GOVERNANCE_FILES.issubset(manual_files)
 
-    # Current converter still generates the Sprint 9 six-file output set.
-    # Policy Decision / Approval converter generation will be added in a later Sprint 10 task.
-    assert not (generated_dir / "policy_decision.json").exists()
-    assert not (generated_dir / "approval.json").exists()
-
     generated_json_payloads = [load_json(generated_dir / file_name) for file_name in JSON_FILES]
     manual_json_payloads = [load_json(MANUAL_SAMPLE_DIR / file_name) for file_name in JSON_FILES]
     generated_audit_rows = load_jsonl(generated_dir / "audit_event.jsonl")
     manual_audit_rows = load_jsonl(MANUAL_SAMPLE_DIR / "audit_event.jsonl")
+    generated_policy_decision = load_json(generated_dir / "policy_decision.json")
+    generated_approval = load_json(generated_dir / "approval.json")
     manual_policy_decision = load_json(MANUAL_SAMPLE_DIR / "policy_decision.json")
     manual_approval = load_json(MANUAL_SAMPLE_DIR / "approval.json")
 
@@ -321,9 +334,19 @@ def test_generated_outputs_are_semantically_consistent_with_manual_normalization
     assert "144 passed" in input_test_result_text
 
     manual_run_id = manual_json_payloads[0]["run_id"]
+    generated_run_id = generated_json_payloads[0]["run_id"]
 
+    assert_manual_policy_decision_sample(generated_policy_decision, generated_run_id)
+    assert_manual_approval_sample(generated_approval, generated_run_id)
     assert_manual_policy_decision_sample(manual_policy_decision, manual_run_id)
     assert_manual_approval_sample(manual_approval, manual_run_id)
+    assert_policy_and_approval_event_presence(generated_audit_rows)
+    assert_policy_and_approval_event_presence(manual_audit_rows)
+
+    assert generated_policy_decision["decision"] == manual_policy_decision["decision"] == "pass"
+    assert generated_approval["approval_status"] == manual_approval["approval_status"] == "not_requested"
+    assert generated_approval["approval_status"] != "approved"
+    assert manual_approval["approval_status"] != "approved"
 
     for flag_name in FALSE_ONLY_FLAGS:
         assert metadata[flag_name] is False
@@ -356,7 +379,6 @@ def test_generated_outputs_are_semantically_consistent_with_manual_normalization
     for payload in (
         generated_json_payloads
         + manual_json_payloads
-        + [manual_policy_decision, manual_approval]
         + generated_audit_rows
         + manual_audit_rows
     ):
