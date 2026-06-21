@@ -63,6 +63,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/18_sprint9_completion_summary.md` - Sprint 9 外部Executor取り込みPoCの完了サマリ
 - `docs/governance/19_sprint9_understanding_check.md` - Sprint 9完了後の理解確認用サマリ
 - `docs/governance/20_sprint10_policy_approval_design.md` - Sprint 10 Policy Decision / Approval追加の設計方針
+- `docs/governance/21_sprint10_policy_approval_output_review.md` - Sprint 10 Policy / Approval生成後の出力レビュー
 
 ## Sprint 1でやること
 
