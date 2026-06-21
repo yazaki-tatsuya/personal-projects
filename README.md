@@ -61,6 +61,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/16_external_executor_mapping_strategy.md` - Sprint 9 外部Executor入力からGovernance出力への写像方針
 - `docs/governance/17_external_executor_converter_implementation_plan.md` - Sprint 9 外部Executor取り込みPoCの変換ロジック最小実装計画
 - `docs/governance/18_sprint9_completion_summary.md` - Sprint 9 外部Executor取り込みPoCの完了サマリ
+- `docs/governance/19_sprint9_understanding_check.md` - Sprint 9完了後の理解確認用サマリ
 
 ## Sprint 1でやること
 
