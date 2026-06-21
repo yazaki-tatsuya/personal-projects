@@ -8,7 +8,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 SAMPLE_INPUT_DIR = ROOT_DIR / "examples" / "external_executor" / "minimal_cline_run"
 MANUAL_SAMPLE_DIR = ROOT_DIR / "examples" / "governance" / "external_executor_import"
 
-EXPECTED_GOVERNANCE_FILES = {
+COMMON_GOVERNANCE_FILES = {
     "runtime.json",
     "evidence.json",
     "audit_event.jsonl",
@@ -16,6 +16,14 @@ EXPECTED_GOVERNANCE_FILES = {
     "qa_result.json",
     "human_summary.md",
 }
+
+MANUAL_GOVERNANCE_FILES = {
+    *COMMON_GOVERNANCE_FILES,
+    "policy_decision.json",
+    "approval.json",
+}
+
+GENERATED_GOVERNANCE_FILES = set(COMMON_GOVERNANCE_FILES)
 
 JSON_FILES = (
     "runtime.json",
@@ -135,6 +143,10 @@ def assert_contains_any(text: str, candidates: tuple[str, ...], description: str
     assert any(candidate in text for candidate in candidates), description
 
 
+def contains_any(text: str, candidates: tuple[str, ...]) -> bool:
+    return any(candidate in text for candidate in candidates)
+
+
 def assert_no_external_operation_meaning(text: str) -> None:
     lower_text = text.lower()
 
@@ -222,6 +234,53 @@ def assert_executor_success_is_separate_from_approval_policy_and_qa(text: str) -
     )
 
 
+def assert_manual_policy_decision_sample(policy_decision: dict, expected_run_id: str) -> None:
+    assert isinstance(policy_decision, dict)
+    assert policy_decision["run_id"] == expected_run_id
+    assert policy_decision["decision"] == "pass"
+    assert isinstance(policy_decision["checks"], list)
+    assert policy_decision["checks"] != []
+    assert isinstance(policy_decision["warnings"], list)
+    assert isinstance(policy_decision["failures"], list)
+    assert isinstance(policy_decision["not_evaluated"], list)
+
+    notes_text = "\n".join(policy_decision.get("notes", []))
+    assert contains_any(
+        notes_text.lower(),
+        (
+            "not treated as human approval",
+            "not human approval",
+            "not approval",
+            "separate from",
+        ),
+    ), "Expected policy sample notes to clarify policy is separate from approval"
+
+
+def assert_manual_approval_sample(approval: dict, expected_run_id: str) -> None:
+    assert isinstance(approval, dict)
+    assert approval["run_id"] == expected_run_id
+    assert approval["approval_status"] == "not_requested"
+    assert approval["approval_status"] != "approved"
+    assert approval["approved_by"] is None
+    assert approval["approved_at"] is None
+    assert approval["references"]["qa_result"] == "qa_result.json"
+    assert approval["references"]["policy_decision"] == "policy_decision.json"
+
+    approval_text = "\n".join(
+        [approval.get("approval_comment", ""), *approval.get("notes", [])]
+    ).lower()
+    assert contains_any(
+        approval_text,
+        (
+            "approval is separate from qa result",
+            "approval is separate from policy decision",
+            "does not mean approved",
+            "not approved",
+            "completed status does not mean approved",
+        ),
+    ), "Expected approval sample text to clarify approval is separate from QA / policy / completion"
+
+
 def test_generated_outputs_are_semantically_consistent_with_manual_normalization_sample(
     tmp_path: Path,
 ) -> None:
@@ -233,13 +292,22 @@ def test_generated_outputs_are_semantically_consistent_with_manual_normalization
     generated_files = {path.name for path in generated_dir.iterdir() if path.is_file()}
     manual_files = {path.name for path in MANUAL_SAMPLE_DIR.iterdir() if path.is_file()}
 
-    assert generated_files == EXPECTED_GOVERNANCE_FILES
-    assert manual_files == EXPECTED_GOVERNANCE_FILES
+    assert generated_files == GENERATED_GOVERNANCE_FILES
+    assert manual_files == MANUAL_GOVERNANCE_FILES
+    assert COMMON_GOVERNANCE_FILES.issubset(generated_files)
+    assert COMMON_GOVERNANCE_FILES.issubset(manual_files)
+
+    # Current converter still generates the Sprint 9 six-file output set.
+    # Policy Decision / Approval converter generation will be added in a later Sprint 10 task.
+    assert not (generated_dir / "policy_decision.json").exists()
+    assert not (generated_dir / "approval.json").exists()
 
     generated_json_payloads = [load_json(generated_dir / file_name) for file_name in JSON_FILES]
     manual_json_payloads = [load_json(MANUAL_SAMPLE_DIR / file_name) for file_name in JSON_FILES]
     generated_audit_rows = load_jsonl(generated_dir / "audit_event.jsonl")
     manual_audit_rows = load_jsonl(MANUAL_SAMPLE_DIR / "audit_event.jsonl")
+    manual_policy_decision = load_json(MANUAL_SAMPLE_DIR / "policy_decision.json")
+    manual_approval = load_json(MANUAL_SAMPLE_DIR / "approval.json")
 
     metadata = load_json(SAMPLE_INPUT_DIR / "executor_metadata.json")
     input_test_result_text = (SAMPLE_INPUT_DIR / "test_result.txt").read_text(encoding="utf-8")
@@ -251,6 +319,11 @@ def test_generated_outputs_are_semantically_consistent_with_manual_normalization
 
     assert executor_name == "Cline"
     assert "144 passed" in input_test_result_text
+
+    manual_run_id = manual_json_payloads[0]["run_id"]
+
+    assert_manual_policy_decision_sample(manual_policy_decision, manual_run_id)
+    assert_manual_approval_sample(manual_approval, manual_run_id)
 
     for flag_name in FALSE_ONLY_FLAGS:
         assert metadata[flag_name] is False
@@ -280,7 +353,13 @@ def test_generated_outputs_are_semantically_consistent_with_manual_normalization
     assert_executor_success_is_separate_from_approval_policy_and_qa(generated_text)
     assert_executor_success_is_separate_from_approval_policy_and_qa(manual_text)
 
-    for payload in generated_json_payloads + manual_json_payloads + generated_audit_rows + manual_audit_rows:
+    for payload in (
+        generated_json_payloads
+        + manual_json_payloads
+        + [manual_policy_decision, manual_approval]
+        + generated_audit_rows
+        + manual_audit_rows
+    ):
         assert_forbidden_keys_absent(payload)
 
     manual_snapshot_after = snapshot_directory(MANUAL_SAMPLE_DIR)
