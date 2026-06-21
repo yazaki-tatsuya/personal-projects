@@ -23,6 +23,8 @@ These inputs are synthetic and repository-safe sample files prepared in Sprint 9
 - audit_event.jsonl - event timeline showing discovery, sample generation, QA recording, policy confirmation, and completion
 - ai_artifact.json - manifest-style artifact record that references the external executor input files
 - qa_result.json - QA result sample for the normalized output set
+- policy_decision.json - policy decision sample describing Governance Layer policy checks and their current outcome
+- approval.json - approval state sample describing whether explicit human approval was requested or recorded
 - human_summary.md - this PM-oriented explanation document
 
 ## 4. What Was Confirmed
@@ -56,17 +58,21 @@ These inputs are synthetic and repository-safe sample files prepared in Sprint 9
 
 ## 7. Policy / Approval Summary
 
-- Human approval is limited to sample creation only.
-- Policy confirmation is limited to safe local sample handling and explicit confirmation that prohibited operations were not performed.
-- External executor completion is separate from human approval, policy allowance, and governance QA completion.
+- policy_decision.json represents the Policy perspective for this manual normalization sample and records a pass-equivalent decision for the evaluated local safety checks.
+- approval.json represents the human approval state and remains not_requested, so this sample is not approved.
+- Policy pass in this sample is not the same thing as Human Approval.
+- QA pass in qa_result.json is not the same thing as Human Approval.
+- External executor completed status is separate from policy pass, human approval, and governance QA completion.
+- The presence of human_approval_note.md is preserved as source evidence only and is not converted into automatic approval.
 
 ## 8. Risks and Notes
 
 - This output set is a manual normalization sample, so it demonstrates expected structure rather than runtime-converted truth.
 - Because schema enums are intentionally narrow, some source-specific meanings are preserved in metadata rather than top-level typed fields.
 - The AI artifact record is represented as a manifest-style artifact because the current schema does not define a dedicated bundle artifact type.
+- Policy / Approval were added here as independent outputs so that later tasks can extend tests and converter generation without collapsing them into QA or executor status.
 
 ## 9. Next Step
 
 The natural next step is not automatic conversion yet.
-First, the team should review the consistency of these sample outputs against the current Governance schemas and then define a validation strategy for future normalization logic.
+First, the team should review the consistency of these sample outputs against the current Governance schemas and then extend tests and converter generation for policy_decision.json and approval.json in a later task.
