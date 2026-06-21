@@ -64,6 +64,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/19_sprint9_understanding_check.md` - Sprint 9完了後の理解確認用サマリ
 - `docs/governance/20_sprint10_policy_approval_design.md` - Sprint 10 Policy Decision / Approval追加の設計方針
 - `docs/governance/21_sprint10_policy_approval_output_review.md` - Sprint 10 Policy / Approval生成後の出力レビュー
+- `docs/governance/22_sprint10_schema_validation_design.md` - Sprint 10 Governance出力schema validation設計
 
 ## Sprint 1でやること
 
