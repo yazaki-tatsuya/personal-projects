@@ -65,6 +65,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/20_sprint10_policy_approval_design.md` - Sprint 10 Policy Decision / Approval追加の設計方針
 - `docs/governance/21_sprint10_policy_approval_output_review.md` - Sprint 10 Policy / Approval生成後の出力レビュー
 - `docs/governance/22_sprint10_schema_validation_design.md` - Sprint 10 Governance出力schema validation設計
+- `docs/governance/23_phase1_mvp_definition_and_roadmap.md` - Phase 1 MVP定義とロードマップ
 
 ## Sprint 1でやること
 
@@ -135,6 +136,7 @@ Sprint 1では[`--work-item-id`](orchestrator/main.py:14)を受け取ります�
 - [`tools/`](tools)
 - [`stores/`](stores)
 - [`schemas/`](schemas)
+- `schemas/governance/` - Governance出力の最小schema案
 - [`config/`](config)
 - [`examples/`](examples)
 - [`docs/`](docs)
