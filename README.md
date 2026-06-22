@@ -68,6 +68,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/23_phase1_mvp_definition_and_roadmap.md` - Phase 1 MVP定義とロードマップ
 - `docs/governance/24_phase1_converter_usage_guide.md` - Phase 1 converter実行手順と運用導線
 - `docs/governance/25_sprint11_task1_real_cline_import_rehearsal.md` - Sprint 11 実Cline作業結果取り込みリハーサル
+- `docs/governance/26_sprint11_governance_output_review_procedure.md` - Sprint 11 Governance出力レビュー手順
 
 ## Sprint 1でやること
 
