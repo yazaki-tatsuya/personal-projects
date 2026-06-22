@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
@@ -7,6 +8,7 @@ from pathlib import Path
 from typing import Any
 import json
 import re
+import sys
 
 
 SCHEMA_VERSION = "1.0.0"
@@ -32,6 +34,16 @@ FORBIDDEN_KEYS = {
     "token",
 }
 PROTECTED_MANUAL_OUTPUT_DIR = Path("examples/governance/external_executor_import")
+GENERATED_OUTPUT_FILES = (
+    "runtime.json",
+    "evidence.json",
+    "audit_event.jsonl",
+    "ai_artifact.json",
+    "qa_result.json",
+    "policy_decision.json",
+    "approval.json",
+    "human_summary.md",
+)
 
 
 @dataclass(frozen=True)
@@ -687,7 +699,8 @@ def build_human_summary(inputs: ExternalExecutorInputs) -> str:
             "## 8. Risks and Notes",
             "",
             "- This converter is intentionally minimal and local-file based.",
-            "- It does not perform schema validation with jsonschema, adapter integration, CLI handling, or external synchronization.",
+            "- It does not perform schema validation with jsonschema, adapter integration, or external synchronization.",
+            "- A minimal CLI is available, but it still only wraps local-file conversion and does not add external connectivity or automation.",
             "- It does not perform Azure, SaaS, DB, production, or any other remote operation.",
             "- Sanitized summaries are used so that raw prompt, raw response, secret, and token content are not represented in governance outputs.",
             "",
@@ -730,6 +743,44 @@ def convert_external_executor_run(input_dir: Path, output_dir: Path) -> Governan
     )
     write_governance_outputs(outputs, output_dir)
     return outputs
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m governance.external_executor_converter",
+        description=(
+            "Convert an external executor input directory into the 8 governance output files."
+        ),
+    )
+    parser.add_argument("--input", required=True, help="Path to the external executor input directory")
+    parser.add_argument(
+        "--output", required=True, help="Path to the output directory for generated governance files"
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
+
+    input_dir = Path(args.input)
+    output_dir = Path(args.output)
+
+    try:
+        outputs = convert_external_executor_run(input_dir=input_dir, output_dir=output_dir)
+    except Exception as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    run_id = outputs.runtime.get("run_id", "unknown")
+    print("External executor run converted successfully.")
+    print(f"Run ID: {run_id}")
+    print(f"Output directory: {_display_path(output_dir)}")
+    print("Generated files:")
+    for file_name in GENERATED_OUTPUT_FILES:
+        print(f"- {file_name}")
+    return 0
+
 
 
 def _build_evidence_references(inputs: ExternalExecutorInputs) -> list[dict[str, str]]:
@@ -989,3 +1040,6 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
 def _write_jsonl(path: Path, payloads: list[dict[str, Any]]) -> None:
     lines = [json.dumps(payload, ensure_ascii=False) for payload in payloads]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -79,25 +79,26 @@ runs/external_executor/RUN-YYYYMMDD-001/input/
 
 ## 5. converter実行の想定手順
 
-現時点ではCLIは未実装であり、converter関数自体は既存実装として存在している。
+Sprint 10 Task 11で、最小CLIとして python -m governance.external_executor_converter を追加した。
 
-- 現時点ではpytestやPython呼び出しで動作確認している。
-- Phase 1では、次Taskで最小CLI化するのが自然である。
-- その際、人間が迷わず入力ディレクトリと出力ディレクトリを指定できる形を目指す。
+- --input で外部Executor入力ディレクトリを指定できる。
+- --output でGovernance出力先ディレクトリを指定できる。
+- CLIは既存の convert_external_executor_run() を呼ぶ薄いラッパーである。
+- Clineログの自動取得や承認自動化はまだ行わない。
 
-CLI化後の実行イメージ案:
+最小CLIの実行例:
+
+```powershell
+python -m governance.external_executor_converter --input examples/external_executor/minimal_cline_run --output .tmp/governance_output
+```
+
+CLI化後の実行イメージ:
 
 ```powershell
 python -m governance.external_executor_converter --input runs/external_executor/RUN-YYYYMMDD-001/input --output runs/external_executor/RUN-YYYYMMDD-001/governance
 ```
 
-または:
-
-```powershell
-python tools/convert_external_executor_run.py --input runs/external_executor/RUN-YYYYMMDD-001/input --output runs/external_executor/RUN-YYYYMMDD-001/governance
-```
-
-どちらを採用するかは次Taskで判断する。Phase 1では、まず「どの入力を置き、どこへ出力し、何を確認するか」を固定することが優先である。
+Phase 1では、まず「どの入力を置き、どこへ出力し、何を確認するか」を固定したうえで、この最小CLIを実利用導線として使う。
 
 ## 6. 生成されるGovernance出力8ファイル
 
