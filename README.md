@@ -71,6 +71,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/26_sprint11_governance_output_review_procedure.md` - Sprint 11 Governance出力レビュー手順
 - `docs/governance/27_sprint11_next_cline_prompt_from_governance_review.md` - Sprint 11 Governanceレビュー結果から次Cline指示文を作る手順
 - `docs/governance/28_phase1_mvp_operating_procedure.md` - Phase 1 MVP運用手順書
+- `docs/governance/29_phase1_mvp_completion_assessment.md` - Phase 1 MVP完了判定
 
 ## Sprint 1でやること
 
