@@ -74,6 +74,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/29_phase1_mvp_completion_assessment.md` - Phase 1 MVP完了判定
 - `docs/governance/30_review_result_output_design.md` - review_result出力設計
 - `docs/governance/31_review_result_manual_sample.md` - review_result手動サンプル
+- `docs/governance/32_review_result_schema_design.md` - review_result schema設計
 
 ## Sprint 1でやること
 
