@@ -828,7 +828,10 @@ def _build_evidence_references(inputs: ExternalExecutorInputs) -> list[dict[str,
 
 def _build_qa_checks(inputs: ExternalExecutorInputs) -> list[dict[str, Any]]:
     metadata = inputs.executor_metadata
-    has_144_passed = "144 passed" in inputs.test_result_text
+    passed_matches = re.findall(r"\b\d+\s+passed\b", inputs.test_result_text, flags=re.IGNORECASE)
+    has_any_passed = bool(passed_matches)
+    has_failed = bool(re.search(r"\b\d+\s+failed\b|\bfailed\b", inputs.test_result_text, flags=re.IGNORECASE))
+    preserved_test_summary = _extract_test_summary(inputs.test_result_text)
     no_external_api = metadata.get("external_api_called") is False
     no_governance_llm = metadata.get("llm_called_by_governance_layer") is False
     no_workflow = metadata.get("workflow_executed") is False
@@ -855,12 +858,12 @@ def _build_qa_checks(inputs: ExternalExecutorInputs) -> list[dict[str, Any]]:
         {
             "check_id": "CHK-EXT-CONV-002",
             "name": "Pytest result sample preserved",
-            "status": "passed" if has_144_passed else "failed",
-            "passed": has_144_passed,
+            "status": "passed" if has_any_passed and not has_failed else "failed",
+            "passed": has_any_passed and not has_failed,
             "message": (
-                "test_result.txt includes the expected synthetic summary: 144 passed in 0.91s."
-                if has_144_passed
-                else "test_result.txt did not include the expected '144 passed' summary."
+                f"test_result.txt includes a preserved passing pytest summary: {preserved_test_summary}."
+                if has_any_passed and not has_failed
+                else "test_result.txt did not include a passing pytest summary, or it included a failed test result."
             ),
             "severity": "medium",
         },
@@ -965,9 +968,17 @@ def _extract_test_summary(test_result_text: str) -> str:
             if summary:
                 return summary
 
-    match = re.search(r"\b\d+\s+passed\b.*", test_result_text)
-    if match:
-        return match.group(0).strip()
+    result_lines = [line.split(":", 1)[1].strip() for line in test_result_text.splitlines() if line.lower().startswith("result:")]
+    if result_lines:
+        return result_lines[-1]
+
+    failed_match = re.search(r"\b\d+\s+failed\b.*", test_result_text, flags=re.IGNORECASE)
+    if failed_match:
+        return failed_match.group(0).strip()
+
+    passed_matches = re.findall(r"\b\d+\s+passed\b.*", test_result_text, flags=re.IGNORECASE)
+    if passed_matches:
+        return passed_matches[-1].strip()
 
     return "summary unavailable"
 

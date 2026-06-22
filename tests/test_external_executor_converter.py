@@ -209,6 +209,42 @@ def test_human_summary_contains_expected_sections_and_core_messages(tmp_path: Pa
     )
 
 
+def test_convert_external_executor_run_treats_real_pytest_pass_result_as_qa_pass(tmp_path: Path) -> None:
+    input_dir = _copy_sample_input_dir(tmp_path, name="real_pytest_result_input")
+    (input_dir / "test_result.txt").write_text(
+        "CLI tests:\nResult: 4 passed\n\nFull pytest:\nResult: 176 passed\n",
+        encoding="utf-8",
+    )
+    output_dir = tmp_path / "generated_governance_outputs"
+
+    convert_external_executor_run(input_dir, output_dir)
+
+    qa_result = _load_json(output_dir / "qa_result.json")
+    summary_text = (output_dir / "human_summary.md").read_text(encoding="utf-8")
+
+    assert qa_result["passed"] is True
+    assert qa_result["status"] == "passed"
+    assert any(check["check_id"] == "CHK-EXT-CONV-002" and check["passed"] for check in qa_result["checks"])
+    assert "176 passed" in summary_text
+
+
+def test_convert_external_executor_run_marks_failed_test_result_as_failed_qa(tmp_path: Path) -> None:
+    input_dir = _copy_sample_input_dir(tmp_path, name="failed_pytest_result_input")
+    (input_dir / "test_result.txt").write_text(
+        "CLI tests:\nResult: 4 passed\n\nFull pytest:\nResult: 1 failed, 175 passed\n",
+        encoding="utf-8",
+    )
+    output_dir = tmp_path / "generated_governance_outputs"
+
+    convert_external_executor_run(input_dir, output_dir)
+
+    qa_result = _load_json(output_dir / "qa_result.json")
+
+    assert qa_result["passed"] is False
+    assert qa_result["status"] == "failed"
+    assert any(check["check_id"] == "CHK-EXT-CONV-002" and not check["passed"] for check in qa_result["checks"])
+
+
 def test_convert_external_executor_run_fails_when_required_input_file_is_missing(tmp_path: Path) -> None:
     input_dir = _copy_sample_input_dir(tmp_path, name="missing_required_input")
     (input_dir / "test_result.txt").unlink()
