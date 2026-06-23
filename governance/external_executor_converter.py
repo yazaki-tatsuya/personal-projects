@@ -44,6 +44,7 @@ GENERATED_OUTPUT_FILES = (
     "approval.json",
     "human_summary.md",
 )
+REVIEW_TEMPLATE_RELATIVE_PATH = Path("review") / "review_result_template.md"
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,7 @@ class GovernanceOutputs:
     policy_decision: dict[str, Any]
     approval: dict[str, Any]
     human_summary: str
+    review_result_template: str | None = None
 
 
 def load_external_executor_inputs(input_dir: Path) -> ExternalExecutorInputs:
@@ -712,6 +714,94 @@ def build_human_summary(inputs: ExternalExecutorInputs) -> str:
     )
 
 
+def build_review_result_template(inputs: ExternalExecutorInputs) -> str:
+    metadata = inputs.executor_metadata
+    run_id = _require_run_id(metadata)
+    executor_name = str(metadata.get("executor_name", EXPECTED_EXECUTOR_NAME))
+    execution_status = str(metadata.get("status", "completed"))
+    test_summary = _extract_test_summary(inputs.test_result_text)
+    audit_event_count = len(build_audit_events(inputs))
+
+    return "\n".join(
+        [
+            f"# Review Result Template: {run_id}",
+            "",
+            "## 1. このtemplateの位置づけ",
+            "",
+            "- このファイルは converter が自動生成するレビュー材料テンプレートです。",
+            "- これは正式承認ではなく、Human PM による最終判断を確定しません。",
+            "- `review_result.json` / `review_result.md` は Human PM レビュー後に別途作成してください。",
+            "",
+            "## 2. 自動抽出された実行情報",
+            "",
+            f"- run_id: `{run_id}`",
+            f"- executor_name: `{executor_name}`",
+            f"- execution status: `{execution_status}`",
+            f"- generated governance outputs ({len(GENERATED_OUTPUT_FILES)} files):",
+            *[f"  - `{file_name}`" for file_name in GENERATED_OUTPUT_FILES],
+            "",
+            "## 3. QAレビュー材料",
+            "",
+            "- source file: `qa_result.json`",
+            f"- test summary: {test_summary}",
+            "- review point: QA pass は Human PM 承認ではありません。",
+            "",
+            "## 4. Policyレビュー材料",
+            "",
+            "- source file: `policy_decision.json`",
+            "- converter decision: `pass`",
+            "- review point: Policy pass は Human PM 最終判断ではありません。",
+            "",
+            "## 5. Approvalレビュー材料",
+            "",
+            "- source file: `approval.json`",
+            "- approval_status: `not_requested`",
+            "- review point: converter は `approved` を確定しません。",
+            "",
+            "## 6. Auditレビュー材料",
+            "",
+            "- source file: `audit_event.jsonl`",
+            f"- audit event count: {audit_event_count}",
+            "- review point: 生成物一覧と変換完了イベントを確認してください。",
+            "",
+            "## 7. Diff / Evidence確認欄",
+            "",
+            "- source files: `evidence.json`, `ai_artifact.json`, `executor_run.md`, `git_diff.patch`",
+            "- Human PM check: Diff が Task 範囲内か、禁止ファイル変更がないかを確認してください。",
+            "",
+            "## 8. 文字化け・入力品質確認欄",
+            "",
+            "- Human PM check: 文字化け、欠損、入力要約の不自然さ、秘密情報混入がないかを確認してください。",
+            "",
+            "## 9. Human PM判定欄",
+            "",
+            "- decision: [ ] ok  [ ] needs_fix  [ ] stop",
+            "- reason:",
+            "- reviewed_by:",
+            "- reviewed_at:",
+            "",
+            "## 10. 次アクション欄",
+            "",
+            "- [ ] 次Taskへ進む",
+            "- [ ] Patch Taskを作る",
+            "- [ ] 作業停止・確認待ち",
+            "- memo:",
+            "",
+            "## 11. 次Cline指示文へ渡す情報",
+            "",
+            "- 対象 run_id:",
+            "- 判定理由の要約:",
+            "- 次に依頼する作業:",
+            "",
+            "## 12. 注意事項",
+            "",
+            "- converter は raw prompt / raw response / system prompt / secret / token / password / `.env` 内容を出力しません。",
+            "- このtemplateはレビュー材料の提示のみを目的とし、最終承認や正式判断を代替しません。",
+            "",
+        ]
+    )
+
+
 def write_governance_outputs(outputs: GovernanceOutputs, output_dir: Path) -> None:
     output_dir = Path(output_dir)
     _ensure_output_dir_is_allowed(output_dir)
@@ -725,9 +815,15 @@ def write_governance_outputs(outputs: GovernanceOutputs, output_dir: Path) -> No
     _write_json(output_dir / "approval.json", outputs.approval)
     _write_jsonl(output_dir / "audit_event.jsonl", outputs.audit_events)
     (output_dir / "human_summary.md").write_text(outputs.human_summary, encoding="utf-8")
+    if outputs.review_result_template is not None:
+        review_template_path = output_dir / REVIEW_TEMPLATE_RELATIVE_PATH
+        review_template_path.parent.mkdir(parents=True, exist_ok=True)
+        review_template_path.write_text(outputs.review_result_template, encoding="utf-8")
 
 
-def convert_external_executor_run(input_dir: Path, output_dir: Path) -> GovernanceOutputs:
+def convert_external_executor_run(
+    input_dir: Path, output_dir: Path, include_review_template: bool = False
+) -> GovernanceOutputs:
     inputs = load_external_executor_inputs(input_dir)
     validate_external_executor_inputs(inputs)
 
@@ -740,6 +836,7 @@ def convert_external_executor_run(input_dir: Path, output_dir: Path) -> Governan
         policy_decision=build_policy_decision(inputs),
         approval=build_approval(inputs),
         human_summary=build_human_summary(inputs),
+        review_result_template=(build_review_result_template(inputs) if include_review_template else None),
     )
     write_governance_outputs(outputs, output_dir)
     return outputs
@@ -749,12 +846,17 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m governance.external_executor_converter",
         description=(
-            "Convert an external executor input directory into the 8 governance output files."
+            "Convert an external executor input directory into the 8 governance output files, with an optional review template."
         ),
     )
     parser.add_argument("--input", required=True, help="Path to the external executor input directory")
     parser.add_argument(
         "--output", required=True, help="Path to the output directory for generated governance files"
+    )
+    parser.add_argument(
+        "--include-review-template",
+        action="store_true",
+        help="Also generate review/review_result_template.md for Human PM review support",
     )
     return parser
 
@@ -767,7 +869,11 @@ def main(argv: list[str] | None = None) -> int:
     output_dir = Path(args.output)
 
     try:
-        outputs = convert_external_executor_run(input_dir=input_dir, output_dir=output_dir)
+        outputs = convert_external_executor_run(
+            input_dir=input_dir,
+            output_dir=output_dir,
+            include_review_template=args.include_review_template,
+        )
     except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
@@ -779,6 +885,11 @@ def main(argv: list[str] | None = None) -> int:
     print("Generated files:")
     for file_name in GENERATED_OUTPUT_FILES:
         print(f"- {file_name}")
+    if args.include_review_template:
+        print(f"- {REVIEW_TEMPLATE_RELATIVE_PATH.as_posix()}")
+        print("Review template: generated")
+    else:
+        print("Review template: not generated (default)")
     return 0
 
 

@@ -21,6 +21,7 @@ EXPECTED_OUTPUT_FILES = {
     "approval.json",
     "human_summary.md",
 }
+REVIEW_TEMPLATE_RELATIVE_PATH = Path("review") / "review_result_template.md"
 
 JSON_OUTPUT_FILES = (
     "runtime.json",
@@ -107,6 +108,7 @@ def test_convert_external_executor_run_generates_expected_files_and_valid_payloa
 
     actual_files = {path.name for path in output_dir.iterdir() if path.is_file()}
     assert actual_files == EXPECTED_OUTPUT_FILES
+    assert not (output_dir / REVIEW_TEMPLATE_RELATIVE_PATH).exists()
 
     for file_name in JSON_OUTPUT_FILES:
         payload = _load_json(output_dir / file_name)
@@ -141,6 +143,28 @@ def test_convert_external_executor_run_generates_expected_files_and_valid_payloa
     assert "approval.json" in summary_text
     assert "policy_evaluated" in event_types
     assert "approval_recorded" in event_types
+
+
+def test_convert_external_executor_run_optionally_generates_review_result_template(
+    tmp_path: Path,
+) -> None:
+    output_dir = tmp_path / "generated_governance_outputs"
+
+    outputs = convert_external_executor_run(
+        SAMPLE_INPUT_DIR,
+        output_dir,
+        include_review_template=True,
+    )
+
+    review_template_path = output_dir / REVIEW_TEMPLATE_RELATIVE_PATH
+    review_template_text = review_template_path.read_text(encoding="utf-8")
+
+    assert review_template_path.is_file()
+    assert outputs.review_result_template == review_template_text
+    assert f"# Review Result Template: {outputs.runtime['run_id']}" in review_template_text
+    assert "## 9. Human PM判定欄" in review_template_text
+    assert "- decision: [ ] ok  [ ] needs_fix  [ ] stop" in review_template_text
+    assert "`review_result.json` / `review_result.md` は Human PM レビュー後に別途作成してください。" in review_template_text
 
 
 def test_generated_outputs_preserve_primary_source_information(tmp_path: Path) -> None:
