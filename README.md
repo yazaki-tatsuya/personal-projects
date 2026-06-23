@@ -76,6 +76,8 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/31_review_result_manual_sample.md` - review_result手動サンプル
 - `docs/governance/32_review_result_schema_design.md` - review_result schema設計
 
+- `docs/governance/33_review_result_schema_implementation_review.md` - review_result schema実装レビュー
+
 ## Sprint 1でやること
 
 - ローカルの[`examples/sample_work_item.json`](examples/sample_work_item.json)を読み込む
