@@ -77,6 +77,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/32_review_result_schema_design.md` - review_result schema設計
 
 - `docs/governance/33_review_result_schema_implementation_review.md` - review_result schema実装レビュー
+- `docs/governance/34_review_result_converter_output_plan.md` - review_result converter出力追加計画
 
 ## Sprint 1でやること
 
