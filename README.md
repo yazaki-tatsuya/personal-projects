@@ -82,6 +82,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/36_include_review_template_usage_guide.md` - --include-review-template 利用ガイド
 - `docs/governance/37_review_result_finalization_and_next_prompt_connection.md` - review_result確定支援と次Cline指示文接続
 - `docs/governance/38_next_cline_prompt_specification.md` - next_cline_prompt.md仕様設計
+- `docs/governance/39_next_cline_prompt_manual_sample.md` - next_cline_prompt.md手動サンプル
 
 ## Sprint 1でやること
 
