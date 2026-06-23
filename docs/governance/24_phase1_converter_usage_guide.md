@@ -83,13 +83,23 @@ Sprint 10 Task 11で、最小CLIとして python -m governance.external_executor
 
 - --input で外部Executor入力ディレクトリを指定できる。
 - --output でGovernance出力先ディレクトリを指定できる。
+- defaultでは既存8出力のみを生成する。
+- `--include-review-template` 指定時のみ `review/review_result_template.md` を追加生成する。
 - CLIは既存の convert_external_executor_run() を呼ぶ薄いラッパーである。
 - Clineログの自動取得や承認自動化はまだ行わない。
+- templateはHuman PMレビュー材料であり、確定版review_resultではない。
+- `review_result.json` / `review_result.md` はHuman PMレビュー後に作成する。
 
 最小CLIの実行例:
 
 ```powershell
 python -m governance.external_executor_converter --input examples/external_executor/minimal_cline_run --output .tmp/governance_output
+```
+
+template付き実行例:
+
+```powershell
+python -m governance.external_executor_converter --input examples/external_executor/minimal_cline_run --output .tmp/governance_output --include-review-template
 ```
 
 CLI化後の実行イメージ:
@@ -114,6 +124,13 @@ converterにより、以下の8ファイルを生成する想定である。
 | `policy_decision.json` | 禁止操作やPolicy判定を確認 |
 | `approval.json` | 人間承認状態を確認 |
 | `human_summary.md` | 人間PM向けの要約を確認 |
+
+補足:
+
+- default互換性は維持される。
+- optionを指定しなければ既存挙動は変わらない。
+- `--include-review-template` 指定時のみ、上記8ファイルに加えて `review/review_result_template.md` を生成できる。
+- `review_result_template.md` はHuman PMレビュー材料であり、確定版 `review_result.json` / `review_result.md` ではない。
 
 ## 7. 人間PMが確認する順序
 

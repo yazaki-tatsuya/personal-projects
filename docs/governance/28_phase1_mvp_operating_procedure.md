@@ -136,6 +136,14 @@ Phase 1で扱う6入力ファイルは以下である。
 python -m governance.external_executor_converter --input runs/external_executor/<RUN_ID>/input --output runs/external_executor/<RUN_ID>/governance
 ```
 
+`--include-review-template` は任意利用である。defaultでは既存8出力のみを生成し、option指定時のみ `review/review_result_template.md` を追加生成する。
+
+optional:
+
+```powershell
+.venv\Scripts\python.exe -m governance.external_executor_converter --input runs/external_executor/<RUN_ID>/input --output runs/external_executor/<RUN_ID>/governance --include-review-template
+```
+
 成功時の期待:
 
 - 終了コード `0`
@@ -184,6 +192,8 @@ Phase 1ではCLIは薄い変換導線として扱い、入力の自動収集や�
 - その後に監査とdiffで裏取りする。
 - 最後に根拠・成果物・実行文脈を詳細確認する。
 
+`--include-review-template` を使った場合は、上記8出力に加えて `review/review_result_template.md` を人間PMレビュー材料として確認してよい。ただし、templateは `ok / needs_fix / stop` を確定せず、正式承認でもない。確定判断は人間PMが行う。
+
 ## 9. Step 6: OK / 要修正 / 停止を判断する
 
 | 判定 | 条件 | 次アクション |
@@ -198,6 +208,8 @@ Phase 1ではCLIは薄い変換導線として扱い、入力の自動収集や�
 - ただし、自動承認ではない。
 - 人間PMレビューが必要。
 - OKはAIによる承認ではなく、人間PMの前進判断である。
+- templateを生成した場合でも、templateは未確定下書きであり、Human PMが `ok` / `needs_fix` / `stop` を確定する。
+- templateは正式承認ではない。
 
 ## 10. Step 7: 次Cline指示文を作成する
 
