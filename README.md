@@ -84,6 +84,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/38_next_cline_prompt_specification.md` - next_cline_prompt.md仕様設計
 - `docs/governance/39_next_cline_prompt_manual_sample.md` - next_cline_prompt.md手動サンプル
 - `docs/governance/40_needs_fix_stop_next_prompt_policy.md` - needs_fix / stop パターンのnext prompt方針
+- `docs/governance/41_needs_fix_stop_next_cline_prompt_manual_samples.md` - needs_fix / stop next_cline_prompt手動サンプル
 
 ## Sprint 1でやること
 
