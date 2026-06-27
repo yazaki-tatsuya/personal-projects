@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import argparse
 import json
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -135,7 +137,7 @@ def validate_review_result_for_prompt(review_result: Dict[str, Any]) -> Validati
                 )
             )
 
-    _require_list(next_prompt_inputs, "previous_task_result", issues, prefix="next_prompt_inputs")
+    _require_string_or_list(next_prompt_inputs, "previous_task_result", issues, prefix="next_prompt_inputs")
     _require_list(next_prompt_inputs, "constraints_to_carry_forward", issues, prefix="next_prompt_inputs")
     _require_list(next_prompt_inputs, "allowed_files", issues, prefix="next_prompt_inputs")
     _require_list(next_prompt_inputs, "forbidden_files", issues, prefix="next_prompt_inputs")
@@ -258,7 +260,7 @@ def build_prompt_context(review_result: Dict[str, Any]) -> PromptContext:
         next_action=review_result["next_action"],
         next_task_candidate=review_result.get("next_task_candidate"),
         human_notes=list(review_result["human_notes"]),
-        previous_task_result=list(next_prompt_inputs["previous_task_result"]),
+        previous_task_result=_normalize_string_list(next_prompt_inputs["previous_task_result"]),
         constraints_to_carry_forward=list(next_prompt_inputs["constraints_to_carry_forward"]),
         allowed_files=list(next_prompt_inputs["allowed_files"]),
         forbidden_files=list(next_prompt_inputs["forbidden_files"]),
@@ -574,6 +576,41 @@ def generate_next_prompt_draft(review_result_path: str | Path, output_path: str 
     return GenerationResult(success=True, output_path=str(output_path), warnings=warnings, errors=[])
 
 
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Generate next_cline_prompt_draft.md from review_result.json."
+    )
+    parser.add_argument(
+        "--review-result",
+        required=True,
+        dest="review_result",
+        help="Path to the input review_result.json file.",
+    )
+    parser.add_argument(
+        "--output",
+        required=True,
+        help="Path to the output next_cline_prompt_draft.md file.",
+    )
+
+    args = parser.parse_args(argv)
+    result = generate_next_prompt_draft(args.review_result, args.output)
+
+    if result.success:
+        print("Generated next prompt draft")
+        print(f"Output path: {result.output_path}")
+        print(f"Warning count: {len(result.warnings)}")
+        for warning in result.warnings:
+            field_suffix = f" ({warning.field})" if warning.field else ""
+            print(f"WARNING {warning.code}{field_suffix}: {warning.message}")
+        return 0
+
+    print("Failed to generate next prompt draft", file=sys.stderr)
+    for error in result.errors:
+        field_suffix = f" ({error.field})" if error.field else ""
+        print(f"ERROR {error.code}{field_suffix}: {error.message}", file=sys.stderr)
+    return 1
+
+
 def _find_forbidden_keys(payload: Any, issues: List[ValidationIssue], path: str = "") -> None:
     if isinstance(payload, dict):
         for key, value in payload.items():
@@ -606,6 +643,28 @@ def _require_list(payload: Dict[str, Any], field_name: str, issues: List[Validat
             return
         if not all(isinstance(item, str) for item in value):
             issues.append(_error("invalid_list_item_type", f"{full_name} must contain only strings.", full_name))
+
+
+def _require_string_or_list(payload: Dict[str, Any], field_name: str, issues: List[ValidationIssue], prefix: Optional[str] = None) -> None:
+    full_name = f"{prefix}.{field_name}" if prefix else field_name
+    if field_name not in payload:
+        return
+
+    value = payload[field_name]
+    if isinstance(value, str):
+        return
+    if isinstance(value, list):
+        if not all(isinstance(item, str) for item in value):
+            issues.append(_error("invalid_list_item_type", f"{full_name} must contain only strings.", full_name))
+        return
+
+    issues.append(_error("invalid_type", f"{full_name} must be a string or list of strings.", full_name))
+
+
+def _normalize_string_list(value: str | List[str]) -> List[str]:
+    if isinstance(value, str):
+        return [value]
+    return list(value)
 
 
 def _render_warnings(context: PromptContext) -> str:
@@ -649,3 +708,7 @@ def _error(code: str, message: str, field: Optional[str] = None) -> ValidationIs
 
 def _warning(code: str, message: str, field: Optional[str] = None) -> ValidationIssue:
     return ValidationIssue(severity="warning", code=code, message=message, field=field)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
