@@ -90,6 +90,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/44_next_prompt_generator_detailed_design.md` - next prompt生成支援の詳細設計
 - `docs/governance/45_next_prompt_generator_usage_guide.md` - next prompt generator CLI利用ガイド
 - `docs/governance/46_next_prompt_run_artifact_integration_decision.md` - next prompt draftの実run手順への組込み判断
+- `docs/governance/47_phase2_late_completion_assessment.md` - Phase 2後半 completion assessment
 
 ## Sprint 1でやること
 
