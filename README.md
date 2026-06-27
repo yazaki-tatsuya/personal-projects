@@ -96,6 +96,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/50_external_executor_input_builder_sample_run.md` - External Executor入力6ファイル作成支援utilityのsample run
 - `docs/governance/51_external_executor_input_builder_usage_guide.md` - External Executor入力6ファイル作成支援utilityの利用ガイド
 - `docs/governance/52_input_builder_to_converter_connection_guide.md` - input builderとconverter実行手順の接続ガイド
+- `docs/governance/53_phase2_5_completion_assessment.md` - Phase 2.5 / Sprint 13 の完了評価
 
 ## Sprint 1でやること
 
