@@ -88,6 +88,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/42_next_prompt_three_pattern_review.md` - next prompt 3パターン比較と生成支援前レビュー
 - `docs/governance/43_review_result_to_next_prompt_generation_plan.md` - review_resultからnext prompt生成支援の計画
 - `docs/governance/44_next_prompt_generator_detailed_design.md` - next prompt生成支援の詳細設計
+- `docs/governance/45_next_prompt_generator_usage_guide.md` - next prompt generator CLI利用ガイド
 
 ## Sprint 1でやること
 
