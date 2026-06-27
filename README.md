@@ -92,6 +92,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/46_next_prompt_run_artifact_integration_decision.md` - next prompt draftの実run手順への組込み判断
 - `docs/governance/47_phase2_late_completion_assessment.md` - Phase 2後半 completion assessment
 - `docs/governance/48_external_executor_input_creation_support_design.md` - External Executor入力6ファイル作成支援の設計
+- `docs/governance/49_external_executor_input_builder_detailed_design.md` - External Executor入力6ファイル作成支援utilityの詳細設計
 
 ## Sprint 1でやること
 
