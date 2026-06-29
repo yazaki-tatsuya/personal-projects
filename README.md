@@ -99,6 +99,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/53_phase2_5_completion_assessment.md` - Phase 2.5 / Sprint 13 の完了評価
 - `docs/governance/54_human_pm_assisted_ai_team_role_design.md` - Human PM補助型AIチームの役割設計
 - `docs/governance/55_pm_assistant_ai_review_briefing_design.md` - PM補助AIのreview briefing設計
+- `docs/governance/56_pm_review_briefing_template_design.md` - PM review briefing template設計
 
 ## Sprint 1でやること
 
