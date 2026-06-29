@@ -101,6 +101,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/55_pm_assistant_ai_review_briefing_design.md` - PM補助AIのreview briefing設計
 - `docs/governance/56_pm_review_briefing_template_design.md` - PM review briefing template設計
 - `docs/governance/57_pm_review_briefing_manual_sample.md` - PM review briefing manual sample
+- `docs/governance/58_pm_review_briefing_generator_design.md` - PM review briefing generator設計
 
 ## Sprint 1でやること
 
