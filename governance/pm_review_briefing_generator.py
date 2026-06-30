@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import argparse
 from dataclasses import dataclass
 import json
 from pathlib import Path
 import re
+import sys
 from typing import Any
 
 
@@ -610,6 +612,39 @@ def generate_pm_review_briefing(input_dir: Path, output_path: Path) -> BriefingG
     )
 
 
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m governance.pm_review_briefing_generator",
+        description="Generate a Human PM review briefing draft from a governance output directory.",
+    )
+    parser.add_argument("--input", required=True, help="Path to the governance outputs directory")
+    parser.add_argument("--output", required=True, help="Path to the generated pm_review_briefing.md file")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
+
+    input_dir = Path(args.input)
+    output_path = Path(args.output)
+    result = generate_pm_review_briefing(input_dir=input_dir, output_path=output_path)
+
+    if result.errors:
+        print("PM review briefing generation failed.", file=sys.stderr)
+        print(f"Errors: {len(result.errors)}", file=sys.stderr)
+        for issue in result.errors:
+            print(f"- {issue.code}: {issue.message}", file=sys.stderr)
+        return 1
+
+    print("PM review briefing generated.")
+    print(f"Output: {output_path}")
+    print(f"Warnings: {len(result.warnings)}")
+    for issue in result.warnings:
+        print(f"- {issue.code}: {issue.message}")
+    return 0
+
+
 def _read_json_artifact(path: Path) -> tuple[dict[str, Any] | None, ValidationIssue | None]:
     try:
         with path.open("r", encoding="utf-8") as file:
@@ -955,3 +990,7 @@ def _error(code: str, message: str, path: str | None = None) -> ValidationIssue:
 
 def _warning(code: str, message: str, path: str | None = None) -> ValidationIssue:
     return ValidationIssue(code=code, message=message, severity="warning", path=path)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
