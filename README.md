@@ -105,6 +105,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/59_pm_review_briefing_generator_usage_guide.md` - PM review briefing generator CLI usage guide
 - `docs/governance/60_pm_review_briefing_sample_output_review.md` - PM review briefing sample output review
 - `docs/governance/61_pm_assistant_ai_role_completion_assessment.md` - PM補助AIロール完了評価
+- `docs/governance/62_qa_ai_review_note_design.md` - QA AI review note設計
 - `governance/pm_review_briefing_generator.py` - Governance outputsからHuman PM向けの `pm_review_briefing.md` draftを生成する最小utility
 
 - `governance.pm_review_briefing_generator` - Generate a Human PM `pm_review_briefing.md` draft with `python -m governance.pm_review_briefing_generator --input <governance_output_dir> --output <pm_review_briefing.md>`.
