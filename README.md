@@ -110,6 +110,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/64_qa_review_note_manual_sample.md` - QA review note manual sample
 - `docs/governance/65_qa_review_note_generator_design.md` - QA review note generator設計
 - `governance/pm_review_briefing_generator.py` - Governance outputsからHuman PM向けの `pm_review_briefing.md` draftを生成する最小utility
+- governance/qa_review_note_generator.py - Governance artifactから qa_review_note.md を生成するQA review note generator
 
 - `governance.pm_review_briefing_generator` - Generate a Human PM `pm_review_briefing.md` draft with `python -m governance.pm_review_briefing_generator --input <governance_output_dir> --output <pm_review_briefing.md>`.
 
