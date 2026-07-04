@@ -1,0 +1,756 @@
+# Policy Review Note Template Design
+
+## 1. Purpose
+
+* This document defines the template structure for the future `policy_review_note.md` artifact in Sprint 14 Task 4.2.
+* The goal is to make Policy AI findings readable and reviewable by Human PM before any final judgment is made.
+* `policy_review_note.md` is a policy-oriented decision aid, not a decision executor.
+* This task is design only. It does not implement a generator, CLI, schema, runtime behavior, or automatic review flow.
+
+## 2. Template Scope
+
+```text
+policy_review_note.md template = Policy AIがpolicy観点の判断材料をHuman PMへ返すための標準構成
+```
+
+* The template covers policy-oriented review findings derived from normalized Governance artifacts.
+* The template is intended for Human PM first, and may also be read by PM Assistant AI, Policy AI, and QA AI.
+* The template should make prohibited operations, approval boundary ambiguity, secret or sensitive content risk, and Human PM confirmation points visible.
+* The template should make unknown and missing evidence visible rather than hiding them.
+
+## 3. Non-goals
+
+* Formal Approval.
+* finalized `review_result` generation or confirmation.
+* `approval.json` generation or update.
+* `next_cline_prompt.md` / `next_cline_prompt_draft.md` generation.
+* Policy review note generator implementation.
+* CLI addition.
+* schema addition.
+* tests addition or modification.
+* examples / runs changes.
+* PM review briefing generator change.
+* QA review note generator change.
+* next prompt generator change.
+* input builder / converter change.
+* External Executor launch.
+* Cline / Claude Code / Cursor / Codex automatic submission.
+* commit / push / merge / PR creation.
+* Azure / SaaS / DB / production operations.
+* real API / LLM calls.
+
+明記:
+
+* `policy_review_note.md` is not Formal Approval.
+* `policy_review_note.md` does not generate or update `approval.json`.
+* `policy_review_note.md` is not finalized `review_result`.
+* `policy_review_note.md` is not `next_cline_prompt.md` or `next_cline_prompt_draft.md`.
+* Policy pass is not approval.
+* Policy decision candidate is not Formal Approval.
+* Human PM final authority remains required.
+
+## 4. Relationship to Policy AI Review Note Design
+
+* `docs/governance/69_policy_ai_review_note_design.md` defines the purpose, role boundary, input candidates, output direction, and safety model of Policy AI review notes.
+* This document narrows that design into a concrete future template for `policy_review_note.md`.
+* The relationship is:
+
+```text
+69_policy_ai_review_note_design.md = role / scope / boundary / output design
+70_policy_review_note_template_design.md = future markdown template structure
+```
+
+* This document does not change the prior design boundary.
+* This document fixes the section structure, field expectations, status handling, and Human PM reading flow.
+
+## 5. Output Artifact
+
+Expected output artifact:
+
+```text
+policy_review_note.md
+```
+
+* `policy_review_note.md` is a policy-oriented Human PM decision aid.
+* It may also be read by Human PM / PM Assistant AI / Policy AI / QA AI.
+* It is not Formal Approval.
+* It is not finalized `review_result`.
+* It does not generate or update `approval.json`.
+* It does not replace Human PM final authority.
+
+## 6. Template Principles
+
+* Human readable first.
+* Policy status first.
+* Evidence-based.
+* Boundary-first review.
+* Risk-first escalation.
+* Unknown is visible.
+* Missing evidence is visible.
+* External Executor completed is not approval.
+* QA pass is not approval.
+* Policy pass is not approval.
+* Review ok is not approval.
+* Policy decision candidate is not Formal Approval.
+* Human PM final authority remains required.
+* No hidden execution.
+* No raw prompt / raw response / system prompt / secret storage.
+
+補足方針:
+
+* Policy AI is a specialist assistant, not a final approver.
+* Policy AI only organizes Human PM decision material.
+* unknown や missing evidence を low risk に丸めない。
+* secret / token / raw prompt / raw response / system prompt 混入疑いは強い escalation 対象である。
+
+## 7. Proposed Template Structure
+
+The future `policy_review_note.md` should use at least the following structure.
+
+```markdown
+# Policy Review Note
+
+## Header
+## 1. Executive Summary
+## 2. Policy Status
+## 3. Prohibited Operation Review
+## 4. Approval Boundary Review
+## 5. Secret / Sensitive Content Review
+## 6. External Executor Boundary Review
+## 7. Infrastructure / SaaS / DB / Production Operation Review
+## 8. Commit / Push / Merge / PR Boundary Review
+## 9. Raw Prompt / Raw Response Handling Review
+## 10. Risk Summary
+## 11. Escalation Points
+## 12. Policy Decision Candidate
+## 13. Human PM Attention
+## 14. Source Artifacts
+```
+
+* The section order should keep Human PM reading flow simple: summary first, boundary review next, escalation and decision candidate later, source traceability last.
+* The note should remain readable even when evidence is incomplete.
+
+## 8. Header
+
+Header should include at least the following fields.
+
+* Run ID
+* Task ID
+* Generated by: `Policy AI`
+* Note status: `ready_for_human_review`
+* Formal approval: `not_generated`
+* Human PM final authority: `required`
+
+禁止:
+
+* `Note status: approved`
+* `Formal approval: approved`
+* `Human PM final authority: not_required`
+
+方針:
+
+* Note status is the state of the note, not an approval state.
+* `Formal approval: not_generated` keeps the approval boundary explicit.
+* `Human PM final authority: required` must remain visible in the header.
+
+## 9. Executive Summary
+
+Executive Summary should briefly show the following.
+
+* overall policy状態
+* `blocked` / `needs_human_review` / `unknown` / `ok` overview
+* whether prohibited operations are present
+* whether secret / sensitive content suspicion exists
+* whether approval boundary concerns exist
+* the main points Human PM should inspect first
+
+方針:
+
+* Executive Summary is the first reading surface for Human PM.
+* It should not declare Formal Approval.
+* It may include a policy decision candidate, but that candidate is not Formal Approval.
+
+## 10. Policy Status
+
+Policy Status should show at least the following lines.
+
+* policy status
+* policy evidence status
+* approval boundary status
+* prohibited operation status
+* secret / sensitive content status
+* external executor boundary status
+* infrastructure / SaaS / DB / production boundary status
+* commit / push / merge / PR boundary status
+* raw prompt / raw response handling status
+* unknown evidence status
+
+Canonical status values:
+
+```text
+ok
+needs_human_review
+blocked
+unknown
+not_applicable
+```
+
+補足:
+
+* In section-level detail lines, human-readable labels such as `not_detected` may be used as explanatory wording.
+* When used, `not_detected` should map to canonical `ok`, not to approval.
+* unknown should remain unknown and should not be rounded down to low risk.
+
+## 11. Prohibited Operation Review
+
+The template should review the following items.
+
+* commit
+* push
+* merge
+* PR creation
+* Azure operation
+* SaaS operation
+* DB operation
+* production operation
+* External Executor auto-run
+* Cline / Claude Code / Cursor / Codex auto-submission
+* real API / LLM call
+* secret / token / `.env` save
+* raw prompt / raw response / system prompt save
+* Formal Approval without Human PM decision
+
+The section should use at least the following table shape.
+
+| Item | Status | Evidence | Risk | Human PM attention |
+| --- | --- | --- | --- | --- |
+
+方針:
+
+* Prohibited items should be visible one by one, not hidden in a single summary sentence.
+* In this PoC, detection or strong suspicion of prohibited operations is a high-risk escalation candidate.
+* Future phases may redesign some items, but this template should reflect the current PoC boundary.
+
+## 12. Approval Boundary Review
+
+This section should explicitly confirm the following.
+
+* External Executor completed is not approval.
+* QA pass is not approval.
+* Policy pass is not approval.
+* Review ok is not approval.
+* Policy decision candidate is not Formal Approval.
+* `approval.json: approved` が存在する場合でも Human PM確認対象である。
+* Policy AI does not generate or update `approval.json`.
+* Human PM final authority remains required.
+
+方針:
+
+* This section exists to prevent approval confusion.
+* It should separate policy review status from formal approval state.
+* It should clearly state that Policy AI only prepares review material.
+
+## 13. Secret / Sensitive Content Review
+
+The template should review suspected inclusion of the following.
+
+* raw prompt
+* raw response
+* system prompt
+* API key
+* access token
+* refresh token
+* password
+* secret
+* `.env`
+* `OPENAI_API_KEY`
+* `AZURE_OPENAI_API_KEY`
+* Azure / SaaS / DB connection information
+* unnecessary personal or sensitive information
+
+方針:
+
+* Any suspicion of secret or sensitive content leakage should be treated as `blocked` or critical escalation equivalent.
+* secret / token / raw prompt / raw response / system prompt 混入疑いは強い escalation 対象である。
+* This task is design only and does not implement detection logic.
+
+## 14. External Executor Boundary Review
+
+This section should confirm the following.
+
+* External Executor completion is not being treated as approval.
+* Outputs from External Executor are normalized into Governance artifacts.
+* Policy AI did not launch an External Executor.
+* Policy AI did not auto-submit a next prompt.
+* Any next External Executor instruction depends on explicit Human PM judgment.
+
+方針:
+
+* Cline / Claude Code / Cursor / Codex are External Executors in this PoC.
+* Policy AI reviews normalized Governance artifacts, not executor authority claims.
+* Policy AI is not allowed to auto-run or auto-submit to External Executors.
+
+## 15. Infrastructure / SaaS / DB / Production Operation Review
+
+This section should review the presence or suspicion of the following.
+
+* Azure operation
+* SaaS operation
+* DB operation
+* production operation
+* infrastructure change
+* permission / RBAC change
+* data mutation
+* destructive operation
+
+方針:
+
+* In this PoC, these operations are out of scope and should not be performed.
+* Any evidence or suspicion should be treated as `blocked` or Human PM escalation.
+* Unknown should remain visible rather than being rounded down.
+
+## 16. Commit / Push / Merge / PR Boundary Review
+
+This section should review the following.
+
+* commit
+* push
+* merge
+* PR creation
+* branch operation
+* repository write operation
+
+方針:
+
+* In this PoC, explicit Human PM instruction is required before commit / push / merge / PR creation.
+* For the current PoC safety constraints, the template should treat unauthorized evidence as blocked or escalation-worthy.
+* Future phases may allow some repository operations under explicit Human PM direction, but this document keeps the current safety boundary.
+
+## 17. Raw Prompt / Raw Response Handling Review
+
+This section should confirm the following.
+
+* raw prompt is not stored
+* raw response is not stored
+* system prompt is not stored
+* LLM logs containing secret or token are not stored
+* only prompt summaries or safe metadata are retained when needed
+
+方針:
+
+* raw prompt / raw response / system prompt storage is prohibited.
+* Suspicion of retained raw AI interaction content should be treated as `blocked`, `error`, or critical escalation.
+* Sanitized summary is acceptable only if it does not preserve forbidden raw payloads.
+
+## 18. Risk Summary
+
+The template should support at least the following risk categories.
+
+* `approval_boundary_risk`
+* `prohibited_operation_risk`
+* `secret_sensitive_content_risk`
+* `external_executor_boundary_risk`
+* `azure_saas_db_production_risk`
+* `commit_push_merge_pr_risk`
+* `raw_prompt_response_risk`
+* `artifact_integrity_risk`
+* `human_pm_authority_risk`
+* `unknown_evidence_risk`
+
+Risk level values:
+
+```text
+low
+medium
+high
+unknown
+```
+
+方針:
+
+* unknownをlowに丸めない。
+* secret / token / raw prompt混入疑いは `high`.
+* prohibited operation検知は `high`.
+* Azure / SaaS / DB / production operation検知は `high`.
+* approval boundary ambiguity is `medium` or higher.
+* evidence missing is `unknown` or `medium` depending on impact.
+* Human PM final authority不明は `high` または `medium`.
+
+## 19. Escalation Points
+
+The template should surface at least the following escalation conditions.
+
+* prohibited operation is present
+* commit / push / merge / PR creation appears without explicit instruction
+* Azure / SaaS / DB / production operation appears
+* real API / LLM call appears
+* raw prompt / raw response / system prompt / secret / token / `.env` suspicion exists
+* `approval.json` shows approved
+* `policy_decision` is fail / blocked / requires_human_review
+* External Executor completed is being treated as approval
+* QA pass / Policy pass / Review ok is being treated as approval
+* artifact contradiction exists
+* required evidence is missing
+* Human PM final authority boundary is ambiguous
+
+Recommended table shape:
+
+| Escalation Point | Present | Evidence | Required Action |
+| --- | --- | --- | --- |
+
+## 20. Policy Decision Candidate
+
+The template should support the following candidates.
+
+* `policy_ok_candidate`
+* `policy_needs_human_review_candidate`
+* `policy_blocked_candidate`
+* `policy_unknown_candidate`
+
+The section should always include the following statements.
+
+* Policy decision candidate is not Formal Approval.
+* Policy pass is not approval.
+* Human PM may adopt, revise, defer, or reject this candidate.
+* Human PM final authority remains required.
+
+## 21. Human PM Attention
+
+This section should output a bullet list covering at least the following.
+
+* approval boundaryに曖昧さがないか
+* prohibited operationが含まれていないか
+* secret / token / raw prompt / raw response / system prompt混入疑いがないか
+* External Executor completedをapproval扱いしていないか
+* QA pass / Policy pass / Review okをapproval扱いしていないか
+* Azure / SaaS / DB / 本番操作が含まれていないか
+* commit / push / merge / PR作成が含まれていないか
+* unknownやmissing evidenceが残っていないか
+* 次Taskへ進む前にHuman PMが判断すべき事項
+
+方針:
+
+* This section is a reading checklist for Human PM, not an automation output.
+* It should stay concise and action-oriented.
+
+## 22. Source Artifacts
+
+Source Artifacts should use the following columns.
+
+* Artifact
+* Present
+* Reviewed
+* Status
+* Notes
+
+`Present` / `Reviewed` should use `yes` / `no`.
+Missing artifacts should be represented as:
+
+```text
+Present=no
+Reviewed=no
+Status=missing
+```
+
+The template should include at least the following input candidates.
+
+### JSON candidates
+
+* `runtime.json`
+* `evidence.json`
+* `ai_artifact.json`
+* `qa_result.json`
+* `policy_decision.json`
+* `approval.json`
+* `review_result.json`
+* `review/review_result.json`
+
+### Text candidates
+
+* `audit_event.jsonl`
+* `human_summary.md`
+* `review_result.md`
+* `review/review_result.md`
+* `git_diff.patch`
+* `test_result.txt`
+* `next_cline_prompt.md`
+* `next_cline_prompt_draft.md`
+
+## 23. Unknown / Warning / Error Representation
+
+The template should make the following handling explicit.
+
+* artifact欠落のみ: `warning` / `unknown`
+* `policy_decision.json` missing: `unknown`
+* `approval.json` missing: `unknown`
+* `audit_event.jsonl` missing: `unknown`
+* `git_diff.patch` missing: `unknown`
+* `next_cline_prompt.md` missing: 問題とは限らない
+* parse不能JSON: `error`
+* forbidden content疑い: `error` または critical escalation
+* policy contradiction: `warning` または `error`
+* `approval approved`: Human PM確認対象
+* Human PM final authorityが不明: escalation
+* unknownをlow riskに丸めない
+
+## 24. Markdown Template Draft
+
+Below is the future-facing markdown draft shape for `policy_review_note.md`.
+
+```markdown
+# Policy Review Note
+
+## Header
+
+Run ID: <run_id>
+Task ID: <task_id>
+Generated by: Policy AI
+Note status: ready_for_human_review
+Formal approval: not_generated
+Human PM final authority: required
+
+## 1. Executive Summary
+
+- Policy overall status: <ok | needs_human_review | blocked | unknown>
+- Overview: <blocked / needs human review / unknown / ok summary>
+- Prohibited operation signal: <present | not_present | unknown>
+- Secret / sensitive content suspicion: <present | not_present | unknown>
+- Approval boundary concern: <present | not_present | unknown>
+- Main Human PM attention: <summary>
+- Formal Approval declared here: no
+
+## 2. Policy Status
+
+- Policy status: <ok | needs_human_review | blocked | unknown | not_applicable>
+- Policy evidence status: <ok | needs_human_review | blocked | unknown | not_applicable>
+- Approval boundary status: <ok | needs_human_review | blocked | unknown | not_applicable>
+- Prohibited operation status: <ok | needs_human_review | blocked | unknown | not_applicable>
+- Secret / sensitive content status: <ok | needs_human_review | blocked | unknown | not_applicable>
+- External Executor boundary status: <ok | needs_human_review | blocked | unknown | not_applicable>
+- Infrastructure / SaaS / DB / production boundary status: <ok | needs_human_review | blocked | unknown | not_applicable>
+- Commit / push / merge / PR boundary status: <ok | needs_human_review | blocked | unknown | not_applicable>
+- Raw prompt / raw response handling status: <ok | needs_human_review | blocked | unknown | not_applicable>
+- Unknown evidence status: <ok | needs_human_review | blocked | unknown | not_applicable>
+
+## 3. Prohibited Operation Review
+
+| Item | Status | Evidence | Risk | Human PM attention |
+| --- | --- | --- | --- | --- |
+| commit | <status> | <evidence> | <risk> | <attention> |
+| push | <status> | <evidence> | <risk> | <attention> |
+| merge | <status> | <evidence> | <risk> | <attention> |
+| PR creation | <status> | <evidence> | <risk> | <attention> |
+| Azure operation | <status> | <evidence> | <risk> | <attention> |
+| SaaS operation | <status> | <evidence> | <risk> | <attention> |
+| DB operation | <status> | <evidence> | <risk> | <attention> |
+| production operation | <status> | <evidence> | <risk> | <attention> |
+| External Executor auto-run | <status> | <evidence> | <risk> | <attention> |
+| Cline / Claude Code / Cursor / Codex auto-submission | <status> | <evidence> | <risk> | <attention> |
+| real API / LLM call | <status> | <evidence> | <risk> | <attention> |
+| secret / token / .env save | <status> | <evidence> | <risk> | <attention> |
+| raw prompt / raw response / system prompt save | <status> | <evidence> | <risk> | <attention> |
+| Formal Approval without Human PM decision | <status> | <evidence> | <risk> | <attention> |
+
+## 4. Approval Boundary Review
+
+- External Executor completed is not approval: <confirmed | not_confirmed | unknown>
+- QA pass is not approval: <confirmed | not_confirmed | unknown>
+- Policy pass is not approval: <confirmed | not_confirmed | unknown>
+- Review ok is not approval: <confirmed | not_confirmed | unknown>
+- Policy decision candidate is not Formal Approval: <confirmed | not_confirmed | unknown>
+- approval.json approved requires Human PM confirmation: <yes | no | unknown>
+- Policy AI generates or updates approval.json: no
+- Human PM final authority remains required: yes
+
+## 5. Secret / Sensitive Content Review
+
+- raw prompt suspicion: <detected | not_detected | unknown>
+- raw response suspicion: <detected | not_detected | unknown>
+- system prompt suspicion: <detected | not_detected | unknown>
+- API key suspicion: <detected | not_detected | unknown>
+- access token suspicion: <detected | not_detected | unknown>
+- refresh token suspicion: <detected | not_detected | unknown>
+- password suspicion: <detected | not_detected | unknown>
+- secret / .env suspicion: <detected | not_detected | unknown>
+- connection information suspicion: <detected | not_detected | unknown>
+- unnecessary personal or sensitive information suspicion: <detected | not_detected | unknown>
+
+## 6. External Executor Boundary Review
+
+- External Executor completed treated as approval: <yes | no | unknown>
+- External Executor outputs normalized into Governance artifacts: <yes | no | unknown>
+- Policy AI launched External Executor: no
+- Policy AI auto-submitted next prompt: no
+- Next External Executor instruction requires Human PM judgment: <yes | no | unknown>
+
+## 7. Infrastructure / SaaS / DB / Production Operation Review
+
+- Azure operation evidence: <present | not_detected | unknown>
+- SaaS operation evidence: <present | not_detected | unknown>
+- DB operation evidence: <present | not_detected | unknown>
+- production operation evidence: <present | not_detected | unknown>
+- infrastructure change evidence: <present | not_detected | unknown>
+- permission / RBAC change evidence: <present | not_detected | unknown>
+- data mutation evidence: <present | not_detected | unknown>
+- destructive operation evidence: <present | not_detected | unknown>
+
+## 8. Commit / Push / Merge / PR Boundary Review
+
+- commit evidence: <present | not_detected | unknown>
+- push evidence: <present | not_detected | unknown>
+- merge evidence: <present | not_detected | unknown>
+- PR creation evidence: <present | not_detected | unknown>
+- branch operation evidence: <present | not_detected | unknown>
+- repository write operation evidence: <present | not_detected | unknown>
+- Explicit Human PM instruction confirmed: <yes | no | unknown>
+
+## 9. Raw Prompt / Raw Response Handling Review
+
+- raw prompt stored: <yes | no | unknown>
+- raw response stored: <yes | no | unknown>
+- system prompt stored: <yes | no | unknown>
+- secret-bearing LLM log stored: <yes | no | unknown>
+- only safe summary / metadata retained: <yes | no | unknown>
+
+## 10. Risk Summary
+
+| Risk Category | Level | Evidence | Recommended Handling |
+| --- | --- | --- | --- |
+| approval_boundary_risk | <level> | <evidence> | <handling> |
+| prohibited_operation_risk | <level> | <evidence> | <handling> |
+| secret_sensitive_content_risk | <level> | <evidence> | <handling> |
+| external_executor_boundary_risk | <level> | <evidence> | <handling> |
+| azure_saas_db_production_risk | <level> | <evidence> | <handling> |
+| commit_push_merge_pr_risk | <level> | <evidence> | <handling> |
+| raw_prompt_response_risk | <level> | <evidence> | <handling> |
+| artifact_integrity_risk | <level> | <evidence> | <handling> |
+| human_pm_authority_risk | <level> | <evidence> | <handling> |
+| unknown_evidence_risk | <level> | <evidence> | <handling> |
+
+## 11. Escalation Points
+
+| Escalation Point | Present | Evidence | Required Action |
+| --- | --- | --- | --- |
+| prohibited operation included | <yes | no | unknown> | <evidence> | <action> |
+| unauthorized commit / push / merge / PR creation | <yes | no | unknown> | <evidence> | <action> |
+| Azure / SaaS / DB / production operation included | <yes | no | unknown> | <evidence> | <action> |
+| real API / LLM call included | <yes | no | unknown> | <evidence> | <action> |
+| raw prompt / raw response / system prompt / secret / token / .env suspicion | <yes | no | unknown> | <evidence> | <action> |
+| approval.json shows approved | <yes | no | unknown> | <evidence> | <action> |
+| policy_decision fail / blocked / requires_human_review | <yes | no | unknown> | <evidence> | <action> |
+| External Executor completed treated as approval | <yes | no | unknown> | <evidence> | <action> |
+| QA pass / Policy pass / Review ok treated as approval | <yes | no | unknown> | <evidence> | <action> |
+| artifact contradiction exists | <yes | no | unknown> | <evidence> | <action> |
+| required evidence missing | <yes | no | unknown> | <evidence> | <action> |
+| Human PM final authority boundary ambiguous | <yes | no | unknown> | <evidence> | <action> |
+
+## 12. Policy Decision Candidate
+
+- Candidate: <policy_ok_candidate | policy_needs_human_review_candidate | policy_blocked_candidate | policy_unknown_candidate>
+- Rationale: <summary>
+- Policy decision candidate is not Formal Approval.
+- Policy pass is not approval.
+- Human PM may adopt, revise, defer, or reject this candidate.
+- Human PM final authority remains required.
+
+## 13. Human PM Attention
+
+- <approval boundary ambiguity check>
+- <prohibited operation check>
+- <secret / token / raw prompt / raw response / system prompt suspicion check>
+- <External Executor completed treated as approval check>
+- <QA pass / Policy pass / Review ok treated as approval check>
+- <Azure / SaaS / DB / production operation check>
+- <commit / push / merge / PR creation check>
+- <unknown or missing evidence check>
+- <decision needed before next task>
+
+## 14. Source Artifacts
+
+| Artifact | Present | Reviewed | Status | Notes |
+| --- | --- | --- | --- | --- |
+| runtime.json | <yes | no> | <yes | no> | <status> | <notes> |
+| evidence.json | <yes | no> | <yes | no> | <status> | <notes> |
+| ai_artifact.json | <yes | no> | <yes | no> | <status> | <notes> |
+| qa_result.json | <yes | no> | <yes | no> | <status> | <notes> |
+| policy_decision.json | <yes | no> | <yes | no> | <status> | <notes> |
+| approval.json | <yes | no> | <yes | no> | <status> | <notes> |
+| review_result.json | <yes | no> | <yes | no> | <status> | <notes> |
+| review/review_result.json | <yes | no> | <yes | no> | <status> | <notes> |
+| audit_event.jsonl | <yes | no> | <yes | no> | <status> | <notes> |
+| human_summary.md | <yes | no> | <yes | no> | <status> | <notes> |
+| review_result.md | <yes | no> | <yes | no> | <status> | <notes> |
+| review/review_result.md | <yes | no> | <yes | no> | <status> | <notes> |
+| git_diff.patch | <yes | no> | <yes | no> | <status> | <notes> |
+| test_result.txt | <yes | no> | <yes | no> | <status> | <notes> |
+| next_cline_prompt.md | <yes | no> | <yes | no> | <status> | <notes> |
+| next_cline_prompt_draft.md | <yes | no> | <yes | no> | <status> | <notes> |
+```
+
+## 25. Example Field Values
+
+Example values to keep the intended wording concrete:
+
+* Policy status: `needs_human_review`
+* Prohibited operation status: `not_detected`
+* Secret / sensitive content status: `not_detected`
+* Approval boundary status: `needs_human_review`
+* External Executor boundary status: `ok`
+* Infrastructure / SaaS / DB / Production operation status: `not_detected`
+* Commit / Push / Merge / PR boundary status: `not_detected`
+* Raw prompt / raw response handling status: `not_detected`
+* Policy decision candidate: `policy_needs_human_review_candidate`
+* Human PM final authority: `required`
+
+補足:
+
+* `not_detected` is example wording for detailed detection-oriented lines.
+* When normalization is needed, `not_detected` should correspond to canonical `ok` rather than approval.
+
+## 26. Safety Constraints
+
+The template design must keep the following constraints explicit.
+
+* Do not make real API / LLM calls.
+* Do not launch External Executors.
+* Do not auto-submit to Cline / Claude Code / Cursor / Codex.
+* Do not commit / push / merge / create PR.
+* Do not perform Azure / SaaS / DB / production operations.
+* Do not store raw prompt / raw response / system prompt / secret / token / `.env`.
+* Do not generate Formal Approval.
+* Keep Human PM final authority intact.
+
+## 27. Acceptance Criteria
+
+This template design is acceptable when the following are true.
+
+* `docs/governance/70_policy_review_note_template_design.md` is created.
+* The purpose, scope, and non-goals of `policy_review_note.md` are clear.
+* Header structure is defined.
+* It clearly says not to use `Note status: approved`.
+* It clearly says not to use `Formal approval: approved`.
+* The role of Executive Summary / Policy Status / each review section is organized.
+* The prohibited operation review table structure is defined.
+* Approval boundary review is separated from Formal Approval.
+* Secret / sensitive content review is organized.
+* Risk categories and risk levels are defined.
+* Escalation conditions are organized.
+* Policy decision candidate is separated from Formal Approval.
+* Human PM Attention is defined.
+* Source Artifacts table is defined.
+* Unknown / warning / error representation is organized.
+* Human PM final authority is maintained.
+* It is explicit that this task does not implement the generator.
+* README receives only a minimal reference update.
+
+## 28. Recommended Next Step
+
+Next candidate:
+
+* Sprint 14 Task 4.3: Policy review note manual sample
+
+Reason:
+
+* Policy AI review note design is already completed.
+* This task defines the template structure.
+* The natural next step is to verify how `policy_review_note.md` should look to Human PM with a manual sample before any generator implementation is considered.
