@@ -112,6 +112,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/66_qa_review_note_generator_usage_guide.md` - QA review note generator usage guide
 - `docs/governance/67_qa_review_note_sample_output_review.md` - QA review note sample output review
 - `docs/governance/68_qa_ai_role_completion_assessment.md` - QA AI role completion assessment
+- `docs/governance/69_policy_ai_review_note_design.md` - Policy AI review note設計
 - `governance/pm_review_briefing_generator.py` - Governance outputsからHuman PM向けの `pm_review_briefing.md` draftを生成する最小utility
 - governance/qa_review_note_generator.py - Governance artifactから qa_review_note.md を生成するQA review note generator
 
