@@ -126,6 +126,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `governance/pm_review_briefing_generator.py` - Governance outputsからHuman PM向けの `pm_review_briefing.md` draftを生成する最小utility
 - governance/qa_review_note_generator.py - Governance artifactから qa_review_note.md を生成するQA review note generator
 - governance/policy_review_note_generator.py - Governance artifactから `policy_review_note.md` を生成するPolicy review note generator
+- governance/artifact_summary_generator.py - Governance artifactと各AI noteから `artifact_summary.md` を生成するSummary artifact generator
 
 - `governance.pm_review_briefing_generator` - Generate a Human PM `pm_review_briefing.md` draft with `python -m governance.pm_review_briefing_generator --input <governance_output_dir> --output <pm_review_briefing.md>`.
 
