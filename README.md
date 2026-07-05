@@ -127,6 +127,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/81_artifact_summary_sample_output_review.md` - Artifact summary sample output review
 - `docs/governance/82_summary_ai_role_completion_assessment.md` - Summary AI role completion assessment
 - `docs/governance/83_ai_notes_pm_briefing_connection_design.md` - AI notes and PM briefing connection設計
+- `docs/governance/84_pm_briefing_ai_note_integration_template_design.md` - PM briefing AI note integration template設計
 - `governance/pm_review_briefing_generator.py` - Governance outputsからHuman PM向けの `pm_review_briefing.md` draftを生成する最小utility
 - governance/qa_review_note_generator.py - Governance artifactから qa_review_note.md を生成するQA review note generator
 - governance/policy_review_note_generator.py - Governance artifactから `policy_review_note.md` を生成するPolicy review note generator
