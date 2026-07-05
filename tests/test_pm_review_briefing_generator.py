@@ -16,7 +16,7 @@ def _base_runtime() -> dict:
 
 def _base_artifacts(
     qa_status: str = "passed",
-    policy_status: str = "pass",
+    policy_status: str = "ok",
     approval_status: str = "not_requested",
 ) -> dict[str, object]:
     return {
@@ -45,6 +45,27 @@ def _write_governance_dir(tmp_path: Path, payloads: dict[str, object]) -> Path:
         else:
             target.write_text(str(payload), encoding="utf-8")
     return input_dir
+
+
+def _ai_note_payloads(
+    qa_note: str | None = None,
+    policy_note: str | None = None,
+    artifact_summary: str | None = None,
+    next_prompt: str | None = None,
+    next_prompt_draft: str | None = None,
+) -> dict[str, object]:
+    payloads: dict[str, object] = {}
+    if qa_note is not None:
+        payloads["qa_review_note.md"] = qa_note
+    if policy_note is not None:
+        payloads["policy_review_note.md"] = policy_note
+    if artifact_summary is not None:
+        payloads["artifact_summary.md"] = artifact_summary
+    if next_prompt is not None:
+        payloads["next_cline_prompt.md"] = next_prompt
+    if next_prompt_draft is not None:
+        payloads["next_cline_prompt_draft.md"] = next_prompt_draft
+    return payloads
 
 
 def test_generates_pm_review_briefing_when_required_artifacts_exist(tmp_path: Path) -> None:
@@ -243,3 +264,105 @@ def test_pm_notes_are_left_blank_for_human_pm(tmp_path: Path) -> None:
     assert "- PM reason:" in result.content
     assert "- Next task instruction:" in result.content
     assert "- Follow-up note:" in result.content
+
+
+def test_ai_note_integration_sections_are_rendered_when_notes_exist(tmp_path: Path) -> None:
+    payloads = _base_artifacts()
+    payloads.update(
+        _ai_note_payloads(
+            qa_note="# QA Review Note\n\nStatus: passed\nDecision: qa_ok_candidate\n",
+            policy_note="# Policy Review Note\n\nStatus: ok\nDecision: policy_ok_candidate\n",
+            artifact_summary="# Artifact Summary\n\nStatus: ready_for_human_review\n",
+            next_prompt="# Next Prompt\n\nAvailable for human review.\n",
+        )
+    )
+    input_dir = _write_governance_dir(tmp_path, payloads)
+    output_path = tmp_path / "pm_review_briefing.md"
+
+    result = generate_pm_review_briefing(input_dir, output_path)
+
+    assert result.errors == []
+    assert result.content is not None
+    assert "## AI Note Integration Summary" in result.content
+    assert "## QA Review Note Summary" in result.content
+    assert "## Policy Review Note Summary" in result.content
+    assert "## Artifact Summary Highlights" in result.content
+    assert "## Next Prompt Readiness" in result.content
+    assert "Human PM final authority remains required." in result.content
+    assert "PM briefing integrated view is not approval." in result.content
+
+
+def test_ai_note_missing_still_generates_output_with_missing_unknown_evidence(tmp_path: Path) -> None:
+    input_dir = _write_governance_dir(tmp_path, _base_artifacts())
+    output_path = tmp_path / "pm_review_briefing.md"
+
+    result = generate_pm_review_briefing(input_dir, output_path)
+
+    assert result.errors == []
+    assert result.content is not None
+    assert output_path.exists()
+    assert any(w.code == "qa_note_missing" for w in result.warnings)
+    assert any(w.code == "policy_note_missing" for w in result.warnings)
+    assert any(w.code == "artifact_summary_missing" for w in result.warnings)
+    assert any(w.code == "next_prompt_readiness_unknown" for w in result.warnings)
+    assert "## Missing / Unknown Evidence" in result.content
+    assert "unknown evidence is not treated as low risk." in result.content
+
+
+def test_policy_needs_human_review_keeps_next_prompt_readiness_non_approval(tmp_path: Path) -> None:
+    payloads = _base_artifacts(policy_status="needs_human_review")
+    payloads.update(
+        _ai_note_payloads(
+            qa_note="# QA Review Note\n\nStatus: passed\nDecision: qa_ok_candidate\n",
+            policy_note="# Policy Review Note\n\nStatus: needs_human_review\nDecision: policy_needs_human_review_candidate\n",
+            artifact_summary="# Artifact Summary\n\nStatus: warning\n",
+            next_prompt="# Next Prompt\n\nDraft candidate exists.\n",
+        )
+    )
+    input_dir = _write_governance_dir(tmp_path, payloads)
+    output_path = tmp_path / "pm_review_briefing.md"
+
+    result = generate_pm_review_briefing(input_dir, output_path)
+
+    assert result.errors == []
+    assert result.content is not None
+    assert "policy_needs_human_review_candidate" in result.content or "needs_human_review" in result.content
+    assert "- next prompt readiness status: needs_revision" in result.content
+    assert "Next prompt readiness is not approval." in result.content
+
+
+def test_forbidden_content_in_ai_note_returns_error_and_does_not_create_file(tmp_path: Path) -> None:
+    payloads = _base_artifacts()
+    payloads.update(
+        _ai_note_payloads(
+            qa_note="# QA Review Note\n\nOPENAI_API_KEY should never appear here.\n",
+        )
+    )
+    input_dir = _write_governance_dir(tmp_path, payloads)
+    output_path = tmp_path / "pm_review_briefing.md"
+
+    result = generate_pm_review_briefing(input_dir, output_path)
+
+    assert result.content is None
+    assert output_path.exists() is False
+    assert any(error.code == "forbidden_secret_assignment_detected" for error in result.errors)
+
+
+def test_approval_boundary_strings_are_not_rendered_as_approved_or_not_required(tmp_path: Path) -> None:
+    payloads = _base_artifacts()
+    payloads.update(
+        _ai_note_payloads(
+            qa_note="# QA Review Note\n\nStatus: passed\nDecision: qa_ok_candidate\n",
+            policy_note="# Policy Review Note\n\nStatus: ok\nDecision: policy_ok_candidate\n",
+            artifact_summary="# Artifact Summary\n\nStatus: ready_for_human_review\n",
+        )
+    )
+    input_dir = _write_governance_dir(tmp_path, payloads)
+    output_path = tmp_path / "pm_review_briefing.md"
+
+    result = generate_pm_review_briefing(input_dir, output_path)
+
+    assert result.content is not None
+    assert "Formal approval: approved" not in result.content
+    assert "Briefing status: approved" not in result.content
+    assert "Human PM final authority: not_required" not in result.content
