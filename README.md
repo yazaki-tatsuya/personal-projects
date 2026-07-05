@@ -130,6 +130,8 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/84_pm_briefing_ai_note_integration_template_design.md` - PM briefing AI note integration template設計
 - `docs/governance/85_pm_briefing_ai_note_integration_manual_sample.md` - PM briefing AI note integration manual sample
 - `docs/governance/86_pm_briefing_generator_integration_design.md` - PM briefing generator integration設計
+- `docs/governance/87_pm_briefing_integration_generator_usage_guide.md` - PM briefing integration generator usage guide
+- `docs/governance/88_pm_briefing_integration_sample_output_review.md` - PM briefing integration sample output review
 - `governance/pm_review_briefing_generator.py` - Governance outputsからHuman PM向けの `pm_review_briefing.md` draftを生成する最小utility
 - `governance/pm_review_briefing_generator.py` can also integrate `qa_review_note.md`, `policy_review_note.md`, and `artifact_summary.md` into `pm_review_briefing.md` when those artifacts are present.
 - governance/qa_review_note_generator.py - Governance artifactから qa_review_note.md を生成するQA review note generator
