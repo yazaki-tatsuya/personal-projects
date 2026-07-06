@@ -116,6 +116,15 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/70_policy_review_note_template_design.md` - Policy review note template設計
 - `docs/governance/71_policy_review_note_manual_sample.md` - Policy review note manual sample
 - `docs/governance/72_policy_review_note_generator_design.md` - Policy review note generator設計
+- `docs/governance/65_qa_review_note_generator_design_ja.md` - QA review note generator design Japanese guide
+- `docs/governance/66_qa_review_note_generator_usage_guide_ja.md` - QA review note generator usage guide Japanese guide
+- `docs/governance/67_qa_review_note_sample_output_review_ja.md` - QA review note sample output review Japanese guide
+- `docs/governance/68_qa_ai_role_completion_assessment_ja.md` - QA AI role completion assessment Japanese guide
+- `docs/governance/69_policy_ai_review_note_design_ja.md` - Policy AI review note design Japanese guide
+- `docs/governance/70_policy_review_note_template_design_ja.md` - Policy review note template design Japanese guide
+- `docs/governance/71_policy_review_note_manual_sample_ja.md` - Policy review note manual sample Japanese guide
+- `docs/governance/72_policy_review_note_generator_design_ja.md` - Policy review note generator design Japanese guide
+- `docs/governance/91_docs_65_plus_localization_and_link_audit.md` - Docs 65+ localization and link audit
 - `docs/governance/73_policy_review_note_generator_usage_guide.md` - Policy review note generator利用ガイド
 - `docs/governance/74_policy_review_note_sample_output_review.md` - Policy review note sample output review
 - `docs/governance/75_policy_ai_role_completion_assessment.md` - Policy AI role completion assessment

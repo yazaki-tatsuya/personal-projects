@@ -1,0 +1,198 @@
+# Docs 65+ Localization and Link Audit
+
+## 1. Purpose
+
+この文書は、`docs/governance/65_*.md` 以降の文書群について、Task 1 として必要な日本語化方針とリンク監査方針を整理するための監査・方針文書である。
+
+主目的は以下のとおり。
+
+* 65以降のドキュメント棚卸しを明文化する。
+* 英語中心の文書に対し、Human PM の理解補助用 `_ja.md` を追加する方針を定義する。
+* 既存英語版を残したまま、関連参照を可能な範囲で Markdown リンク化する方針を示す。
+* 65〜72 を Task 1 の対象とし、73以降は後続 Task に回す境界を明確にする。
+
+## 2. Scope
+
+この Task 1 のスコープは以下である。
+
+* `docs/governance/65_*.md` 〜 `docs/governance/90_*.md` の棚卸し
+* 65〜72 に対応する日本語版 `_ja.md` の新規追加
+* 日本語版における関連ドキュメント参照の Markdown リンク化
+* `README.md` への最小限の参照追加
+* 今後のリンク監査方針の整理
+
+## 3. Non-goals
+
+この Task では以下を行わない。
+
+* 既存英語版 `docs/governance/65_*.md` 〜 `docs/governance/90_*.md` の上書き翻訳
+* 73以降の日本語版一括作成
+* `governance/` 実装変更
+* `tests/` 変更
+* `schemas/` 変更
+* `examples/` 変更
+* `runs/` 変更
+* 実API / LLM呼び出し
+* External Executor の起動
+* Cline / Claude Code / Cursor / Codex への自動投入
+* commit / push / merge / PR作成
+* Azure / SaaS / DB / 本番操作
+
+## 4. Current Inventory
+
+65以降の現行ドキュメント棚卸し結果は以下のとおり。
+
+| No. | Existing English file | Japanese file | Status | Task grouping | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 65 | `65_qa_review_note_generator_design.md` | `65_qa_review_note_generator_design_ja.md` | `ja_added_in_task_1` | Task 1 | QA generator design |
+| 66 | `66_qa_review_note_generator_usage_guide.md` | `66_qa_review_note_generator_usage_guide_ja.md` | `ja_added_in_task_1` | Task 1 | QA usage guide |
+| 67 | `67_qa_review_note_sample_output_review.md` | `67_qa_review_note_sample_output_review_ja.md` | `ja_added_in_task_1` | Task 1 | QA sample review |
+| 68 | `68_qa_ai_role_completion_assessment.md` | `68_qa_ai_role_completion_assessment_ja.md` | `ja_added_in_task_1` | Task 1 | QA role assessment |
+| 69 | `69_policy_ai_review_note_design.md` | `69_policy_ai_review_note_design_ja.md` | `ja_added_in_task_1` | Task 1 | Policy AI note design |
+| 70 | `70_policy_review_note_template_design.md` | `70_policy_review_note_template_design_ja.md` | `ja_added_in_task_1` | Task 1 | Policy template design |
+| 71 | `71_policy_review_note_manual_sample.md` | `71_policy_review_note_manual_sample_ja.md` | `ja_added_in_task_1` | Task 1 | Policy manual sample |
+| 72 | `72_policy_review_note_generator_design.md` | `72_policy_review_note_generator_design_ja.md` | `ja_added_in_task_1` | Task 1 | Policy generator design |
+| 73 | `73_policy_review_note_generator_usage_guide.md` | - | `deferred` | Later task | Policy usage guide |
+| 74 | `74_policy_review_note_sample_output_review.md` | - | `deferred` | Later task | Policy sample review |
+| 75 | `75_policy_ai_role_completion_assessment.md` | - | `deferred` | Later task | Policy role assessment |
+| 76 | `76_summary_ai_artifact_summary_design.md` | - | `deferred` | Later task | Summary design |
+| 77 | `77_summary_artifact_template_design.md` | - | `deferred` | Later task | Summary template |
+| 78 | `78_summary_artifact_manual_sample.md` | - | `deferred` | Later task | Summary manual sample |
+| 79 | `79_summary_artifact_generator_design.md` | - | `deferred` | Later task | Summary generator design |
+| 80 | `80_artifact_summary_generator_usage_guide.md` | - | `deferred` | Later task | Summary usage guide |
+| 81 | `81_artifact_summary_sample_output_review.md` | - | `deferred` | Later task | Summary sample review |
+| 82 | `82_summary_ai_role_completion_assessment.md` | - | `deferred` | Later task | Summary role assessment |
+| 83 | `83_ai_notes_pm_briefing_connection_design.md` | - | `deferred` | Later task | AI notes connection |
+| 84 | `84_pm_briefing_ai_note_integration_template_design.md` | - | `deferred` | Later task | PM integration template |
+| 85 | `85_pm_briefing_ai_note_integration_manual_sample.md` | - | `deferred` | Later task | PM integration sample |
+| 86 | `86_pm_briefing_generator_integration_design.md` | - | `deferred` | Later task | PM integration design |
+| 87 | `87_pm_briefing_integration_generator_usage_guide.md` | - | `deferred` | Later task | PM integration usage |
+| 88 | `88_pm_briefing_integration_sample_output_review.md` | - | `deferred` | Later task | PM integration review |
+| 89 | `89_integrated_human_pm_review_flow_assessment.md` | - | `deferred` | Later task | Integrated review flow |
+| 90 | `90_sprint14_human_pm_review_flow_understanding_guide.md` | - | `deferred` | Later task | Sprint 14 understanding guide |
+
+## 5. Localization Policy
+
+Task 1 の日本語化方針は以下のとおり。
+
+* 65以降は英語中心のドキュメントが多いため、日本語理解用の `_ja.md` を追加する。
+* 既存英語版は残す。
+* 日本語版は翻訳だけでなく、Human PM が理解しやすいように必要最小限の補足を許容する。
+* ただし、設計意味・責任分界・承認境界・policy boundary は変更しない。
+* `External Executor completed ≠ approval` などの境界文は、日本語補足を加えても意味を変えない。
+* Human PM の最終判断権を維持する。Human PM final authority remains required.
+
+## 6. Link Policy
+
+リンク整備の基本方針は以下のとおり。
+
+* Markdown リンクは原則として相対リンクを使う。
+* 同じ `docs/governance` 配下の文書へは `./xx_filename.md` 形式を推奨する。
+* 日本語版から対応英語版への導線を冒頭で明示する。
+* 日本語版の「関連ドキュメント」では、存在確認できる文書のみリンクする。
+* 既存英語版の本文に残るプレーンテキスト参照やコード形式のパス表記は、今回直接修正しない。
+
+## 7. Target Files for Task 1
+
+Task 1 で日本語化対象とするのは以下の8ファイルである。
+
+* `65_qa_review_note_generator_design.md`
+* `66_qa_review_note_generator_usage_guide.md`
+* `67_qa_review_note_sample_output_review.md`
+* `68_qa_ai_role_completion_assessment.md`
+* `69_policy_ai_review_note_design.md`
+* `70_policy_review_note_template_design.md`
+* `71_policy_review_note_manual_sample.md`
+* `72_policy_review_note_generator_design.md`
+
+## 8. Files Deferred to Later Tasks
+
+後続 Task に回す対象は以下である。
+
+* 73〜82 の日本語化
+* 83〜90 の日本語化
+* 65以降の既存英語版に対する本文リンク正規化
+* 必要に応じた英語版どうしのリンク補修
+
+Task 1 では、73以降は棚卸し・候補整理までとする。
+
+## 9. Link Audit Findings
+
+Task 1 の対象である 65〜72 を確認した結果、以下の傾向が見られた。
+
+* 関連ドキュメント参照がプレーンテキストやコード記法で書かれている箇所がある。
+* `docs/governance/xx_*.md` 形式の参照が、そのままではクリックしにくい箇所がある。
+* 日本語導線が未整備のため、Human PM が読み始める起点が分かりにくい。
+* 設計上の境界文は十分に明示されている一方、関連文書への移動性は改善余地がある。
+
+今回の Task では、既存英語版は変更せず、日本語版側でリンクを整備する。
+
+## 10. Recommended Link Style
+
+推奨するリンクスタイルは以下のとおり。
+
+```markdown
+[QA AI Role Completion Assessment](./68_qa_ai_role_completion_assessment.md)
+[QA AI Role Completion Assessment 日本語版](./68_qa_ai_role_completion_assessment_ja.md)
+```
+
+補足:
+
+* タイトルは可読性重視で自然な表示名にする。
+* ファイル名、artifact名、status名、candidate名、CLI コマンド、関数名、クラス名は英語を維持する。
+* リンクテキストは Human PM が遷移先の意味を判断しやすい表現にする。
+
+## 11. README Update Policy
+
+README 更新は最小限とし、既存の governance docs 一覧の書式に合わせる。
+
+今回追加する参照は以下の種類に限定する。
+
+* `91_docs_65_plus_localization_and_link_audit.md`
+* 65〜72 の `_ja.md` 8件
+
+README の大幅再構成や、既存一覧の意味変更は行わない。
+
+## 12. Safety Boundary Confirmation
+
+この Task でも以下の安全境界を維持する。
+
+* External Executor completed ≠ approval
+* QA pass ≠ approval
+* Policy pass ≠ approval
+* Review ok ≠ approval
+* QA decision candidate ≠ Formal Approval
+* Policy decision candidate ≠ Formal Approval
+* Summary generated ≠ approval
+* Artifact summary ≠ Formal Approval
+* PM briefing generated ≠ approval
+* PM briefing integrated view ≠ approval
+* Next prompt readiness ≠ approval
+* Human PM が最終判断者である
+* Human PM final authority remains required.
+* 今回は実装・テスト・schema・examples・runsを変更しない
+
+## 13. Acceptance Criteria
+
+この Task 1 は、以下を満たしたときに完了とする。
+
+* `docs/governance/91_docs_65_plus_localization_and_link_audit.md` が作成されている。
+* 65以降の棚卸し結果が表で整理されている。
+* 65〜72 の `_ja.md` が追加されている。
+* 日本語版の冒頭に対応英語版リンクと境界注記がある。
+* 日本語版内の関連参照が可能な範囲で Markdown リンク化されている。
+* README に監査文書と日本語版への最小参照が追加されている。
+* 73以降が後続 Task 対象として明記されている。
+* Human PM final authority が維持されている。
+
+## 14. Recommended Next Step
+
+次の候補は以下のいずれかである。
+
+1. `Sprint 14 Docs Localization Task 2: docs 73-82 Japanese localization`
+2. `Sprint 14 Docs Link Cleanup Task: existing docs link normalization`
+
+推奨順序:
+
+* まず 73〜82 を日本語化し、Policy AI / Summary AI 群の理解導線をつなぐ。
+* その後、別 Task で既存英語版のリンク正規化を行う。
