@@ -233,6 +233,14 @@ README の大幅再構成や、既存一覧の意味変更は行わない。
 * Sprint 14 Docs Link Cleanup Task による既存 docs のリンク正規化状況が追記されている。
 * Human PM final authority が維持されている。
 
+## Canonicalization Follow-up
+
+A follow-up canonicalization plan was added:
+
+* [Docs Canonicalization Plan](./94_docs_canonicalization_plan.md)
+
+The plan proposes using the existing `.md` filenames as canonical Japanese documents and removing `_ja.md` files in phased migration waves. It also records that Link Cleanup Task 2 was abandoned and its uncommitted changes were 破棄 before canonicalization planning.
+
 ## 14. Recommended Next Step
 
 次の候補は以下のとおりである。

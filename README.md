@@ -126,7 +126,11 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/72_policy_review_note_generator_design_ja.md` - Policy review note generator design Japanese guide
 - `docs/governance/91_docs_65_plus_localization_and_link_audit.md` - Docs 65+ localization and link audit
 - `docs/governance/92_docs_65_plus_link_normalization_report.md` - Docs 65+ link normalization report
+- `docs/governance/94_docs_canonicalization_plan.md` - Docs canonicalization plan
 - `docs/governance/73_policy_review_note_generator_usage_guide.md` - Policy review note generator利用ガイド
+
+Docs canonicalization will migrate Japanese content into the existing `.md` files and remove duplicate `_ja.md` files in phased waves.
+
 - `docs/governance/74_policy_review_note_sample_output_review.md` - Policy review note sample output review
 - `docs/governance/75_policy_ai_role_completion_assessment.md` - Policy AI role completion assessment
 - `docs/governance/76_summary_ai_artifact_summary_design.md` - Summary AI artifact summary設計
@@ -214,7 +218,7 @@ Sprint 4 Patch 1では、LLM Adapterの土台として以下の設定例を追�
 python -m orchestrator.main --work-item-id 12345
 ```
 
-Sprint 1では[`--work-item-id`](orchestrator/main.py:14)を受け取りますが、実際の読み込み元は[`examples/sample_work_item.json`](examples/sample_work_item.json)です。
+Sprint 1では[`--work-item-id`](orchestrator/main.py)を受け取りますが、実際の読み込み元は[`examples/sample_work_item.json`](examples/sample_work_item.json)です。
 
 ## 出力される成果物
 

@@ -123,6 +123,14 @@ This task is considered complete when the following are true.
 * Human PM authority boundaries remain explicit.
 * No implementation behavior was changed.
 
+## Canonicalization Follow-up
+
+A follow-up canonicalization plan was added:
+
+* [Docs Canonicalization Plan](./94_docs_canonicalization_plan.md)
+
+The plan proposes using the existing `.md` filenames as canonical Japanese documents and removing `_ja.md` files in phased migration waves. It also records that Link Cleanup Task 2 was abandoned and its uncommitted changes were 破棄 before canonicalization planning.
+
 ## 11. Recommended Next Step
 
 Recommended next steps after this link cleanup are:
