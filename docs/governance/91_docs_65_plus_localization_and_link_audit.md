@@ -2,14 +2,14 @@
 
 ## 1. Purpose
 
-この文書は、`docs/governance/65_*.md` 以降の文書群について、Task 1 として必要な日本語化方針とリンク監査方針を整理するための監査・方針文書である。
+* この文書は、`docs/governance/65_*.md` 以降の文書群について、Task 1 / Task 2 を通じた日本語化方針とリンク監査方針を整理するための監査・方針文書である。
 
 主目的は以下のとおり。
 
 * 65以降のドキュメント棚卸しを明文化する。
 * 英語中心の文書に対し、Human PM の理解補助用 `_ja.md` を追加する方針を定義する。
 * 既存英語版を残したまま、関連参照を可能な範囲で Markdown リンク化する方針を示す。
-* 65〜72 を Task 1 の対象とし、73以降は後続 Task に回す境界を明確にする。
+* 65〜72 を Task 1、73〜82 を Task 2 の対象とし、83以降は後続 Task に回す境界を明確にする。
 
 ## 2. Scope
 
@@ -52,16 +52,16 @@
 | 70 | `70_policy_review_note_template_design.md` | `70_policy_review_note_template_design_ja.md` | `ja_added_in_task_1` | Task 1 | Policy template design |
 | 71 | `71_policy_review_note_manual_sample.md` | `71_policy_review_note_manual_sample_ja.md` | `ja_added_in_task_1` | Task 1 | Policy manual sample |
 | 72 | `72_policy_review_note_generator_design.md` | `72_policy_review_note_generator_design_ja.md` | `ja_added_in_task_1` | Task 1 | Policy generator design |
-| 73 | `73_policy_review_note_generator_usage_guide.md` | - | `deferred` | Later task | Policy usage guide |
-| 74 | `74_policy_review_note_sample_output_review.md` | - | `deferred` | Later task | Policy sample review |
-| 75 | `75_policy_ai_role_completion_assessment.md` | - | `deferred` | Later task | Policy role assessment |
-| 76 | `76_summary_ai_artifact_summary_design.md` | - | `deferred` | Later task | Summary design |
-| 77 | `77_summary_artifact_template_design.md` | - | `deferred` | Later task | Summary template |
-| 78 | `78_summary_artifact_manual_sample.md` | - | `deferred` | Later task | Summary manual sample |
-| 79 | `79_summary_artifact_generator_design.md` | - | `deferred` | Later task | Summary generator design |
-| 80 | `80_artifact_summary_generator_usage_guide.md` | - | `deferred` | Later task | Summary usage guide |
-| 81 | `81_artifact_summary_sample_output_review.md` | - | `deferred` | Later task | Summary sample review |
-| 82 | `82_summary_ai_role_completion_assessment.md` | - | `deferred` | Later task | Summary role assessment |
+| 73 | `73_policy_review_note_generator_usage_guide.md` | `73_policy_review_note_generator_usage_guide_ja.md` | `ja_added_in_task_2` | Task 2 | Policy usage guide |
+| 74 | `74_policy_review_note_sample_output_review.md` | `74_policy_review_note_sample_output_review_ja.md` | `ja_added_in_task_2` | Task 2 | Policy sample review |
+| 75 | `75_policy_ai_role_completion_assessment.md` | `75_policy_ai_role_completion_assessment_ja.md` | `ja_added_in_task_2` | Task 2 | Policy role assessment |
+| 76 | `76_summary_ai_artifact_summary_design.md` | `76_summary_ai_artifact_summary_design_ja.md` | `ja_added_in_task_2` | Task 2 | Summary design |
+| 77 | `77_summary_artifact_template_design.md` | `77_summary_artifact_template_design_ja.md` | `ja_added_in_task_2` | Task 2 | Summary template |
+| 78 | `78_summary_artifact_manual_sample.md` | `78_summary_artifact_manual_sample_ja.md` | `ja_added_in_task_2` | Task 2 | Summary manual sample |
+| 79 | `79_summary_artifact_generator_design.md` | `79_summary_artifact_generator_design_ja.md` | `ja_added_in_task_2` | Task 2 | Summary generator design |
+| 80 | `80_artifact_summary_generator_usage_guide.md` | `80_artifact_summary_generator_usage_guide_ja.md` | `ja_added_in_task_2` | Task 2 | Summary usage guide |
+| 81 | `81_artifact_summary_sample_output_review.md` | `81_artifact_summary_sample_output_review_ja.md` | `ja_added_in_task_2` | Task 2 | Summary sample review |
+| 82 | `82_summary_ai_role_completion_assessment.md` | `82_summary_ai_role_completion_assessment_ja.md` | `ja_added_in_task_2` | Task 2 | Summary role assessment |
 | 83 | `83_ai_notes_pm_briefing_connection_design.md` | - | `deferred` | Later task | AI notes connection |
 | 84 | `84_pm_briefing_ai_note_integration_template_design.md` | - | `deferred` | Later task | PM integration template |
 | 85 | `85_pm_briefing_ai_note_integration_manual_sample.md` | - | `deferred` | Later task | PM integration sample |
@@ -73,7 +73,7 @@
 
 ## 5. Localization Policy
 
-Task 1 の日本語化方針は以下のとおり。
+Task 1 / Task 2 を通じた日本語化方針は以下のとおり。
 
 * 65以降は英語中心のドキュメントが多いため、日本語理解用の `_ja.md` を追加する。
 * 既存英語版は残す。
@@ -105,16 +105,32 @@ Task 1 で日本語化対象とするのは以下の8ファイルである。
 * `71_policy_review_note_manual_sample.md`
 * `72_policy_review_note_generator_design.md`
 
+Task 1 完了後、Task 2 では 73〜82 を追加対象とした。
+
+## 7.1 Target Files for Task 2
+
+Task 2 で日本語化対象としたのは以下の10ファイルである。
+
+* `73_policy_review_note_generator_usage_guide.md`
+* `74_policy_review_note_sample_output_review.md`
+* `75_policy_ai_role_completion_assessment.md`
+* `76_summary_ai_artifact_summary_design.md`
+* `77_summary_artifact_template_design.md`
+* `78_summary_artifact_manual_sample.md`
+* `79_summary_artifact_generator_design.md`
+* `80_artifact_summary_generator_usage_guide.md`
+* `81_artifact_summary_sample_output_review.md`
+* `82_summary_ai_role_completion_assessment.md`
+
 ## 8. Files Deferred to Later Tasks
 
 後続 Task に回す対象は以下である。
 
-* 73〜82 の日本語化
 * 83〜90 の日本語化
 * 65以降の既存英語版に対する本文リンク正規化
 * 必要に応じた英語版どうしのリンク補修
 
-Task 1 では、73以降は棚卸し・候補整理までとする。
+Task 1 では 73以降は棚卸し・候補整理までとし、Task 2 で 73〜82 を追加済みとした。83〜90 は引き続き deferred とする。
 
 ## 9. Link Audit Findings
 
@@ -150,6 +166,7 @@ README 更新は最小限とし、既存の governance docs 一覧の書式に�
 
 * `91_docs_65_plus_localization_and_link_audit.md`
 * 65〜72 の `_ja.md` 8件
+* 73〜82 の `_ja.md` 10件
 
 README の大幅再構成や、既存一覧の意味変更は行わない。
 
@@ -174,7 +191,7 @@ README の大幅再構成や、既存一覧の意味変更は行わない。
 
 ## 13. Acceptance Criteria
 
-この Task 1 は、以下を満たしたときに完了とする。
+この監査文書は、Task 1 / Task 2 の進行に対して以下を満たしたときに有効とする。
 
 * `docs/governance/91_docs_65_plus_localization_and_link_audit.md` が作成されている。
 * 65以降の棚卸し結果が表で整理されている。
@@ -182,17 +199,18 @@ README の大幅再構成や、既存一覧の意味変更は行わない。
 * 日本語版の冒頭に対応英語版リンクと境界注記がある。
 * 日本語版内の関連参照が可能な範囲で Markdown リンク化されている。
 * README に監査文書と日本語版への最小参照が追加されている。
-* 73以降が後続 Task 対象として明記されている。
+* 73〜82 が Task 2 で追加済みとして明記されている。
+* 83以降が後続 Task 対象として明記されている。
 * Human PM final authority が維持されている。
 
 ## 14. Recommended Next Step
 
 次の候補は以下のいずれかである。
 
-1. `Sprint 14 Docs Localization Task 2: docs 73-82 Japanese localization`
+1. `Sprint 14 Docs Localization Task 3: docs 83-90 Japanese localization`
 2. `Sprint 14 Docs Link Cleanup Task: existing docs link normalization`
 
 推奨順序:
 
-* まず 73〜82 を日本語化し、Policy AI / Summary AI 群の理解導線をつなぐ。
-* その後、別 Task で既存英語版のリンク正規化を行う。
+* Task 2 で 73〜82 を日本語化し、Policy AI / Summary AI 群の理解導線を補完した。
+* 次は 83〜90 を日本語化し、その後に既存英語版のリンク正規化を行う。
