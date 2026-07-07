@@ -9,14 +9,16 @@
 * 65以降のドキュメント棚卸しを明文化する。
 * 英語中心の文書に対し、Human PM の理解補助用 `_ja.md` を追加する方針を定義する。
 * 既存英語版を残したまま、関連参照を可能な範囲で Markdown リンク化する方針を示す。
-* 65〜72 を Task 1、73〜82 を Task 2 の対象とし、83以降は後続 Task に回す境界を明確にする。
+* 65〜72 を Task 1、73〜82 を Task 2、83〜90 を Task 3 の対象として整理し、後続のリンク正規化 Task と区別する。
 
 ## 2. Scope
 
-この Task 1 のスコープは以下である。
+この監査文書が扱う Task 1 / Task 2 / Task 3 のスコープは以下である。
 
 * `docs/governance/65_*.md` 〜 `docs/governance/90_*.md` の棚卸し
 * 65〜72 に対応する日本語版 `_ja.md` の新規追加
+* 73〜82 に対応する日本語版 `_ja.md` の新規追加
+* 83〜90 に対応する日本語版 `_ja.md` の新規追加
 * 日本語版における関連ドキュメント参照の Markdown リンク化
 * `README.md` への最小限の参照追加
 * 今後のリンク監査方針の整理
@@ -62,14 +64,14 @@
 | 80 | `80_artifact_summary_generator_usage_guide.md` | `80_artifact_summary_generator_usage_guide_ja.md` | `ja_added_in_task_2` | Task 2 | Summary usage guide |
 | 81 | `81_artifact_summary_sample_output_review.md` | `81_artifact_summary_sample_output_review_ja.md` | `ja_added_in_task_2` | Task 2 | Summary sample review |
 | 82 | `82_summary_ai_role_completion_assessment.md` | `82_summary_ai_role_completion_assessment_ja.md` | `ja_added_in_task_2` | Task 2 | Summary role assessment |
-| 83 | `83_ai_notes_pm_briefing_connection_design.md` | - | `deferred` | Later task | AI notes connection |
-| 84 | `84_pm_briefing_ai_note_integration_template_design.md` | - | `deferred` | Later task | PM integration template |
-| 85 | `85_pm_briefing_ai_note_integration_manual_sample.md` | - | `deferred` | Later task | PM integration sample |
-| 86 | `86_pm_briefing_generator_integration_design.md` | - | `deferred` | Later task | PM integration design |
-| 87 | `87_pm_briefing_integration_generator_usage_guide.md` | - | `deferred` | Later task | PM integration usage |
-| 88 | `88_pm_briefing_integration_sample_output_review.md` | - | `deferred` | Later task | PM integration review |
-| 89 | `89_integrated_human_pm_review_flow_assessment.md` | - | `deferred` | Later task | Integrated review flow |
-| 90 | `90_sprint14_human_pm_review_flow_understanding_guide.md` | - | `deferred` | Later task | Sprint 14 understanding guide |
+| 83 | `83_ai_notes_pm_briefing_connection_design.md` | `83_ai_notes_pm_briefing_connection_design_ja.md` | `ja_added_in_task_3` | Task 3 | AI notes connection |
+| 84 | `84_pm_briefing_ai_note_integration_template_design.md` | `84_pm_briefing_ai_note_integration_template_design_ja.md` | `ja_added_in_task_3` | Task 3 | PM integration template |
+| 85 | `85_pm_briefing_ai_note_integration_manual_sample.md` | `85_pm_briefing_ai_note_integration_manual_sample_ja.md` | `ja_added_in_task_3` | Task 3 | PM integration sample |
+| 86 | `86_pm_briefing_generator_integration_design.md` | `86_pm_briefing_generator_integration_design_ja.md` | `ja_added_in_task_3` | Task 3 | PM integration design |
+| 87 | `87_pm_briefing_integration_generator_usage_guide.md` | `87_pm_briefing_integration_generator_usage_guide_ja.md` | `ja_added_in_task_3` | Task 3 | PM integration usage |
+| 88 | `88_pm_briefing_integration_sample_output_review.md` | `88_pm_briefing_integration_sample_output_review_ja.md` | `ja_added_in_task_3` | Task 3 | PM integration review |
+| 89 | `89_integrated_human_pm_review_flow_assessment.md` | `89_integrated_human_pm_review_flow_assessment_ja.md` | `ja_added_in_task_3` | Task 3 | Integrated review flow |
+| 90 | `90_sprint14_human_pm_review_flow_understanding_guide.md` | `90_sprint14_human_pm_review_flow_understanding_guide_ja.md` | `ja_added_in_task_3` | Task 3 | Sprint 14 understanding guide |
 
 ## 5. Localization Policy
 
@@ -122,15 +124,27 @@ Task 2 で日本語化対象としたのは以下の10ファイルである。
 * `81_artifact_summary_sample_output_review.md`
 * `82_summary_ai_role_completion_assessment.md`
 
+## 7.2 Target Files for Task 3
+
+Task 3 で日本語化対象としたのは以下の8ファイルである。
+
+* `83_ai_notes_pm_briefing_connection_design.md`
+* `84_pm_briefing_ai_note_integration_template_design.md`
+* `85_pm_briefing_ai_note_integration_manual_sample.md`
+* `86_pm_briefing_generator_integration_design.md`
+* `87_pm_briefing_integration_generator_usage_guide.md`
+* `88_pm_briefing_integration_sample_output_review.md`
+* `89_integrated_human_pm_review_flow_assessment.md`
+* `90_sprint14_human_pm_review_flow_understanding_guide.md`
+
 ## 8. Files Deferred to Later Tasks
 
 後続 Task に回す対象は以下である。
 
-* 83〜90 の日本語化
 * 65以降の既存英語版に対する本文リンク正規化
 * 必要に応じた英語版どうしのリンク補修
 
-Task 1 では 73以降は棚卸し・候補整理までとし、Task 2 で 73〜82 を追加済みとした。83〜90 は引き続き deferred とする。
+Task 1 では 73以降は棚卸し・候補整理までとし、Task 2 で 73〜82、Task 3 で 83〜90 を追加済みとした。今後の後続 Task は既存英語版リンク正規化を中心とする。
 
 ## 9. Link Audit Findings
 
@@ -167,6 +181,7 @@ README 更新は最小限とし、既存の governance docs 一覧の書式に�
 * `91_docs_65_plus_localization_and_link_audit.md`
 * 65〜72 の `_ja.md` 8件
 * 73〜82 の `_ja.md` 10件
+* 83〜90 の `_ja.md` 8件
 
 README の大幅再構成や、既存一覧の意味変更は行わない。
 
@@ -200,17 +215,19 @@ README の大幅再構成や、既存一覧の意味変更は行わない。
 * 日本語版内の関連参照が可能な範囲で Markdown リンク化されている。
 * README に監査文書と日本語版への最小参照が追加されている。
 * 73〜82 が Task 2 で追加済みとして明記されている。
-* 83以降が後続 Task 対象として明記されている。
+* 83〜90 が Task 3 で追加済みとして明記されている。
 * Human PM final authority が維持されている。
 
 ## 14. Recommended Next Step
 
-次の候補は以下のいずれかである。
+次の候補は以下のとおりである。
 
-1. `Sprint 14 Docs Localization Task 3: docs 83-90 Japanese localization`
-2. `Sprint 14 Docs Link Cleanup Task: existing docs link normalization`
+1. `Sprint 14 Docs Link Cleanup Task: existing docs link normalization`
+2. `Sprint 14 hands-on practice session`
+3. `Sprint 15 / Phase 4 Task 1: Multi-agent coordination design`
 
 推奨順序:
 
-* Task 2 で 73〜82 を日本語化し、Policy AI / Summary AI 群の理解導線を補完した。
-* 次は 83〜90 を日本語化し、その後に既存英語版のリンク正規化を行う。
+* Task 1 で 65〜72、Task 2 で 73〜82、Task 3 で 83〜90 の日本語理解補助を追加した。
+* 次は既存 docs の link normalization を別 Task として進めるのが自然である。
+* 実践理解を深める場合は hands-on practice session、その次段階として Phase 4 の multi-agent coordination design に進む。
