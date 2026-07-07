@@ -51,7 +51,7 @@ policy_review_note.md template = Policy AIがpolicy観点の判断材料をHuman
 
 ## 4. Relationship to Policy AI Review Note Design
 
-* `docs/governance/69_policy_ai_review_note_design.md` defines the purpose, role boundary, input candidates, output direction, and safety model of Policy AI review notes.
+* [69_policy_ai_review_note_design.md](./69_policy_ai_review_note_design.md) defines the purpose, role boundary, input candidates, output direction, and safety model of Policy AI review notes.
 * This document narrows that design into a concrete future template for `policy_review_note.md`.
 * The relationship is:
 

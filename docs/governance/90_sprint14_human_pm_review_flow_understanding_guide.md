@@ -123,17 +123,17 @@ Important boundary reminders:
 For a Human PM who wants understanding first, the recommended reading order is:
 
 1. `docs/governance/54_human_pm_assisted_ai_team_role_design.md`
-2. `docs/governance/89_integrated_human_pm_review_flow_assessment.md`
-3. `docs/governance/87_pm_briefing_integration_generator_usage_guide.md`
-4. `docs/governance/88_pm_briefing_integration_sample_output_review.md`
-5. `docs/governance/83_ai_notes_pm_briefing_connection_design.md`
+2. [89_integrated_human_pm_review_flow_assessment.md](./89_integrated_human_pm_review_flow_assessment.md)
+3. [87_pm_briefing_integration_generator_usage_guide.md](./87_pm_briefing_integration_generator_usage_guide.md)
+4. [88_pm_briefing_integration_sample_output_review.md](./88_pm_briefing_integration_sample_output_review.md)
+5. [83_ai_notes_pm_briefing_connection_design.md](./83_ai_notes_pm_briefing_connection_design.md)
 6. `docs/governance/61_pm_assistant_ai_role_completion_assessment.md`
-7. `docs/governance/68_qa_ai_role_completion_assessment.md`
-8. `docs/governance/75_policy_ai_role_completion_assessment.md`
-9. `docs/governance/82_summary_ai_role_completion_assessment.md`
-10. `docs/governance/84_pm_briefing_ai_note_integration_template_design.md`
-11. `docs/governance/85_pm_briefing_ai_note_integration_manual_sample.md`
-12. `docs/governance/86_pm_briefing_generator_integration_design.md`
+7. [68_qa_ai_role_completion_assessment.md](./68_qa_ai_role_completion_assessment.md)
+8. [75_policy_ai_role_completion_assessment.md](./75_policy_ai_role_completion_assessment.md)
+9. [82_summary_ai_role_completion_assessment.md](./82_summary_ai_role_completion_assessment.md)
+10. [84_pm_briefing_ai_note_integration_template_design.md](./84_pm_briefing_ai_note_integration_template_design.md)
+11. [85_pm_briefing_ai_note_integration_manual_sample.md](./85_pm_briefing_ai_note_integration_manual_sample.md)
+12. [86_pm_briefing_generator_integration_design.md](./86_pm_briefing_generator_integration_design.md)
 13. generator files and tests only when you need deeper operational detail
 
 ## 9. Human PM Review Flow
@@ -189,9 +189,9 @@ Start by reading the main Sprint 14 documents with the following viewpoint.
 | File | What to learn | What not to assume |
 | --- | --- | --- |
 | `docs/governance/54_human_pm_assisted_ai_team_role_design.md` | The role map and authority boundary of Human PM vs AI roles | Do not assume a multi-agent autonomous team already exists |
-| `docs/governance/89_integrated_human_pm_review_flow_assessment.md` | The integrated review flow and why `pm_review_briefing.md` is the entry point | Do not assume integrated flow means approval automation |
-| `docs/governance/87_pm_briefing_integration_generator_usage_guide.md` | How the integrated PM briefing is generated and interpreted locally | Do not assume CLI generation means approval or next-step execution |
-| `docs/governance/88_pm_briefing_integration_sample_output_review.md` | What a usable integrated output looks like and which sections matter most | Do not assume a clean sample means every real run is low risk |
+| [89_integrated_human_pm_review_flow_assessment.md](./89_integrated_human_pm_review_flow_assessment.md) | The integrated review flow and why `pm_review_briefing.md` is the entry point | Do not assume integrated flow means approval automation |
+| [87_pm_briefing_integration_generator_usage_guide.md](./87_pm_briefing_integration_generator_usage_guide.md) | How the integrated PM briefing is generated and interpreted locally | Do not assume CLI generation means approval or next-step execution |
+| [88_pm_briefing_integration_sample_output_review.md](./88_pm_briefing_integration_sample_output_review.md) | What a usable integrated output looks like and which sections matter most | Do not assume a clean sample means every real run is low risk |
 
 Recommended reading questions:
 

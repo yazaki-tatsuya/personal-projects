@@ -125,6 +125,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/71_policy_review_note_manual_sample_ja.md` - Policy review note manual sample Japanese guide
 - `docs/governance/72_policy_review_note_generator_design_ja.md` - Policy review note generator design Japanese guide
 - `docs/governance/91_docs_65_plus_localization_and_link_audit.md` - Docs 65+ localization and link audit
+- `docs/governance/92_docs_65_plus_link_normalization_report.md` - Docs 65+ link normalization report
 - `docs/governance/73_policy_review_note_generator_usage_guide.md` - Policy review note generator利用ガイド
 - `docs/governance/74_policy_review_note_sample_output_review.md` - Policy review note sample output review
 - `docs/governance/75_policy_ai_role_completion_assessment.md` - Policy AI role completion assessment

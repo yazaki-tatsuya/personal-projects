@@ -79,9 +79,9 @@ The following four roles are available and completed for the current phase.
 | AI role | Primary artifact | Generator | Completion assessment | Current phase status | Responsibility |
 | --- | --- | --- | --- | --- | --- |
 | PM Assistant AI | `pm_review_briefing.md` | `governance/pm_review_briefing_generator.py` | `docs/governance/61_pm_assistant_ai_role_completion_assessment.md` | `completed_for_current_phase` | Human PM向けの統合briefing draftを作る |
-| QA AI | `qa_review_note.md` | `governance/qa_review_note_generator.py` | `docs/governance/68_qa_ai_role_completion_assessment.md` | `completed_for_current_phase` | 品質・テスト・scope・summary consistencyの専門noteを作る |
-| Policy AI | `policy_review_note.md` | `governance/policy_review_note_generator.py` | `docs/governance/75_policy_ai_role_completion_assessment.md` | `completed_for_current_phase` | policy・禁止事項・承認境界・危険操作・secret混入の専門noteを作る |
-| Summary AI | `artifact_summary.md` | `governance/artifact_summary_generator.py` | `docs/governance/82_summary_ai_role_completion_assessment.md` | `completed_for_current_phase` | Governance artifactと各AI noteの要約資料を作る |
+| QA AI | `qa_review_note.md` | `governance/qa_review_note_generator.py` | [68_qa_ai_role_completion_assessment.md](./68_qa_ai_role_completion_assessment.md) | `completed_for_current_phase` | 品質・テスト・scope・summary consistencyの専門noteを作る |
+| Policy AI | `policy_review_note.md` | `governance/policy_review_note_generator.py` | [75_policy_ai_role_completion_assessment.md](./75_policy_ai_role_completion_assessment.md) | `completed_for_current_phase` | policy・禁止事項・承認境界・危険操作・secret混入の専門noteを作る |
+| Summary AI | `artifact_summary.md` | `governance/artifact_summary_generator.py` | [82_summary_ai_role_completion_assessment.md](./82_summary_ai_role_completion_assessment.md) | `completed_for_current_phase` | Governance artifactと各AI noteの要約資料を作る |
 
 Current interpretation:
 

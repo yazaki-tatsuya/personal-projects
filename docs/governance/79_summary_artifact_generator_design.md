@@ -80,7 +80,7 @@ Summary artifact generator = Governance artifactや各AI noteを読み取り、�
 
 ## 4. Relationship to Summary AI Design
 
-* `docs/governance/76_summary_ai_artifact_summary_design.md` defines the Summary AI role, scope, safety boundary, input direction, output direction, and Human PM relationship.
+* [76_summary_ai_artifact_summary_design.md](./76_summary_ai_artifact_summary_design.md) defines the Summary AI role, scope, safety boundary, input direction, output direction, and Human PM relationship.
 * This document narrows that role design into a future generator design.
 * The relationship is:
 
@@ -94,13 +94,13 @@ Summary artifact generator = Governance artifactや各AI noteを読み取り、�
 
 ## 5. Relationship to Summary Artifact Template
 
-* `docs/governance/77_summary_artifact_template_design.md` defines the standard markdown structure of `artifact_summary.md`.
+* [77_summary_artifact_template_design.md](./77_summary_artifact_template_design.md) defines the standard markdown structure of `artifact_summary.md`.
 * This document defines how a future generator would populate that template from available artifacts.
 * The generator design must stay aligned with the template structure, section order, and boundary wording.
 
 ## 6. Relationship to Summary Artifact Manual Sample
 
-* `docs/governance/78_summary_artifact_manual_sample.md` shows a hand-written example of how `artifact_summary.md` should look for Human PM.
+* [78_summary_artifact_manual_sample.md](./78_summary_artifact_manual_sample.md) shows a hand-written example of how `artifact_summary.md` should look for Human PM.
 * The manual sample acts as a rendering expectation for tone, section order, missing/unknown visibility, and approval-boundary wording.
 * The future generator should aim for comparable clarity without claiming approval or final judgment.
 

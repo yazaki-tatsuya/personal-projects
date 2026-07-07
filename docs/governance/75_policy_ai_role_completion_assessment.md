@@ -55,15 +55,15 @@ Policy AI = Governance artifactからpolicy観点の判断材料を整理し、H
 
 | Artifact | Role in the Policy AI deliverable set |
 | --- | --- |
-| `docs/governance/69_policy_ai_review_note_design.md` | Defines the Policy AI role, scope, governance boundaries, input candidates, output direction, and non-goals |
-| `docs/governance/70_policy_review_note_template_design.md` | Defines the standard `policy_review_note.md` structure, required header fields, section order, and canonical boundary wording |
-| `docs/governance/71_policy_review_note_manual_sample.md` | Provides a Human PM-facing hand-written sample to validate tone, section coverage, and approval-boundary separation |
-| `docs/governance/72_policy_review_note_generator_design.md` | Defines how a future or current generator should read Governance artifacts and derive policy-oriented note content safely |
+| [69_policy_ai_review_note_design.md](./69_policy_ai_review_note_design.md) | Defines the Policy AI role, scope, governance boundaries, input candidates, output direction, and non-goals |
+| [70_policy_review_note_template_design.md](./70_policy_review_note_template_design.md) | Defines the standard `policy_review_note.md` structure, required header fields, section order, and canonical boundary wording |
+| [71_policy_review_note_manual_sample.md](./71_policy_review_note_manual_sample.md) | Provides a Human PM-facing hand-written sample to validate tone, section coverage, and approval-boundary separation |
+| [72_policy_review_note_generator_design.md](./72_policy_review_note_generator_design.md) | Defines how a future or current generator should read Governance artifacts and derive policy-oriented note content safely |
 | `governance/policy_review_note_generator.py` | Minimal local generator implementation that creates `policy_review_note.md` from Governance artifacts without performing approval or execution side effects |
 | `tests/test_policy_review_note_generator.py` | Unit tests covering note generation behavior, missing/unknown evidence handling, boundary wording, blocked candidates, and forbidden content stop behavior |
 | `tests/test_policy_review_note_generator_cli.py` | CLI tests covering success, warning, parse error, output overwrite prevention, and `python -m` execution |
-| `docs/governance/73_policy_review_note_generator_usage_guide.md` | Documents safe usage, CLI arguments, warning/error behavior, and Human PM review expectations |
-| `docs/governance/74_policy_review_note_sample_output_review.md` | Reviews the sample output behavior from Sprint 14 Task 4.6 and confirms that warning visibility and authority boundaries remain explicit |
+| [73_policy_review_note_generator_usage_guide.md](./73_policy_review_note_generator_usage_guide.md) | Documents safe usage, CLI arguments, warning/error behavior, and Human PM review expectations |
+| [74_policy_review_note_sample_output_review.md](./74_policy_review_note_sample_output_review.md) | Reviews the sample output behavior from Sprint 14 Task 4.6 and confirms that warning visibility and authority boundaries remain explicit |
 
 ## 5. Capability Summary
 
@@ -278,14 +278,14 @@ These guardrails are not optional wording; they are part of the role’s current
 
 | Completion Criteria | Status | Notes |
 | --- | --- | --- |
-| Policy AI review note設計がある | yes | `69_policy_ai_review_note_design.md` で整理済み |
-| Policy review note template設計がある | yes | `70_policy_review_note_template_design.md` で固定化 |
-| Policy review note manual sampleがある | yes | `71_policy_review_note_manual_sample.md` でHuman PM視点を確認済み |
-| Policy review note generator設計がある | yes | `72_policy_review_note_generator_design.md` で方針を整理済み |
+| Policy AI review note設計がある | yes | [69_policy_ai_review_note_design.md](./69_policy_ai_review_note_design.md) で整理済み |
+| Policy review note template設計がある | yes | [70_policy_review_note_template_design.md](./70_policy_review_note_template_design.md) で固定化 |
+| Policy review note manual sampleがある | yes | [71_policy_review_note_manual_sample.md](./71_policy_review_note_manual_sample.md) でHuman PM視点を確認済み |
+| Policy review note generator設計がある | yes | [72_policy_review_note_generator_design.md](./72_policy_review_note_generator_design.md) で方針を整理済み |
 | Policy review note generator最小実装がある | yes | `governance/policy_review_note_generator.py` が追加済み |
 | unit test / CLI testがある | yes | `tests/test_policy_review_note_generator.py` / `tests/test_policy_review_note_generator_cli.py` が存在 |
-| usage guideがある | yes | `73_policy_review_note_generator_usage_guide.md` あり |
-| sample output reviewがある | yes | `74_policy_review_note_sample_output_review.md` あり |
+| usage guideがある | yes | [73_policy_review_note_generator_usage_guide.md](./73_policy_review_note_generator_usage_guide.md) あり |
+| sample output reviewがある | yes | [74_policy_review_note_sample_output_review.md](./74_policy_review_note_sample_output_review.md) あり |
 | Human PM final authorityが維持されている | yes | 文書・generator・sample outputですべて明示 |
 | Formal Approvalしない境界が維持されている | yes | `policy_review_note.md` は approval を生成しない |
 | PM Assistant AI / QA AIとの責任分界が整理されている | yes | 専門noteと統合briefingの分離が明確 |

@@ -9,7 +9,7 @@
 * 65以降のドキュメント棚卸しを明文化する。
 * 英語中心の文書に対し、Human PM の理解補助用 `_ja.md` を追加する方針を定義する。
 * 既存英語版を残したまま、関連参照を可能な範囲で Markdown リンク化する方針を示す。
-* 65〜72 を Task 1、73〜82 を Task 2、83〜90 を Task 3 の対象として整理し、後続のリンク正規化 Task と区別する。
+* 65〜72 を Task 1、73〜82 を Task 2、83〜90 を Task 3 の対象として整理し、Sprint 14 Docs Link Cleanup Task をリンク正規化の最小後続作業として記録する。
 
 ## 2. Scope
 
@@ -22,6 +22,7 @@
 * 日本語版における関連ドキュメント参照の Markdown リンク化
 * `README.md` への最小限の参照追加
 * 今後のリンク監査方針の整理
+* Sprint 14 Docs Link Cleanup Task による既存 docs のリンク正規化記録
 
 ## 3. Non-goals
 
@@ -92,20 +93,22 @@ Task 1 / Task 2 を通じた日本語化方針は以下のとおり。
 * 同じ `docs/governance` 配下の文書へは `./xx_filename.md` 形式を推奨する。
 * 日本語版から対応英語版への導線を冒頭で明示する。
 * 日本語版の「関連ドキュメント」では、存在確認できる文書のみリンクする。
-* 既存英語版の本文に残るプレーンテキスト参照やコード形式のパス表記は、今回直接修正しない。
+* code block / CLI / JSON / sample output 内のファイル名は原則リンク化しない。
+* 存在確認できる同一ディレクトリ内 Markdown 文書のみを相対 Markdown リンクへ正規化する。
+* Sprint 14 Docs Link Cleanup Task では、65〜90 の既存 English / Japanese docs と 91 / README の明らかな関連文書参照のみを最小修正する。
 
 ## 7. Target Files for Task 1
 
 Task 1 で日本語化対象とするのは以下の8ファイルである。
 
-* `65_qa_review_note_generator_design.md`
-* `66_qa_review_note_generator_usage_guide.md`
-* `67_qa_review_note_sample_output_review.md`
-* `68_qa_ai_role_completion_assessment.md`
-* `69_policy_ai_review_note_design.md`
-* `70_policy_review_note_template_design.md`
-* `71_policy_review_note_manual_sample.md`
-* `72_policy_review_note_generator_design.md`
+* [65_qa_review_note_generator_design.md](./65_qa_review_note_generator_design.md)
+* [66_qa_review_note_generator_usage_guide.md](./66_qa_review_note_generator_usage_guide.md)
+* [67_qa_review_note_sample_output_review.md](./67_qa_review_note_sample_output_review.md)
+* [68_qa_ai_role_completion_assessment.md](./68_qa_ai_role_completion_assessment.md)
+* [69_policy_ai_review_note_design.md](./69_policy_ai_review_note_design.md)
+* [70_policy_review_note_template_design.md](./70_policy_review_note_template_design.md)
+* [71_policy_review_note_manual_sample.md](./71_policy_review_note_manual_sample.md)
+* [72_policy_review_note_generator_design.md](./72_policy_review_note_generator_design.md)
 
 Task 1 完了後、Task 2 では 73〜82 を追加対象とした。
 
@@ -113,38 +116,39 @@ Task 1 完了後、Task 2 では 73〜82 を追加対象とした。
 
 Task 2 で日本語化対象としたのは以下の10ファイルである。
 
-* `73_policy_review_note_generator_usage_guide.md`
-* `74_policy_review_note_sample_output_review.md`
-* `75_policy_ai_role_completion_assessment.md`
-* `76_summary_ai_artifact_summary_design.md`
-* `77_summary_artifact_template_design.md`
-* `78_summary_artifact_manual_sample.md`
-* `79_summary_artifact_generator_design.md`
-* `80_artifact_summary_generator_usage_guide.md`
-* `81_artifact_summary_sample_output_review.md`
-* `82_summary_ai_role_completion_assessment.md`
+* [73_policy_review_note_generator_usage_guide.md](./73_policy_review_note_generator_usage_guide.md)
+* [74_policy_review_note_sample_output_review.md](./74_policy_review_note_sample_output_review.md)
+* [75_policy_ai_role_completion_assessment.md](./75_policy_ai_role_completion_assessment.md)
+* [76_summary_ai_artifact_summary_design.md](./76_summary_ai_artifact_summary_design.md)
+* [77_summary_artifact_template_design.md](./77_summary_artifact_template_design.md)
+* [78_summary_artifact_manual_sample.md](./78_summary_artifact_manual_sample.md)
+* [79_summary_artifact_generator_design.md](./79_summary_artifact_generator_design.md)
+* [80_artifact_summary_generator_usage_guide.md](./80_artifact_summary_generator_usage_guide.md)
+* [81_artifact_summary_sample_output_review.md](./81_artifact_summary_sample_output_review.md)
+* [82_summary_ai_role_completion_assessment.md](./82_summary_ai_role_completion_assessment.md)
 
 ## 7.2 Target Files for Task 3
 
 Task 3 で日本語化対象としたのは以下の8ファイルである。
 
-* `83_ai_notes_pm_briefing_connection_design.md`
-* `84_pm_briefing_ai_note_integration_template_design.md`
-* `85_pm_briefing_ai_note_integration_manual_sample.md`
-* `86_pm_briefing_generator_integration_design.md`
-* `87_pm_briefing_integration_generator_usage_guide.md`
-* `88_pm_briefing_integration_sample_output_review.md`
-* `89_integrated_human_pm_review_flow_assessment.md`
-* `90_sprint14_human_pm_review_flow_understanding_guide.md`
+* [83_ai_notes_pm_briefing_connection_design.md](./83_ai_notes_pm_briefing_connection_design.md)
+* [84_pm_briefing_ai_note_integration_template_design.md](./84_pm_briefing_ai_note_integration_template_design.md)
+* [85_pm_briefing_ai_note_integration_manual_sample.md](./85_pm_briefing_ai_note_integration_manual_sample.md)
+* [86_pm_briefing_generator_integration_design.md](./86_pm_briefing_generator_integration_design.md)
+* [87_pm_briefing_integration_generator_usage_guide.md](./87_pm_briefing_integration_generator_usage_guide.md)
+* [88_pm_briefing_integration_sample_output_review.md](./88_pm_briefing_integration_sample_output_review.md)
+* [89_integrated_human_pm_review_flow_assessment.md](./89_integrated_human_pm_review_flow_assessment.md)
+* [90_sprint14_human_pm_review_flow_understanding_guide.md](./90_sprint14_human_pm_review_flow_understanding_guide.md)
 
 ## 8. Files Deferred to Later Tasks
 
 後続 Task に回す対象は以下である。
 
-* 65以降の既存英語版に対する本文リンク正規化
-* 必要に応じた英語版どうしのリンク補修
+* code block / CLI / JSON / sample output 内で仕様上そのまま残すファイル名参照の精査
+* 65〜90 以外の governance docs への横断的なリンク監査
+* 必要に応じた英語版どうしの追加リンク補修
 
-Task 1 では 73以降は棚卸し・候補整理までとし、Task 2 で 73〜82、Task 3 で 83〜90 を追加済みとした。今後の後続 Task は既存英語版リンク正規化を中心とする。
+Task 1 では 73以降は棚卸し・候補整理までとし、Task 2 で 73〜82、Task 3 で 83〜90 を追加済みとした。Sprint 14 Docs Link Cleanup Task では 65〜90 と 91 / README の最小リンク正規化を実施し、残件は後続 Task に分離する。
 
 ## 9. Link Audit Findings
 
@@ -155,7 +159,16 @@ Task 1 の対象である 65〜72 を確認した結果、以下の傾向が見�
 * 日本語導線が未整備のため、Human PM が読み始める起点が分かりにくい。
 * 設計上の境界文は十分に明示されている一方、関連文書への移動性は改善余地がある。
 
-今回の Task では、既存英語版は変更せず、日本語版側でリンクを整備する。
+Task 1〜3 では既存英語版を変更せず、日本語版側でリンクを整備した。Sprint 14 Docs Link Cleanup Task では、既存英語版を含む 65〜90 の明らかな関連文書参照のみを最小範囲で Markdown リンクへ正規化した。
+
+## 9.1 Sprint 14 Docs Link Cleanup Task Status
+
+Sprint 14 Docs Link Cleanup Task: existing docs link normalization の実施状態は以下のとおり。
+
+* Status: `completed_for_current_task`
+* Target range: `docs/governance/65_*.md` 〜 `docs/governance/90_*.md`、対応 `_ja.md`、`91_docs_65_plus_localization_and_link_audit.md`、`README.md`
+* Change type: 既存 docs の明らかな関連文書参照をクリック可能な相対 Markdown リンクへ正規化
+* Non-goal confirmation: 内容翻訳、設計変更、承認境界変更、generator / test / schema / example / run の変更は行わない
 
 ## 10. Recommended Link Style
 
@@ -178,7 +191,8 @@ README 更新は最小限とし、既存の governance docs 一覧の書式に�
 
 今回追加する参照は以下の種類に限定する。
 
-* `91_docs_65_plus_localization_and_link_audit.md`
+* [91_docs_65_plus_localization_and_link_audit.md](./91_docs_65_plus_localization_and_link_audit.md)
+* [92_docs_65_plus_link_normalization_report.md](./92_docs_65_plus_link_normalization_report.md)
 * 65〜72 の `_ja.md` 8件
 * 73〜82 の `_ja.md` 10件
 * 83〜90 の `_ja.md` 8件
@@ -216,18 +230,18 @@ README の大幅再構成や、既存一覧の意味変更は行わない。
 * README に監査文書と日本語版への最小参照が追加されている。
 * 73〜82 が Task 2 で追加済みとして明記されている。
 * 83〜90 が Task 3 で追加済みとして明記されている。
+* Sprint 14 Docs Link Cleanup Task による既存 docs のリンク正規化状況が追記されている。
 * Human PM final authority が維持されている。
 
 ## 14. Recommended Next Step
 
 次の候補は以下のとおりである。
 
-1. `Sprint 14 Docs Link Cleanup Task: existing docs link normalization`
-2. `Sprint 14 hands-on practice session`
-3. `Sprint 15 / Phase 4 Task 1: Multi-agent coordination design`
+1. `Sprint 14 hands-on practice session`
+2. `Sprint 15 / Phase 4 Task 1: Multi-agent coordination design`
 
 推奨順序:
 
 * Task 1 で 65〜72、Task 2 で 73〜82、Task 3 で 83〜90 の日本語理解補助を追加した。
-* 次は既存 docs の link normalization を別 Task として進めるのが自然である。
-* 実践理解を深める場合は hands-on practice session、その次段階として Phase 4 の multi-agent coordination design に進む。
+* Sprint 14 Docs Link Cleanup Task で既存 docs の link normalization を最小範囲で実施した。
+* 次は hands-on practice session、その次段階として Phase 4 の multi-agent coordination design に進む。

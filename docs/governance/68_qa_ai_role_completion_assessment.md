@@ -41,12 +41,12 @@
 | `docs/governance/62_qa_ai_review_note_design.md` | QA AI review noteの役割・責務・境界設計 | completed | QA pass / test pass / approval分離、入力artifact、risk、escalationを定義済み |
 | `docs/governance/63_qa_review_note_template_design.md` | `qa_review_note.md` の標準構成定義 | completed | Header / QA Status / Test Evidence / Risk Summary / Human PM Attention などの構造を固定化 |
 | `docs/governance/64_qa_review_note_manual_sample.md` | Human PMから見たQA note出力イメージの手動例 | completed | passed with warningsケースでunknownやwarningの見え方を確認済み |
-| `docs/governance/65_qa_review_note_generator_design.md` | generator方針・非目標・入出力・warning/error設計 | completed | missing artifact、unknown、forbidden content、PM briefing接続を設計済み |
+| [65_qa_review_note_generator_design.md](./65_qa_review_note_generator_design.md) | generator方針・非目標・入出力・warning/error設計 | completed | missing artifact、unknown、forbidden content、PM briefing接続を設計済み |
 | `governance/qa_review_note_generator.py` | `qa_review_note.md` を生成する最小generator実装 | completed | CLIで実行可能、warning表示、error停止、上書き防止、forbidden content検知あり |
 | `tests/test_qa_review_note_generator.py` | generator本体の単体テスト | completed | missing artifact、unknown、error、boundary、candidate出力を検証対象に含む |
 | `tests/test_qa_review_note_generator_cli.py` | CLIの動作テスト | completed | success / warning / error / output既存時の動作を検証 |
-| `docs/governance/66_qa_review_note_generator_usage_guide.md` | Human PM / 運用者向け利用ガイド | completed | 実行コマンド、入力候補、warning/error、Human PM review pointsを整理済み |
-| `docs/governance/67_qa_review_note_sample_output_review.md` | sample output review | completed | warning / unknown / missing artifact / approval boundaryの見え方をレビュー済み |
+| [66_qa_review_note_generator_usage_guide.md](./66_qa_review_note_generator_usage_guide.md) | Human PM / 運用者向け利用ガイド | completed | 実行コマンド、入力候補、warning/error、Human PM review pointsを整理済み |
+| [67_qa_review_note_sample_output_review.md](./67_qa_review_note_sample_output_review.md) | sample output review | completed | warning / unknown / missing artifact / approval boundaryの見え方をレビュー済み |
 
 ## 4. Role Definition Recap
 
@@ -271,11 +271,11 @@ generator最小実装の到達点は以下である。
 | QA AI role design completed | yes | `62_qa_ai_review_note_design.md` で整理済み |
 | QA review note template completed | yes | `63_qa_review_note_template_design.md` で固定化 |
 | manual sample completed | yes | `64_qa_review_note_manual_sample.md` で確認済み |
-| generator design completed | yes | `65_qa_review_note_generator_design.md` で整理済み |
+| generator design completed | yes | [65_qa_review_note_generator_design.md](./65_qa_review_note_generator_design.md) で整理済み |
 | generator minimal implementation completed | yes | `governance/qa_review_note_generator.py` 追加済み |
 | unit / CLI tests added | yes | 関連testファイルが存在 |
-| usage guide completed | yes | `66_qa_review_note_generator_usage_guide.md` あり |
-| sample output review completed | yes | `67_qa_review_note_sample_output_review.md` あり |
+| usage guide completed | yes | [66_qa_review_note_generator_usage_guide.md](./66_qa_review_note_generator_usage_guide.md) あり |
+| sample output review completed | yes | [67_qa_review_note_sample_output_review.md](./67_qa_review_note_sample_output_review.md) あり |
 | Human PM final authority maintained | yes | 境界文言と実装挙動で維持 |
 | Formal Approval not generated | yes | QA noteはapprovalを生成しない |
 | next prompt not generated | yes | 対象外を維持 |

@@ -67,7 +67,7 @@ Policy review note generator = Governance artifactを読み取り、policy観点
 
 ## 4. Relationship to Policy AI Review Note Design
 
-* `docs/governance/69_policy_ai_review_note_design.md` defines the Policy AI role, policy review boundaries, and the intended `policy_review_note.md` output direction.
+* [69_policy_ai_review_note_design.md](./69_policy_ai_review_note_design.md) defines the Policy AI role, policy review boundaries, and the intended `policy_review_note.md` output direction.
 * This document narrows that role design into a future generator design.
 * The relationship is:
 
@@ -81,13 +81,13 @@ Policy review note generator = Governance artifactを読み取り、policy観点
 
 ## 5. Relationship to Policy Review Note Template
 
-* `docs/governance/70_policy_review_note_template_design.md` defines the standard section structure and header rules of `policy_review_note.md`.
+* [70_policy_review_note_template_design.md](./70_policy_review_note_template_design.md) defines the standard section structure and header rules of `policy_review_note.md`.
 * This document defines how a future generator would populate that template from available Governance artifacts.
 * The generator design must remain aligned with the template structure and canonical status vocabulary.
 
 ## 6. Relationship to Manual Sample
 
-* `docs/governance/71_policy_review_note_manual_sample.md` shows a hand-written example of expected Human PM-facing output.
+* [71_policy_review_note_manual_sample.md](./71_policy_review_note_manual_sample.md) shows a hand-written example of expected Human PM-facing output.
 * The manual sample acts as a future output expectation for rendering tone, section order, and Human PM boundary wording.
 * The generator should aim for comparable clarity without claiming Formal Approval.
 

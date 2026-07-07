@@ -66,7 +66,7 @@ artifact_summary.md template = Summary AIがGovernance artifactや各AI noteをH
 
 ## 4. Relationship to Summary AI Artifact Summary Design
 
-* `docs/governance/76_summary_ai_artifact_summary_design.md` defines the role, boundary, input candidates, output direction, and safety model of Summary AI.
+* [76_summary_ai_artifact_summary_design.md](./76_summary_ai_artifact_summary_design.md) defines the role, boundary, input candidates, output direction, and safety model of Summary AI.
 * This document narrows that design into a concrete future template for `artifact_summary.md`.
 * The relationship is:
 
