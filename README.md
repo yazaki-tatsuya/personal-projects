@@ -120,29 +120,20 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/92_docs_65_plus_link_normalization_report.md` - Docs 65+ link normalization report
 - `docs/governance/94_docs_canonicalization_plan.md` - Docs canonicalization plan
 - `docs/governance/95_docs_canonicalization_wave1_report.md` - Docs canonicalization Wave 1 report
-- `docs/governance/73_policy_review_note_generator_usage_guide.md` - Policy review note generator利用ガイド
+- `docs/governance/96_docs_canonicalization_wave2_report.md` - Docs canonicalization Wave 2 report
+- `docs/governance/73_policy_review_note_generator_usage_guide.md` - Policy review note generator利用ガイド (Japanese canonical document)
 
 Docs canonicalization will migrate Japanese content into the existing `.md` files and remove duplicate `_ja.md` files in phased waves.
 
-- `docs/governance/74_policy_review_note_sample_output_review.md` - Policy review note sample output review
-- `docs/governance/75_policy_ai_role_completion_assessment.md` - Policy AI role completion assessment
-- `docs/governance/76_summary_ai_artifact_summary_design.md` - Summary AI artifact summary設計
-- `docs/governance/77_summary_artifact_template_design.md` - Summary artifact template設計
-- `docs/governance/78_summary_artifact_manual_sample.md` - Summary artifact manual sample
-- `docs/governance/79_summary_artifact_generator_design.md` - Summary artifact generator設計
-- `docs/governance/80_artifact_summary_generator_usage_guide.md` - Artifact summary generator利用ガイド
-- `docs/governance/81_artifact_summary_sample_output_review.md` - Artifact summary sample output review
-- `docs/governance/82_summary_ai_role_completion_assessment.md` - Summary AI role completion assessment
-- `docs/governance/73_policy_review_note_generator_usage_guide_ja.md` - Policy review note generator usage guide Japanese guide
-- `docs/governance/74_policy_review_note_sample_output_review_ja.md` - Policy review note sample output review Japanese guide
-- `docs/governance/75_policy_ai_role_completion_assessment_ja.md` - Policy AI role completion assessment Japanese guide
-- `docs/governance/76_summary_ai_artifact_summary_design_ja.md` - Summary AI artifact summary design Japanese guide
-- `docs/governance/77_summary_artifact_template_design_ja.md` - Summary artifact template design Japanese guide
-- `docs/governance/78_summary_artifact_manual_sample_ja.md` - Summary artifact manual sample Japanese guide
-- `docs/governance/79_summary_artifact_generator_design_ja.md` - Summary artifact generator design Japanese guide
-- `docs/governance/80_artifact_summary_generator_usage_guide_ja.md` - Artifact summary generator usage guide Japanese guide
-- `docs/governance/81_artifact_summary_sample_output_review_ja.md` - Artifact summary sample output review Japanese guide
-- `docs/governance/82_summary_ai_role_completion_assessment_ja.md` - Summary AI role completion assessment Japanese guide
+- `docs/governance/74_policy_review_note_sample_output_review.md` - Policy review note sample output review (Japanese canonical document)
+- `docs/governance/75_policy_ai_role_completion_assessment.md` - Policy AI role completion assessment (Japanese canonical document)
+- `docs/governance/76_summary_ai_artifact_summary_design.md` - Summary AI artifact summary設計 (Japanese canonical document)
+- `docs/governance/77_summary_artifact_template_design.md` - Summary artifact template設計 (Japanese canonical document)
+- `docs/governance/78_summary_artifact_manual_sample.md` - Summary artifact manual sample (Japanese canonical document)
+- `docs/governance/79_summary_artifact_generator_design.md` - Summary artifact generator設計 (Japanese canonical document)
+- `docs/governance/80_artifact_summary_generator_usage_guide.md` - Artifact summary generator利用ガイド (Japanese canonical document)
+- `docs/governance/81_artifact_summary_sample_output_review.md` - Artifact summary sample output review (Japanese canonical document)
+- `docs/governance/82_summary_ai_role_completion_assessment.md` - Summary AI role completion assessment (Japanese canonical document)
 - `docs/governance/83_ai_notes_pm_briefing_connection_design.md` - AI notes and PM briefing connection設計
 - `docs/governance/84_pm_briefing_ai_note_integration_template_design.md` - PM briefing AI note integration template設計
 - `docs/governance/85_pm_briefing_ai_note_integration_manual_sample.md` - PM briefing AI note integration manual sample

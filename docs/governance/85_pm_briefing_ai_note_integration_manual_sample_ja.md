@@ -103,5 +103,5 @@
 * [PM Briefing AI Note Integration Template Design 日本語版](./84_pm_briefing_ai_note_integration_template_design_ja.md)
 * [PM Briefing Generator Integration Design 日本語版](./86_pm_briefing_generator_integration_design_ja.md)
 * [PM Briefing Integration Sample Output Review 日本語版](./88_pm_briefing_integration_sample_output_review_ja.md)
-* [Policy AI Role Completion Assessment 日本語版](./75_policy_ai_role_completion_assessment_ja.md)
-* [Summary AI Role Completion Assessment 日本語版](./82_summary_ai_role_completion_assessment_ja.md)
+* [Policy AI Role Completion Assessment](./75_policy_ai_role_completion_assessment.md)
+* [Summary AI Role Completion Assessment](./82_summary_ai_role_completion_assessment.md)

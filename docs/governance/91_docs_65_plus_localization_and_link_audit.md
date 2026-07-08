@@ -55,16 +55,16 @@
 | 70 | `70_policy_review_note_template_design.md` | Wave 1 で canonical `.md` へ統合済み | `canonicalized_in_wave_1` | Wave 1 | Policy template design |
 | 71 | `71_policy_review_note_manual_sample.md` | Wave 1 で canonical `.md` へ統合済み | `canonicalized_in_wave_1` | Wave 1 | Policy manual sample |
 | 72 | `72_policy_review_note_generator_design.md` | Wave 1 で canonical `.md` へ統合済み | `canonicalized_in_wave_1` | Wave 1 | Policy generator design |
-| 73 | `73_policy_review_note_generator_usage_guide.md` | `73_policy_review_note_generator_usage_guide_ja.md` | `ja_added_in_task_2` | Task 2 | Policy usage guide |
-| 74 | `74_policy_review_note_sample_output_review.md` | `74_policy_review_note_sample_output_review_ja.md` | `ja_added_in_task_2` | Task 2 | Policy sample review |
-| 75 | `75_policy_ai_role_completion_assessment.md` | `75_policy_ai_role_completion_assessment_ja.md` | `ja_added_in_task_2` | Task 2 | Policy role assessment |
-| 76 | `76_summary_ai_artifact_summary_design.md` | `76_summary_ai_artifact_summary_design_ja.md` | `ja_added_in_task_2` | Task 2 | Summary design |
-| 77 | `77_summary_artifact_template_design.md` | `77_summary_artifact_template_design_ja.md` | `ja_added_in_task_2` | Task 2 | Summary template |
-| 78 | `78_summary_artifact_manual_sample.md` | `78_summary_artifact_manual_sample_ja.md` | `ja_added_in_task_2` | Task 2 | Summary manual sample |
-| 79 | `79_summary_artifact_generator_design.md` | `79_summary_artifact_generator_design_ja.md` | `ja_added_in_task_2` | Task 2 | Summary generator design |
-| 80 | `80_artifact_summary_generator_usage_guide.md` | `80_artifact_summary_generator_usage_guide_ja.md` | `ja_added_in_task_2` | Task 2 | Summary usage guide |
-| 81 | `81_artifact_summary_sample_output_review.md` | `81_artifact_summary_sample_output_review_ja.md` | `ja_added_in_task_2` | Task 2 | Summary sample review |
-| 82 | `82_summary_ai_role_completion_assessment.md` | `82_summary_ai_role_completion_assessment_ja.md` | `ja_added_in_task_2` | Task 2 | Summary role assessment |
+| 73 | `73_policy_review_note_generator_usage_guide.md` | Wave 2 で canonical `.md` へ統合済み | `canonicalized_in_wave_2` | Wave 2 | Policy usage guide |
+| 74 | `74_policy_review_note_sample_output_review.md` | Wave 2 で canonical `.md` へ統合済み | `canonicalized_in_wave_2` | Wave 2 | Policy sample review |
+| 75 | `75_policy_ai_role_completion_assessment.md` | Wave 2 で canonical `.md` へ統合済み | `canonicalized_in_wave_2` | Wave 2 | Policy role assessment |
+| 76 | `76_summary_ai_artifact_summary_design.md` | Wave 2 で canonical `.md` へ統合済み | `canonicalized_in_wave_2` | Wave 2 | Summary design |
+| 77 | `77_summary_artifact_template_design.md` | Wave 2 で canonical `.md` へ統合済み | `canonicalized_in_wave_2` | Wave 2 | Summary template |
+| 78 | `78_summary_artifact_manual_sample.md` | Wave 2 で canonical `.md` へ統合済み | `canonicalized_in_wave_2` | Wave 2 | Summary manual sample |
+| 79 | `79_summary_artifact_generator_design.md` | Wave 2 で canonical `.md` へ統合済み | `canonicalized_in_wave_2` | Wave 2 | Summary generator design |
+| 80 | `80_artifact_summary_generator_usage_guide.md` | Wave 2 で canonical `.md` へ統合済み | `canonicalized_in_wave_2` | Wave 2 | Summary usage guide |
+| 81 | `81_artifact_summary_sample_output_review.md` | Wave 2 で canonical `.md` へ統合済み | `canonicalized_in_wave_2` | Wave 2 | Summary sample review |
+| 82 | `82_summary_ai_role_completion_assessment.md` | Wave 2 で canonical `.md` へ統合済み | `canonicalized_in_wave_2` | Wave 2 | Summary role assessment |
 | 83 | `83_ai_notes_pm_briefing_connection_design.md` | `83_ai_notes_pm_briefing_connection_design_ja.md` | `ja_added_in_task_3` | Task 3 | AI notes connection |
 | 84 | `84_pm_briefing_ai_note_integration_template_design.md` | `84_pm_briefing_ai_note_integration_template_design_ja.md` | `ja_added_in_task_3` | Task 3 | PM integration template |
 | 85 | `85_pm_briefing_ai_note_integration_manual_sample.md` | `85_pm_briefing_ai_note_integration_manual_sample_ja.md` | `ja_added_in_task_3` | Task 3 | PM integration sample |
@@ -238,17 +238,20 @@ A follow-up canonicalization plan was added:
 
 * [Docs Canonicalization Plan](./94_docs_canonicalization_plan.md)
 
-The plan proposes using the existing `.md` filenames as canonical Japanese documents and removing `_ja.md` files in phased migration waves. Wave 1 migrated docs 65-72 to canonical `.md` files. It also records that Link Cleanup Task 2 was abandoned and its uncommitted changes were 破棄 before canonicalization planning.
+The plan proposes using the existing `.md` filenames as canonical Japanese documents and removing `_ja.md` files in phased migration waves. Wave 1 migrated docs 65-72 to canonical `.md` files. It also records that Link Cleanup Task 2 was abandoned and its uncommitted changes were 破棄 before canonicalization planning. Wave 2 migrated docs 73-82 to canonical `.md` files. Docs 83-90 remain in `_ja.md` coexistence and are Wave 3 candidates. Docs 91/92 exist only as `.md`, and doc 93 is still absent.
 
 ## 14. Recommended Next Step
 
 次の候補は以下のとおりである。
 
-1. `Sprint 14 hands-on practice session`
-2. `Sprint 15 / Phase 4 Task 1: Multi-agent coordination design`
+1. `Sprint 14 Docs Canonicalization Wave 3: migrate docs 83-92 to Japanese canonical md`
+2. `Sprint 14 hands-on practice session`
+3. `Sprint 15 / Phase 4 Task 1: Multi-agent coordination design`
 
 推奨順序:
 
-* Task 1 で 65〜72、Task 2 で 73〜82、Task 3 で 83〜90 の日本語理解補助を追加した。
-* Sprint 14 Docs Link Cleanup Task で既存 docs の link normalization を最小範囲で実施した。
-* 次は hands-on practice session、その次段階として Phase 4 の multi-agent coordination design に進む。
+* 65〜72 は Wave 1 で Japanese canonical `.md` へ移行済み。
+* 73〜82 は Wave 2 で Japanese canonical `.md` へ移行済み。
+* 83〜90 はまだ `_ja.md` 併存状態であり、Wave 3 候補である。
+* 91 / 92 は `.md` のみで、93 は現時点で存在しない。
+* 次候補は Wave 3、または hands-on practice session、その後に Phase 4 の multi-agent coordination design に進む。

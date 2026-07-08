@@ -224,21 +224,19 @@ Wave 1 was executed after this plan as:
 
 * [Docs Canonicalization Wave 1 Report](./95_docs_canonicalization_wave1_report.md)
 
-Wave 1 migrated docs 65-72 to Japanese canonical `.md` files and removed the corresponding `_ja.md` files.
+Wave 1 migrated docs 65-72 to Japanese canonical `.md` files and removed the corresponding `_ja.md` files. Wave 2 migrated docs 73-82 to Japanese canonical `.md` files and removed the corresponding `_ja.md` files.
 
 ## 17. Recommended Next Step
 
 推奨する次 Task は以下のとおり。
 
 ```text
-Sprint 14 Docs Canonicalization Wave 1: migrate docs 65-72 to Japanese canonical md
+Sprint 14 Docs Canonicalization Wave 3: migrate docs 83-92 to Japanese canonical md
 ```
 
 その後の候補:
 
 ```text
-Sprint 14 Docs Canonicalization Wave 2: migrate docs 73-82 to Japanese canonical md
-Sprint 14 Docs Canonicalization Wave 3: migrate docs 83-92 to Japanese canonical md
 Sprint 14 hands-on practice session
 Sprint 15 / Phase 4 Task 1: Multi-agent coordination design
 ```

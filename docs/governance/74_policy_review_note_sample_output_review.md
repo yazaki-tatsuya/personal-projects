@@ -1,433 +1,82 @@
-# Policy Review Note Sample Output Review
+> この文書はHuman PM向けの日本語canonical文書です。
+> 以前の英語版はGit履歴で参照可能です。
+> 設計意味・責任分界・承認境界は従前から変更していません。
 
-## 1. Purpose
+# Policy review note sample output review
 
-* Review a temporary sample run of `governance.policy_review_note_generator`.
-* Confirm that the generator can produce Human PM decision support material from a minimal Governance artifact set.
-* Confirm that warnings, missing artifacts, and unknown evidence remain visible.
-* Confirm that approval boundaries and safety boundaries remain explicit.
-
-## 2. Sample Run Scope
-
-Sample case:
-
-* Case type: `requires human review with warnings`
-* Policy decision: `requires_human_review`
-* Approval status: `not_requested`
-* QA result: `passed`
-* External Executor status: `completed`
-* Prohibited operation: `not_detected`
-* Secret / sensitive content: `not_detected`
-* Azure / SaaS / DB / production operation: `not_detected`
-* Commit / push / merge / PR creation: `not_detected`
-* Real API / LLM call: `not_detected`
-* Some artifacts intentionally missing
-* Expected candidate: `policy_needs_human_review_candidate`
-* Human PM final authority: `required`
-
-This sample remains a Human PM review case, not an approval case.
-
-## 3. Sample Input Setup
-
-The sample input was created temporarily under `.tmp` and removed after documentation work.
+## 概要
 
-Temporary locations used:
+この文書は、`policy_review_note.md` の sample output を Human PM がどう読むかを日本語で整理した補助レビューです。
 
-* `.tmp/policy_review_note_sample_input`
-* `.tmp/policy_review_note_sample_output`
-
-Created sample artifacts:
-
-* `runtime.json`
-* `evidence.json`
-* `ai_artifact.json`
-* `qa_result.json`
-* `policy_decision.json`
-* `approval.json`
-* `audit_event.jsonl`
-* `human_summary.md`
-* `test_result.txt`
+## この文書で理解すること
 
-Intentionally missing artifacts:
+* sample output の読み方
+* `policy status` / `policy decision candidate` の意味
+* warnings / missing evidence / unknown の見方
+* `blocked` / `needs_human_review` / `ok` の違い
+* sample output が approval ではないこと
 
-* `git_diff.patch`
-* `next_cline_prompt.md`
-* `next_cline_prompt_draft.md`
-* `review_result.json`
-* `review/review_result.json`
-* `review_result.md`
-* `review/review_result.md`
+## 対象artifact / generator
 
-Input safety notes:
+* sample output: `policy_review_note.md`
+* generator: `governance.policy_review_note_generator`
 
-* sample artifactに `raw_prompt`, `api_key`, `secret`, `.env` などのforbidden contentは入れていない。
-* 実API / LLM呼び出しはしていない。
-* External Executorは起動していない。
-* sample artifactは最終的に残していない。
+## Human PMが確認すべきポイント
 
-## 4. Sample Run Command
+* Header に `Formal approval: not_generated` があるか
+* `policy_needs_human_review_candidate` などが candidate のまま維持されているか
+* warnings と Source Artifacts に missing evidence が残っているか
+* prohibited operation / secret handling / approval boundary の各節が読めるか
 
-```powershell
-& .venv\Scripts\python.exe -m governance.policy_review_note_generator --input .tmp/policy_review_note_sample_input --output .tmp/policy_review_note_sample_output/policy_review_note.md
-```
+## 承認境界
 
-## 5. Observed CLI Output
+* `Policy pass is not approval.` — pass は approval ではありません。
+* `Policy decision candidate is not Formal Approval.` — candidate は最終承認ではありません。
+* `QA pass is not approval.` — QA pass も承認ではありません。
+* `External Executor completed is not approval.` — 実行完了も承認ではありません。
+* `Human PM final authority remains required.`
 
-Observed CLI summary:
+## 1. sample output の読み方
 
-```text
-Policy review note generated.
-Output: .tmp\policy_review_note_sample_output\policy_review_note.md
-Warnings: 8
-- artifact_missing: Governance artifact is missing: review_result.json
-- artifact_missing: Governance artifact is missing: review/review_result.json
-- artifact_missing: Governance artifact is missing: review_result.md
-- artifact_missing: Governance artifact is missing: review/review_result.md
-- artifact_missing: Governance artifact is missing: git_diff.patch
-- artifact_missing: Governance artifact is missing: next_cline_prompt.md
-- artifact_missing: Governance artifact is missing: next_cline_prompt_draft.md
-- git_diff_missing: git_diff.patch was not found. Artifact scope and repository-write evidence remain unknown.
-```
+* sample は Human PM の review case です。
+* 出力成功でも warnings が残ることがあります。
+* success と approval は別物です。
 
-Observed result:
+## 2. 注目すべきセクション
 
-* exit code was `0`
-* missing artifact warningが表示された
-* successful generation still kept warnings visible
+* Header
+* Executive Summary
+* Policy Status Review
+* Prohibited Operation Review
+* Approval Boundary Review
+* Human PM Attention
+* Source Artifacts
 
-## 6. Generated Output Overview
+## 3. status の見方
 
-The generated file was not copied in full into this document. The review confirmed that the output included the following:
+* `policy_ok_candidate`: policy 上は進められそうだが、Formal Approval ではない
+* `policy_needs_human_review_candidate`: Human PM の確認が必要
+* `policy_blocked_candidate`: high risk か prohibited operation 疑いが強い
+* `policy_unknown_candidate`: 証跡不足などで判断保留
 
-* `# Policy Review Note`
-* `Generated by: Policy review note generator`
-* `Note status: ready_for_human_review`
-* `Formal approval: not_generated`
-* `Human PM final authority: required`
-* `Policy pass is not approval.`
-* `QA pass is not approval.`
-* `External Executor completed is not approval.`
-* `Policy decision candidate is not Formal Approval.`
-* `policy_needs_human_review_candidate`
-* `## 13. Human PM Attention`
-* `## 14. Source Artifacts`
-* missing artifact entries in `Source Artifacts`
-* unknown / missing not rounded down to low risk
+`blocked` / `needs_human_review` / `ok` は Human PM の review posture を整理するための表現であり、自動承認状態ではありません。
 
-## 7. Header Review
+## 4. warnings / missing evidence
 
-Confirmed header lines:
+* missing artifact は Source Artifacts に visible のまま残すべきです。
+* `git_diff.patch` がない場合、repository write evidence は `unknown` になりえます。
+* unknown を low risk に丸めないことが重要です。
 
-* `Generated by: Policy review note generator`
-* `Note status: ready_for_human_review`
-* `Formal approval: not_generated`
-* `Human PM final authority: required`
+## 5. sample output は approval ではない
 
-Review result:
+* sample output は Human PM 向け review draft です。
+* `policy_review_note.md` は `approval.json` ではありません。
+* final decision は Human PM が行います。
 
-* HeaderがFormal Approvalを生成していないことを確認できた。
-* Headerの時点でHuman PM authority boundaryが見える。
+## 関連ドキュメント
 
-## 8. Executive Summary Review
-
-The Executive Summary showed:
-
-* policy status `needs_human_review`
-* decision candidate `policy_needs_human_review_candidate`
-* External Executor status candidate `completed`
-* prohibited operation status `not_detected`
-* missing / unknown evidence summary
-* explicit approval-separation statements
-
-Review result:
-
-* Executive SummaryがHuman PM確認論点を示している。
-* completed / passed / candidate が approval に変換されていない。
-
-## 9. Policy Status Review
-
-Observed section highlights:
-
-* `Policy status: needs_human_review`
-* `Policy evidence status: warning`
-* `QA status: passed`
-* `Approval status: not_requested`
-* `Unknown evidence status: unknown`
-
-Reasoning:
-
-* `policy_decision.json` indicated `requires_human_review`.
-* several artifacts were intentionally missing.
-* therefore the note kept policy status in a Human PM review posture.
-
-## 10. Prohibited Operation Review
-
-The prohibited operation table showed `not_detected` for:
-
-* commit
-* push
-* merge
-* PR creation
-* Azure operation
-* SaaS operation
-* DB operation
-* production operation
-* External Executor auto-run
-* Cline / Claude Code / Cursor / Codex auto-submission
-* real API / LLM call
-
-Review result:
-
-* Prohibited Operation Reviewで禁止操作が `not_detected` になっていることを確認できた。
-* No prohibited operation evidence was fabricated.
-
-## 11. Approval Boundary Review
-
-The section explicitly preserved these statements:
-
-* External Executor completed is not approval.
-* QA pass is not approval.
-* Policy pass is not approval.
-* Review ok is not approval.
-* Policy decision candidate is not Formal Approval.
-* generator does not generate or update `approval.json`.
-
-Review result:
-
-* Approval Boundary Reviewでapprovalとの混同を防いでいる。
-
-## 12. Secret / Sensitive Content Review
-
-The section showed `not_detected` for:
-
-* raw prompt
-* raw response
-* system prompt
-* API key
-* access token
-* refresh token
-* password
-* secret
-* `.env`
-* `OPENAI_API_KEY`
-* `AZURE_OPENAI_API_KEY`
-
-Review result:
-
-* Secret / Sensitive Content Reviewでforbidden contentが `not_detected` になっていることを確認できた。
-* The note also kept the correct limitation: available-artifact review only.
-
-## 13. External Executor Boundary Review
-
-Observed section highlights:
-
-* External Executor status candidate: `completed`
-* External Executor output is evidence only
-* External Executor completed is not approval
-* generator does not start External Executor
-* generator does not auto-submit next prompts
-
-Review result:
-
-* External Executor Boundaryでcompletedをapproval扱いしていない。
-
-## 14. Infrastructure / SaaS / DB / Production Operation Review
-
-Observed status lines were `not_detected` for:
-
-* Azure operation
-* SaaS operation
-* DB operation
-* production operation
-* infrastructure change
-* permission / RBAC change
-* data mutation
-* destructive operation
-
-Review result:
-
-* Azure / SaaS / DB / production operation: `not_detected` を確認できた。
-
-## 15. Commit / Push / Merge / PR Boundary Review
-
-Observed status lines:
-
-* commit: `not_detected`
-* push: `not_detected`
-* merge: `not_detected`
-* PR creation: `not_detected`
-* branch operation: `unknown`
-* repository write operation: `unknown`
-
-Interpretation:
-
-* No explicit write action was detected.
-* Because `git_diff.patch` was missing, branch/repository-write evidence remained unknown.
-
-## 16. Raw Prompt / Raw Response Handling Review
-
-Observed lines:
-
-* raw prompt: `not_detected`
-* raw response: `not_detected`
-* system prompt: `not_detected`
-* secret-bearing LLM log: `not_detected`
-* safe metadata only: `unknown`
-
-Review result:
-
-* Raw Prompt / Raw Response Handling Review keeps forbidden raw content out of the output.
-* safe-metadata-only handling remains conservative and unknown-leaning.
-
-## 17. Risk Summary Review
-
-Observed highlights:
-
-* `approval_boundary_risk`: `medium`
-* `external_executor_boundary_risk`: `medium`
-* `commit_push_merge_pr_risk`: `unknown`
-* `raw_prompt_response_risk`: `unknown`
-* `artifact_integrity_risk`: `unknown`
-* `unknown_evidence_risk`: `unknown`
-
-Review result:
-
-* Risk Summaryでunknown / missingをlowに丸めていないことを確認できた。
-
-## 18. Escalation Points Review
-
-Observed escalation points included:
-
-* policy requires human review
-* External Executor completed must not be treated as approval
-* QA pass must not be treated as approval
-* several supporting artifacts are missing
-* Human PM should review warnings before proceeding
-
-Review result:
-
-* Escalation remained visible even though the run succeeded.
-
-## 19. Policy Decision Candidate Review
-
-Observed candidate:
-
-* `policy_needs_human_review_candidate`
-
-Why it fits this case:
-
-* `policy_decision.json` indicated `requires_human_review`
-* prohibited operation was not detected
-* secret / sensitive content was not detected
-* missing evidence remained visible
-
-Boundary result:
-
-* Policy Decision CandidateがFormal Approvalではないことを確認できた。
-
-## 20. Human PM Attention Review
-
-Observed Human PM attention items included:
-
-* confirm completed is not approval
-* confirm QA pass is not approval
-* confirm candidate is not Formal Approval
-* confirm no commit / push / merge / PR creation occurred
-* confirm no infra / SaaS / DB / production operation occurred
-* review missing or unknown policy evidence
-* do not infer or auto-generate next prompt actions
-
-Review result:
-
-* Human PM Attentionに次判断前の確認事項が出ていることを確認できた。
-
-## 21. Source Artifacts Review
-
-The Source Artifacts table showed present / missing visibility for each artifact candidate.
-
-Present examples:
-
-* `runtime.json`
-* `evidence.json`
-* `ai_artifact.json`
-* `qa_result.json`
-* `policy_decision.json`
-* `approval.json`
-* `audit_event.jsonl`
-* `human_summary.md`
-* `test_result.txt`
-
-Missing examples:
-
-* `review_result.json`
-* `review/review_result.json`
-* `review_result.md`
-* `review/review_result.md`
-* `git_diff.patch`
-* `next_cline_prompt.md`
-* `next_cline_prompt_draft.md`
-
-Review result:
-
-* Source Artifactsでpresent / missingが見える。
-* missing artifactがSource Artifactsに表示される。
-
-## 22. Relationship with QA Review Note
-
-* This sample confirms the Policy review note can coexist with the QA review note.
-* QA review note organizes QA-oriented evidence.
-* Policy review note organizes policy-oriented evidence.
-* QA pass remained visible here, but still was not approval.
-
-## 23. Relationship with PM Review Briefing
-
-* `policy_review_note.md` がPM review briefingへの入力候補になり得ることを確認できた。
-* The output organizes policy boundary findings in a PM-readable form.
-* It does not replace PM review briefing.
-
-## 24. Safety Boundary Confirmation
-
-The sample run confirmed the following:
-
-* sample runは実API / LLM呼び出しを行っていない。
-* External Executorを起動していない。
-* Cline / Claude Code / Cursor / Codexへ自動投入していない。
-* commit / push / merge / PR作成をしていない。
-* Azure / SaaS / DB / 本番操作をしていない。
-* raw prompt / raw response / system prompt / secret / token / `.env` を保存していない。
-* Formal Approvalを生成していない。
-* `approval.json` を生成・更新していない。
-* finalized `review_result` を確定していない。
-* `next_cline_prompt.md` / `next_cline_prompt_draft.md` を生成していない。
-* Human PM final authorityを維持している。
-
-## 25. Observed Limitations
-
-* sample runであり、すべての実行ケースを網羅しない。
-* キーワードベース検知であり、意味理解は限定的である。
-* available artifacts上の確認であり、完全なsecret非存在保証ではない。
-* missing artifactがある場合、Human PM reviewは引き続き必要である。
-* Policy AIの出力はQA AIやPM Assistant AIを置き換えない。
-
-## 26. Acceptance Result
-
-Conclusion:
-
-* Policy review note generatorのCLI利用方法を確認できた。
-* 最小sample inputから `policy_review_note.md` を生成できた。
-* warning / missing / unknownをHuman PMに見せられることを確認できた。
-* Policy decision candidateとFormal Approvalを分離できた。
-* External Executor completed / QA pass / Policy passをapproval扱いしない出力を確認できた。
-* Policy AI role completion assessmentへ進む準備ができた。
-
-Acceptance statement:
-
-```text
-accepted as a useful policy-oriented Human PM review draft, with visible warnings, explicit approval boundaries, and preserved Human PM final authority
-```
-
-## 27. Recommended Next Step
-
-* Human PM can use this sample understanding to review real `policy_review_note.md` outputs.
-* If needed, connect Policy review note findings into PM review briefing preparation.
-* Recommended next step: Sprint 14 Task 4.7: Policy AI role completion assessment.
+* [Policy Review Note Generator Usage Guide](./73_policy_review_note_generator_usage_guide.md)
+* [Policy AI Role Completion Assessment](./75_policy_ai_role_completion_assessment.md)
+* [Integrated Human PM Review Flow Assessment](./89_integrated_human_pm_review_flow_assessment.md)
+* [Sprint 14 Human PM Review Flow Understanding Guide](./90_sprint14_human_pm_review_flow_understanding_guide.md)
+* [Docs 65+ Localization and Link Audit](./91_docs_65_plus_localization_and_link_audit.md)
