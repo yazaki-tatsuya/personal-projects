@@ -159,7 +159,7 @@ Phase 4 では以下の設計強化が自然です。
 * [PM Briefing Integration Generator Usage Guide 日本語版](./87_pm_briefing_integration_generator_usage_guide_ja.md)
 * [PM Briefing Integration Sample Output Review 日本語版](./88_pm_briefing_integration_sample_output_review_ja.md)
 * [AI Notes and PM Briefing Connection Design 日本語版](./83_ai_notes_pm_briefing_connection_design_ja.md)
-* [QA AI Role Completion Assessment 日本語版](./68_qa_ai_role_completion_assessment_ja.md)
+* [QA AI Role Completion Assessment](./68_qa_ai_role_completion_assessment.md)
 * [Policy AI Role Completion Assessment 日本語版](./75_policy_ai_role_completion_assessment_ja.md)
 * [Summary AI Role Completion Assessment 日本語版](./82_summary_ai_role_completion_assessment_ja.md)
 * [Docs 65+ Localization and Link Audit](./91_docs_65_plus_localization_and_link_audit.md)

@@ -105,7 +105,6 @@ warning は pass や approval を意味しません。warning があっても Hu
 ## 関連ドキュメント
 
 * [Policy Review Note Generator Design](./72_policy_review_note_generator_design.md)
-* [Policy Review Note Generator Design 日本語版](./72_policy_review_note_generator_design_ja.md)
 * [Policy Review Note Sample Output Review](./74_policy_review_note_sample_output_review.md)
 * [Policy Review Note Sample Output Review 日本語版](./74_policy_review_note_sample_output_review_ja.md)
 * [Policy AI Role Completion Assessment](./75_policy_ai_role_completion_assessment.md)

@@ -146,7 +146,7 @@ PM briefing integrated view が便利でも、traceability を失うと Human PM
 
 * [Human PM Assisted AI Team Role Design](./54_human_pm_assisted_ai_team_role_design.md)
 * [PM Assistant AI Role Completion Assessment](./61_pm_assistant_ai_role_completion_assessment.md)
-* [QA AI Role Completion Assessment 日本語版](./68_qa_ai_role_completion_assessment_ja.md)
+* [QA AI Role Completion Assessment](./68_qa_ai_role_completion_assessment.md)
 * [Policy AI Role Completion Assessment 日本語版](./75_policy_ai_role_completion_assessment_ja.md)
 * [Summary AI Role Completion Assessment 日本語版](./82_summary_ai_role_completion_assessment_ja.md)
 * [PM Briefing AI Note Integration Template Design 日本語版](./84_pm_briefing_ai_note_integration_template_design_ja.md)

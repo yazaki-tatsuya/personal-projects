@@ -47,14 +47,14 @@
 
 | No. | Existing English file | Japanese file | Status | Task grouping | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 65 | `65_qa_review_note_generator_design.md` | `65_qa_review_note_generator_design_ja.md` | `ja_added_in_task_1` | Task 1 | QA generator design |
-| 66 | `66_qa_review_note_generator_usage_guide.md` | `66_qa_review_note_generator_usage_guide_ja.md` | `ja_added_in_task_1` | Task 1 | QA usage guide |
-| 67 | `67_qa_review_note_sample_output_review.md` | `67_qa_review_note_sample_output_review_ja.md` | `ja_added_in_task_1` | Task 1 | QA sample review |
-| 68 | `68_qa_ai_role_completion_assessment.md` | `68_qa_ai_role_completion_assessment_ja.md` | `ja_added_in_task_1` | Task 1 | QA role assessment |
-| 69 | `69_policy_ai_review_note_design.md` | `69_policy_ai_review_note_design_ja.md` | `ja_added_in_task_1` | Task 1 | Policy AI note design |
-| 70 | `70_policy_review_note_template_design.md` | `70_policy_review_note_template_design_ja.md` | `ja_added_in_task_1` | Task 1 | Policy template design |
-| 71 | `71_policy_review_note_manual_sample.md` | `71_policy_review_note_manual_sample_ja.md` | `ja_added_in_task_1` | Task 1 | Policy manual sample |
-| 72 | `72_policy_review_note_generator_design.md` | `72_policy_review_note_generator_design_ja.md` | `ja_added_in_task_1` | Task 1 | Policy generator design |
+| 65 | `65_qa_review_note_generator_design.md` | Wave 1 で canonical `.md` へ統合済み | `canonicalized_in_wave_1` | Wave 1 | QA generator design |
+| 66 | `66_qa_review_note_generator_usage_guide.md` | Wave 1 で canonical `.md` へ統合済み | `canonicalized_in_wave_1` | Wave 1 | QA usage guide |
+| 67 | `67_qa_review_note_sample_output_review.md` | Wave 1 で canonical `.md` へ統合済み | `canonicalized_in_wave_1` | Wave 1 | QA sample review |
+| 68 | `68_qa_ai_role_completion_assessment.md` | Wave 1 で canonical `.md` へ統合済み | `canonicalized_in_wave_1` | Wave 1 | QA role assessment |
+| 69 | `69_policy_ai_review_note_design.md` | Wave 1 で canonical `.md` へ統合済み | `canonicalized_in_wave_1` | Wave 1 | Policy AI note design |
+| 70 | `70_policy_review_note_template_design.md` | Wave 1 で canonical `.md` へ統合済み | `canonicalized_in_wave_1` | Wave 1 | Policy template design |
+| 71 | `71_policy_review_note_manual_sample.md` | Wave 1 で canonical `.md` へ統合済み | `canonicalized_in_wave_1` | Wave 1 | Policy manual sample |
+| 72 | `72_policy_review_note_generator_design.md` | Wave 1 で canonical `.md` へ統合済み | `canonicalized_in_wave_1` | Wave 1 | Policy generator design |
 | 73 | `73_policy_review_note_generator_usage_guide.md` | `73_policy_review_note_generator_usage_guide_ja.md` | `ja_added_in_task_2` | Task 2 | Policy usage guide |
 | 74 | `74_policy_review_note_sample_output_review.md` | `74_policy_review_note_sample_output_review_ja.md` | `ja_added_in_task_2` | Task 2 | Policy sample review |
 | 75 | `75_policy_ai_role_completion_assessment.md` | `75_policy_ai_role_completion_assessment_ja.md` | `ja_added_in_task_2` | Task 2 | Policy role assessment |
@@ -176,7 +176,6 @@ Sprint 14 Docs Link Cleanup Task: existing docs link normalization の実施状�
 
 ```markdown
 [QA AI Role Completion Assessment](./68_qa_ai_role_completion_assessment.md)
-[QA AI Role Completion Assessment 日本語版](./68_qa_ai_role_completion_assessment_ja.md)
 ```
 
 補足:
@@ -239,7 +238,7 @@ A follow-up canonicalization plan was added:
 
 * [Docs Canonicalization Plan](./94_docs_canonicalization_plan.md)
 
-The plan proposes using the existing `.md` filenames as canonical Japanese documents and removing `_ja.md` files in phased migration waves. It also records that Link Cleanup Task 2 was abandoned and its uncommitted changes were 破棄 before canonicalization planning.
+The plan proposes using the existing `.md` filenames as canonical Japanese documents and removing `_ja.md` files in phased migration waves. Wave 1 migrated docs 65-72 to canonical `.md` files. It also records that Link Cleanup Task 2 was abandoned and its uncommitted changes were 破棄 before canonicalization planning.
 
 ## 14. Recommended Next Step
 

@@ -77,8 +77,7 @@
 ## 関連ドキュメント
 
 * [Policy AI Review Note Design](./69_policy_ai_review_note_design.md)
-* [Policy AI Review Note Design 日本語版](./69_policy_ai_review_note_design_ja.md)
-* [Policy Review Note Generator Design 日本語版](./72_policy_review_note_generator_design_ja.md)
+* [Policy Review Note Generator Design](./72_policy_review_note_generator_design.md)
 * [Policy Review Note Generator Usage Guide 日本語版](./73_policy_review_note_generator_usage_guide_ja.md)
 * [Summary AI Artifact Summary Design](./76_summary_ai_artifact_summary_design.md)
 * [Summary AI Artifact Summary Design 日本語版](./76_summary_ai_artifact_summary_design_ja.md)

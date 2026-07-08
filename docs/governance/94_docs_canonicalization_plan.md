@@ -58,8 +58,7 @@
 現状:
 
 ```text
-65_qa_review_note_generator_design.md      # English
-65_qa_review_note_generator_design_ja.md   # Japanese support guide
+65_qa_review_note_generator_design.md      # English (historical shape before canonicalization)
 ```
 
 移行後:
@@ -219,7 +218,15 @@ README 更新方針は以下のとおり。
 
 加えて、本 plan の作成自体は承認行為ではなく、External Executor completed ≠ approval など既存の承認境界を変更しない。
 
-## 16. Recommended Next Step
+## 16. Wave 1 Execution Status
+
+Wave 1 was executed after this plan as:
+
+* [Docs Canonicalization Wave 1 Report](./95_docs_canonicalization_wave1_report.md)
+
+Wave 1 migrated docs 65-72 to Japanese canonical `.md` files and removed the corresponding `_ja.md` files.
+
+## 17. Recommended Next Step
 
 推奨する次 Task は以下のとおり。
 

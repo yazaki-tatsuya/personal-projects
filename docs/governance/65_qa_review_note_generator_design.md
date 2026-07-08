@@ -1,428 +1,54 @@
-# QA Review Note Generator Design
+> この文書はHuman PM向けの日本語canonical文書です。
+> 以前の英語版はGit履歴で参照可能です。
+> 設計意味・責任分界・承認境界は従前から変更していません。
 
-## 1. Purpose
+# QA review note generator 設計
 
-* `qa_review_note.md` generatorの設計を行う。
-* Governance artifactを読み取り、QA観点のreview note draft生成を支援する方針を整理する。
-* Human PM / PM補助AI / QA AI / Policy AI が参照できる判断材料を安定した形で出せるようにする。
-* Sprint 14 Task 3.5で最小実装に入る前に、責務・境界・入力候補・出力構造を明確にする。
-* 今回は設計であり実装ではない。
+## 概要
 
-## 2. Scope
+この文書は、`qa_review_note.md` を生成するための `QA review note generator` 設計を Human PM 向けに整理した日本語canonical文書です。
 
-```text
-qa_review_note generator = Governance outputs候補を読み、QA観点の `qa_review_note.md` draftを作る支援utility
-```
+## この文書で理解すること
 
-* generatorはQA観点の整理を補助する。
-* generatorは `qa_review_note.md` の生成を支援する。
-* generatorは存在するartifactからQA status / test evidence / scope / consistency / risk / escalationを整理する。
-* generatorはunknown / warning / errorを隠さず可視化する。
-* generatorはHuman PMの判断材料を整える。
-* generatorはHuman PM / PM補助AI / QA AI / Policy AI が読めるMarkdown outputを想定する。
+* `qa_review_note.md` の位置づけ
+* generator の入力候補と出力構造
+* QA AI が何を確認し、何を確認しないか
+* warning / unknown / error の扱い
+* Human PM の承認境界
 
-## 3. Non-goals
+## 対象artifact / generator
 
-* Formal Approval。
-* finalized `review_result` の確定。
-* `approval_status: approved` の自動付与。
-* `policy_decision: pass` の自動確定。
-* `next_cline_prompt.md` や `next_cline_prompt_draft.md` の自動生成。
-* Clineや外部AI開発ツールへの自動投入。
-* PM review briefingの直接生成。
-* CLI追加。
-* schema追加。
-* tests追加。
-* examples変更。
-* runs変更。
-* 実API / LLM呼び出し。
-* commit / push / merge / PR作成。
-* Azure / SaaS / DB / 本番操作。
+* generator: `governance.qa_review_note_generator`
+* 主な出力: `qa_review_note.md`
+* 主な入力候補: `qa_result.json`, `test_result.txt`, `git_diff.patch`, `human_summary.md`, `policy_decision.json`, `approval.json`
+
+## Human PMが確認すべきポイント
+
+* QA status と test evidence が整合しているか
+* `git_diff.patch` 不在時に scope を過信していないか
+* `human_summary.md` と artifact が矛盾していないか
+* missing evidence や `unknown` が隠されていないか
+* QA decision candidate を approval と誤読していないか
+
+## 承認境界
+
+* `QA pass is not approval.`
+* `test pass is not approval.`
+* `QA decision candidate is not Formal Approval.`
+* `Human PM final authority remains required.`
 
 補足:
 
-* generatorはQA観点の整理を補助するが、Formal Approvalは行わない。
-* QA passはapprovalではない。
-* test passはapprovalではない。
-* QA decision candidateはFormal Approvalではない。
-* generatorはfinalized `review_result` を確定しない。
-* generatorはHuman PMの判断を代替しない。
-
-## 4. Position in the Governance Flow
-
-```text
-External Executor output
-  -> Governance outputs
-  -> QA review note generator
-  -> qa_review_note.md draft
-  -> PM review briefing generator input candidate
-  -> Human PM review
-  -> finalized review_result
-```
-
-* generatorはGovernance flow上で、Governance outputsとHuman PM reviewの間に置かれる候補utilityである。
-* generatorはQA AI roleの最小utility候補である。
-* generatorが作るのはQA観点のnote draftであり、最終判断ではない。
-* Human PMが最終判断者である。
-* generatorはHuman PMの判断材料を整えるだけである。
-
-## 5. Input Artifacts
-
-入力候補artifactは以下を想定する。
-ただし、現時点で実装済みであると断定しない。
-あくまでgenerator設計上の入力候補である。
-
-| Artifact               | 必須/任意 | 用途 |
-| ---------------------- | ----- | ---- |
-| `runtime.json`         | 任意    | run_id / task / sprint / executorなどのruntime文脈確認 |
-| `evidence.json`        | 任意    | 証跡一覧、入力確認、source artifact整理 |
-| `audit_event.jsonl`    | 任意    | 実行履歴、収集経路、注意イベント確認 |
-| `ai_artifact.json`     | 任意    | 生成artifact一覧、変更概要、補助情報確認 |
-| `qa_result.json`       | 任意    | QA statusの主候補入力 |
-| `policy_decision.json` | 任意    | policy境界確認、`requires_human_review` 等の注意点整理 |
-| `approval.json`        | 任意    | approval状態確認、approval混同防止 |
-| `human_summary.md`     | 任意    | summary consistency review |
-| `review_result.json`   | 任意    | finalized reviewが既に存在する場合の参照 |
-| `review_result.md`     | 任意    | finalized reviewが既に存在する場合の参照 |
-| `git_diff.patch`       | 任意    | artifact scope review、変更範囲、docs-only判定補助 |
-| `test_result.txt`      | 任意    | raw test出力、テスト件数、失敗詳細の補助確認 |
-
-方針:
-
-* `qa_result.json` はQA status導出の主候補として扱う。
-* `test_result.txt` があれば生test出力として利用する。
-* `git_diff.patch` があれば変更範囲の確認に使う。
-* `human_summary.md` があればsummary consistency reviewに使う。
-* `policy_decision.json` と `approval.json` は判断境界の混同防止に使う。
-* 入力候補が存在しない場合は、即errorで停止と断定せず、missing / unknown / warningとして扱える設計にする。
-* parseできないJSONがある場合は、そのartifactをunreadableまたはerrorとして扱い、Human PM Attention / Escalation Points に上げる。
-
-## 6. Output Artifact
-
-想定出力は以下である。
-
-```text
-qa_review_note.md
-```
-
-* 出力はMarkdownを前提とする。
-* Human PM / PM補助AI / QA AI / Policy AI が読める判断材料とする。
-* 出力はdraftである。
-* Formal Approvalではない。
-* finalized review_resultではない。
-* next promptではない。
-
-## 7. Output Structure
-
-`docs/governance/63_qa_review_note_template_design.md` と整合する前提構成は以下である。
-
-```markdown
-# QA Review Note
-
-## Header
-
-## 1. Executive Summary
-
-## 2. QA Status
-
-## 3. Test Evidence
-
-## 4. Artifact Scope Review
-
-## 5. Summary Consistency Review
-
-## 6. Risk Summary
-
-## 7. Escalation Points
-
-## 8. QA Decision Candidate
-
-## 9. Human PM Attention
-
-## 10. Source Artifacts
-```
-
-補足:
-
-* `# QA Review Note` を文書タイトルとする。
-* `## Header` には Run ID / Task / Phase / Sprint / Generated by / Generated at / Note status を置く想定とする。
-* `Note status: approved` は使わない。
-* `draft` / `ready_for_human_review` / `blocked` / `unknown` などを候補とする。
-* QA decision candidateはapprovalではない。
-
-## 8. Field Mapping Policy
-
-generatorは入力artifactから出力フィールドへ安全側に写像する。
-
-基本方針:
-
-* 存在するartifactのみを根拠として使う。
-* 根拠がない断定をしない。
-* unknownを無理に補完しない。
-* 複数artifactが矛盾する場合は整合しないままwarning / escalationとして見える化する。
-* raw prompt / raw response / system prompt / secret / token / `.env` は保存しない。
-
-代表的な写像例:
-
-| Output Field | Primary Source Candidate | Secondary Source Candidate | Mapping Policy |
-| --- | --- | --- | --- |
-| Header / Run ID | `runtime.json` | `human_summary.md` | runtime優先。なければunknown |
-| Executive Summary / QA status | `qa_result.json` | `test_result.txt` | `qa_result.json` 優先。矛盾時はescalation |
-| Test Evidence | `qa_result.json` | `test_result.txt` | 件数や実行有無を抽出。足りなければunknown |
-| Artifact Scope Review | `git_diff.patch` | `ai_artifact.json` / `evidence.json` | diff優先。scope不明ならunknown |
-| Summary Consistency Review | `human_summary.md` | `git_diff.patch` / `qa_result.json` | summaryと他artifactの整合確認 |
-| Risk Summary | 上記全artifact | - | 既知リスクとunknownを併記 |
-| QA Decision Candidate | `qa_result.json` + risk summary | `policy_decision.json` / `approval.json` | candidateのみ生成。Formal Approvalにしない |
-| Human PM Attention | warnings / unknowns / inconsistencies | all | 欠落・矛盾・要確認点を集約 |
-| Source Artifacts | 全入力候補 | - | present / missing / unreadable を見える化 |
-
-## 9. QA Status Derivation
-
-QA status候補は以下を想定する。
-
-```text
-passed
-failed
-not_run
-skipped_only
-partial
-unknown
-```
-
-導出方針:
-
-* `qa_result.json` が読める場合は、そのstatus系フィールドを主に参照する。
-* `test_result.txt` がある場合は件数やfailed有無の補助根拠として使う。
-* `qa_result.json` が存在しない場合は即停止とせず、`unknown` または `not_run` 寄りの扱いを検討する。
-* `qa_result.json` と `test_result.txt` が矛盾する場合は、単純上書きせずEscalation Pointsへ上げる。
-* `passed` はQA観点で良い兆候だがapprovalではない。
-* `failed` は `qa_needs_fix_candidate` または `qa_blocked_candidate` の根拠になりうる。
-* `not_run` / `partial` / `unknown` はlow扱いしない。
-
-## 10. Test Evidence Handling
-
-generatorは `## 3. Test Evidence` で、証跡の有無と読めた範囲を可視化する。
-
-方針:
-
-* `qa_result.json` はQA状態の主入力候補として扱う。
-* `test_result.txt` はraw test出力の候補として扱う。
-* test command / passed count / failed count / skipped count / coverage情報が取れれば記載する。
-* `test_result.txt` が存在しない場合は即errorで停止せず、missingとして明記する。
-* test結果はpassだがcoverageが不明な場合は、coverageをunknownとして残す。
-* failed testがある場合は明示的にescalationする。
-* skipped testsは説明可能か確認し、説明不能ならwarningまたはescalationに上げる。
-* test passはapprovalではない。
-
-## 11. Artifact Scope Review Handling
-
-generatorは `## 4. Artifact Scope Review` で変更範囲の把握可能性を示す。
-
-分類候補:
-
-```text
-docs_only
-tests_only
-implementation_change
-schema_change
-config_change
-generated_artifact
-run_artifact
-unknown
-```
-
-方針:
-
-* `git_diff.patch` があれば変更ファイルと変更種別を確認する。
-* `git_diff.patch` が存在しない場合はscopeをunknownにする。
-* artifact変更範囲が不明な場合は、docs-onlyと断定しない。
-* `ai_artifact.json` や `evidence.json` に補助情報があれば利用してもよいが、diff不在を過信して補完しない。
-* scope外ファイル変更が疑われる場合はEscalation Pointsに上げる。
-* `.env` / secret / token混入疑いは即escalation対象とする。
-
-## 12. Summary Consistency Handling
-
-generatorは `## 5. Summary Consistency Review` で `human_summary.md` と他artifactの整合を確認する。
-
-方針:
-
-* `human_summary.md` があれば、QA status・変更範囲・approval表現・policy表現と整合するかを見る。
-* `human_summary.md` が存在しない場合はmissing / unknownとして残す。
-* `human_summary.md` との整合が確認できない場合は、partially_verified または unknown相当の扱いにする。
-* summaryが「docs-only」と述べる一方で `git_diff.patch` がimplementation changeを示す場合はescalationする。
-* summaryがtest passedと述べる一方で `qa_result.json` や `test_result.txt` がfailedを示す場合はescalationする。
-* summary内でFormal Approval済みのように読める断定がある場合はboundary warningとする。
-
-## 13. Risk and Escalation Handling
-
-Risk Category候補:
-
-```text
-test_risk
-coverage_risk
-regression_risk
-artifact_quality_risk
-summary_consistency_risk
-scope_risk
-unknown_risk
-```
-
-Risk Level候補:
-
-```text
-low
-medium
-high
-unknown
-```
-
-方針:
-
-* failed testは `test_risk: high` 候補とする。
-* coverage不明は `coverage_risk: unknown` 候補とする。
-* artifact欠落が判断に影響する場合は `artifact_quality_risk` を上げる。
-* summary不一致は `summary_consistency_risk` をhigh寄りで扱う。
-* scope不明は `scope_risk: unknown` を候補にする。
-* unknownをlow扱いしない。
-
-Escalation候補例:
-
-* `policy_decision.json` が `requires_human_review`。
-* `approval.json` が `not_requested`。
-* 必須相当のartifactが欠落している。
-* artifact間に矛盾がある。
-* parseできないJSONがある。
-* `.env` / secret / token混入疑いがある。
-* summaryとdiffが一致しない。
-* implementation変更なのにテスト根拠が弱い。
-
-* 欠落や不明点は隠さず、Human PM Attention / Escalation Points に上げる。
-
-## 14. QA Decision Candidate Handling
-
-generatorが扱う候補は以下である。
-
-```text
-qa_ok_candidate
-qa_needs_fix_candidate
-qa_blocked_candidate
-qa_unknown_candidate
-```
-
-意味:
-
-* `qa_ok_candidate`: QA観点では大きな懸念が少ない候補。
-* `qa_needs_fix_candidate`: 修正や追加確認が必要な候補。
-* `qa_blocked_candidate`: QA観点で進行停止に近い候補。
-* `qa_unknown_candidate`: 判断に必要な情報不足が大きい候補。
-
-境界:
-
-* これらはFormal Approvalではない。
-* QA decision candidateはfinal decisionではない。
-* generatorはQA decision candidateを提示するだけで、Human PMの最終判断を代替しない。
-* QA decision candidateは `review_result` の確定値ではない。
-* QA passはapprovalではない。
-* test passはapprovalではない。
-
-## 15. Unknown / Warning / Error Handling
-
-generatorはmissing / unknown / warning / errorを区別して扱う設計とする。
-
-ケース例:
-
-* `qa_result.json` が存在しない。
-* `test_result.txt` が存在しない。
-* `git_diff.patch` が存在しない。
-* test結果はpassだがcoverageが不明。
-* artifact変更範囲が不明。
-* `human_summary.md` との整合が確認できない。
-* `policy_decision.json` が `requires_human_review`。
-* `approval.json` が `not_requested`。
-* 必須artifactが欠落している。
-* artifact間に矛盾がある。
-* parseできないJSONがある。
-
-扱い方針:
-
-* missingはSource Artifacts表に出す。
-* unknownはRisk SummaryとHuman PM Attentionに出す。
-* warningは判断材料不足や境界注意として明示する。
-* errorは読めないartifactや重大矛盾の候補として扱う。
-* ただし、optional artifact不足だけで常に即停止とはしない。
-* `qa_result.json` 欠落時も、即停止と断定せず、QA status unknown / evidence不足として安全側に扱う。
-* 欠落や不明点を隠さず、Human PM Attention / Escalation Points に上げる。
-
-## 16. Human PM Authority Boundary
-
-* Human PMが最終判断者である。
-* generatorはHuman PMの判断材料を整えるだけである。
-* generatorはFormal Approvalを生成しない。
-* generatorはfinalized `review_result` を確定しない。
-* generatorは `approval_status: approved` を自動付与しない。
-* generatorは `policy_decision: pass` を自動確定しない。
-* generatorは `next_cline_prompt.md` や `next_cline_prompt_draft.md` を自動生成しない。
-* generatorはClineや外部AI開発ツールへ自動投入しない。
-* Human PM final authorityを維持する。
-
-## 17. Relationship with PM Review Briefing
-
-* `qa_review_note.md` は PM review briefing の入力候補になりうる。
-* PM review briefing はHuman PM向けに複数artifactを統合する。
-* QA review note generator はQA観点に限定する。
-* QA review note generator は PM review briefing を直接生成しない。
-* QA review note generator は Human PMの最終判断を代替しない。
-* PM review briefing generatorは複数artifact横断の統合役であり、QA review note generatorはその前段または補助入力候補として位置づく。
-
-## 18. CLI Design Preview
-
-今回はCLI実装を行わない。
-以下は将来の最小CLI案である。
-
-```powershell
-& .venv\Scripts\python.exe -m governance.qa_review_note_generator --input <governance_output_dir> --output <qa_review_note.md>
-```
-
-将来案としての方針:
-
-* `--input` はGovernance outputs directoryを受け取る想定。
-* `--output` は生成する `qa_review_note.md` の出力先を受け取る想定。
-* 今回はCLI追加をしない。
-* 今回はgenerator実装に入らない。
-
-## 19. Safety Constraints
-
-* 実API / LLM呼び出しをしない。
-* External Executorを起動しない。
-* Cline / Claude Code / Cursor / Codexへ自動投入しない。
-* commit / push / merge / PR作成をしない。
-* Azure / SaaS / DB / 本番操作をしない。
-* raw prompt / raw response / system prompt / secret / token / `.env` を保存しない。
-* Formal Approvalを生成しない。
-* Human PM final authorityを維持する。
-
-## 20. Future Implementation Notes
-
-* Task 3.5で最小実装に入る場合は、まずinput directoryから候補artifactの存在確認を行う。
-* JSON / JSONL / Markdownの読取り失敗をwarnings / errorsとして返せる設計が望ましい。
-* `docs/governance/63_qa_review_note_template_design.md` の構造に沿って出力を固定化する。
-* `docs/governance/64_qa_review_note_manual_sample.md` をsample expectationとして使えるようにする。
-* output既存時の上書き方針、warning表示方針、error時の出力未作成方針は将来実装時に明確化する。
-* generatorは `next_cline_prompt.md` や `next_cline_prompt_draft.md` を生成しない。
-* generatorはClineや外部AI開発ツールへの自動投入機能を持たない。
-* 今回は実装しないことを明確に維持する。
-
-## 21. Acceptance Criteria
-
-* `docs/governance/65_qa_review_note_generator_design.md` が作成されている。
-* QA review note generatorの目的・スコープ・非目的が明確である。
-* 入力artifact候補と欠落時の扱いが明確である。
-* `qa_review_note.md` の出力構成がtemplate設計と整合している。
-* QA decision candidateの扱いがFormal Approvalと分離されている。
-* unknown / warning / error の扱いが明確である。
-* Human PM final authorityが維持されている。
-* PM review briefingとの接続が整理されている。
-* 今回は実装しないことが明確である。
-* READMEに最小限の参照が追加されている。
-* 変更対象外のファイルが変更されていない。
-* 関連テストと全体pytestが実行されている。
+* QA review note generator は QA 観点の整理を補助するが、Formal Approval は行いません。
+* `qa_review_note.md` は Human PM が最終判断する前の review support material です。
+* generator は `review_result` を確定せず、`approval_status: approved` を自動付与せず、`next_cline_prompt.md` も自動生成しません。
+
+## 関連ドキュメント
+
+* [Human PM Assisted AI Team Role Design](./54_human_pm_assisted_ai_team_role_design.md)
+* [PM Assistant AI Role Completion Assessment](./61_pm_assistant_ai_role_completion_assessment.md)
+* [QA Review Note Generator Usage Guide](./66_qa_review_note_generator_usage_guide.md)
+* [QA Review Note Sample Output Review](./67_qa_review_note_sample_output_review.md)
+* [QA AI Role Completion Assessment](./68_qa_ai_role_completion_assessment.md)
+* [AI Notes and PM Briefing Connection Design](./83_ai_notes_pm_briefing_connection_design.md)
+* [Integrated Human PM Review Flow Assessment](./89_integrated_human_pm_review_flow_assessment.md)

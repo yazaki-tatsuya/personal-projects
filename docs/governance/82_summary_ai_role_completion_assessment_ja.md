@@ -85,7 +85,6 @@
 
 * [PM Assistant AI Role Completion Assessment](./61_pm_assistant_ai_role_completion_assessment.md)
 * [QA AI Role Completion Assessment](./68_qa_ai_role_completion_assessment.md)
-* [QA AI Role Completion Assessment 日本語版](./68_qa_ai_role_completion_assessment_ja.md)
 * [Policy AI Role Completion Assessment](./75_policy_ai_role_completion_assessment.md)
 * [Policy AI Role Completion Assessment 日本語版](./75_policy_ai_role_completion_assessment_ja.md)
 * [Summary AI Artifact Summary Design 日本語版](./76_summary_ai_artifact_summary_design_ja.md)
