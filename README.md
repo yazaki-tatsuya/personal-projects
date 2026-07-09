@@ -121,6 +121,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/94_docs_canonicalization_plan.md` - Docs canonicalization plan
 - `docs/governance/95_docs_canonicalization_wave1_report.md` - Docs canonicalization Wave 1 report
 - `docs/governance/96_docs_canonicalization_wave2_report.md` - Docs canonicalization Wave 2 report
+- `docs/governance/97_docs_canonicalization_wave3_report.md` - Docs canonicalization Wave 3 report
 - `docs/governance/73_policy_review_note_generator_usage_guide.md` - Policy review note generator利用ガイド (Japanese canonical document)
 
 Docs canonicalization will migrate Japanese content into the existing `.md` files and remove duplicate `_ja.md` files in phased waves.
@@ -142,14 +143,6 @@ Docs canonicalization will migrate Japanese content into the existing `.md` file
 - `docs/governance/88_pm_briefing_integration_sample_output_review.md` - PM briefing integration sample output review
 - `docs/governance/89_integrated_human_pm_review_flow_assessment.md` - Integrated Human PM review flow assessment
 - `docs/governance/90_sprint14_human_pm_review_flow_understanding_guide.md` - Sprint 14 Human PM review flow understanding guide
-- `docs/governance/83_ai_notes_pm_briefing_connection_design_ja.md` - AI notes and PM briefing connection design Japanese guide
-- `docs/governance/84_pm_briefing_ai_note_integration_template_design_ja.md` - PM briefing AI note integration template design Japanese guide
-- `docs/governance/85_pm_briefing_ai_note_integration_manual_sample_ja.md` - PM briefing AI note integration manual sample Japanese guide
-- `docs/governance/86_pm_briefing_generator_integration_design_ja.md` - PM briefing generator integration design Japanese guide
-- `docs/governance/87_pm_briefing_integration_generator_usage_guide_ja.md` - PM briefing integration generator usage guide Japanese guide
-- `docs/governance/88_pm_briefing_integration_sample_output_review_ja.md` - PM briefing integration sample output review Japanese guide
-- `docs/governance/89_integrated_human_pm_review_flow_assessment_ja.md` - Integrated Human PM review flow assessment Japanese guide
-- `docs/governance/90_sprint14_human_pm_review_flow_understanding_guide_ja.md` - Sprint 14 Human PM review flow understanding guide Japanese guide
 - `governance/pm_review_briefing_generator.py` - Governance outputsからHuman PM向けの `pm_review_briefing.md` draftを生成する最小utility
 - `governance/pm_review_briefing_generator.py` can also integrate `qa_review_note.md`, `policy_review_note.md`, and `artifact_summary.md` into `pm_review_briefing.md` when those artifacts are present.
 - governance/qa_review_note_generator.py - Governance artifactから qa_review_note.md を生成するQA review note generator
