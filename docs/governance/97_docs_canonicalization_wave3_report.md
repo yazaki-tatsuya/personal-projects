@@ -182,3 +182,11 @@ Wave 3 は以下を満たすとき完了です。
 * 83〜92 は Wave 3 の対象でした。
 * 93 は作成していません。
 * 95 / 96 / 97 は各 wave report です。
+
+## 16. Hands-on Practice Follow-up
+
+Sprint 14 の次の実践導線として、Human PM 向けの practice guide を追加しました。
+
+* [Sprint 14 Hands-on Practice Session](./98_sprint14_hands_on_practice_session.md)
+
+この follow-up は、Sprint 15 / Phase 4 に進む前に Human PM が review judgment を練習するためのものです。
