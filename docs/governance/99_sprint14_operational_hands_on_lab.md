@@ -803,3 +803,14 @@ Sprint 15 / Phase 4 Task 1: Multi-agent coordination design
 
 * 先に Human PM が hands-on を実施して UX gap を把握する
 * その後に Phase 4 の design only task へ進む
+
+## PM Review Hands-on Runbook Follow-up
+
+この文書は、end-to-end Human PM review UX lab の全体像を扱います。
+
+実際に横に置いて、この順番で操作するための手順書は以下を参照してください。
+
+- [Sprint 14 PM Review Hands-on Runbook](./100_sprint14_pm_review_hands_on_runbook.md)
+
+この runbook の完了も Formal Approval ではありません。
+Human PM final authority remains required.
