@@ -190,3 +190,4 @@ Sprint 14 の次の実践導線として、Human PM 向けの practice guide を
 * [Sprint 14 Hands-on Practice Session](./98_sprint14_hands_on_practice_session.md)
 
 この follow-up は、Sprint 15 / Phase 4 に進む前に Human PM が review judgment を練習するためのものです。
+その後、この guide には operational walkthrough section も追記され、Human PM が typing-level の repository check と pytest-based review flow check を安全に試せるようにしました。

@@ -122,7 +122,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/95_docs_canonicalization_wave1_report.md` - Docs canonicalization Wave 1 report
 - `docs/governance/96_docs_canonicalization_wave2_report.md` - Docs canonicalization Wave 2 report
 - `docs/governance/97_docs_canonicalization_wave3_report.md` - Docs canonicalization Wave 3 report
-- `docs/governance/98_sprint14_hands_on_practice_session.md` - Sprint 14 hands-on practice session guide
+- `docs/governance/98_sprint14_hands_on_practice_session.md` - Sprint 14 hands-on practice and operational walkthrough guide
 - `docs/governance/73_policy_review_note_generator_usage_guide.md` - Policy review note generator利用ガイド (Japanese canonical document)
 
 Docs canonicalization will migrate Japanese content into the existing `.md` files and remove duplicate `_ja.md` files in phased waves.
