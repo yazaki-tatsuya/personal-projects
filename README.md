@@ -126,6 +126,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/99_sprint14_operational_hands_on_lab.md` - Sprint 14 の experimental operational lab and UX-gap discovery（履歴資料、canonical Phase 4 readiness baseline ではない）
 - `docs/governance/100_sprint14_pm_review_hands_on_runbook.md` - Sprint 14 の historical hands-on runbook（canonical Phase 4 entry point ではない）
 - `docs/governance/101_phase4_readiness_cleanup_report.md` - canonical Phase 4 readiness cleanup report and PM cockpit UX baseline
+- `docs/governance/102_multi_agent_coordination_design.md` - Sprint 15 / Phase 4 Task 1 の multi-agent coordination design。role assignment、handoff、dependency、retry / escalation、Human PM checkpoints、anti-self-execution controls を定義する design-only 文書
 - `docs/governance/73_policy_review_note_generator_usage_guide.md` - Policy review note generator利用ガイド (Japanese canonical document)
 
 Docs canonicalization will migrate Japanese content into the existing `.md` files and remove duplicate `_ja.md` files in phased waves.
