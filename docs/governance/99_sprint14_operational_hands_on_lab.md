@@ -1,5 +1,9 @@
 # Sprint 14 Operational Hands-on Lab
 
+> Status: この文書は Sprint 14 時点の experimental operational lab を記録した履歴資料であり、当時の Human PM review UX gap を露出させるための任意の参考資料です。
+> 現在も操作理解には利用できますが、Phase 4 readiness の canonical baseline ではなく、完全自動の PM cockpit や一気通貫 UX が完成したことを意味しません。
+> Phase 4 readiness の正式な参照先は [101_phase4_readiness_cleanup_report.md](./101_phase4_readiness_cleanup_report.md) であり、既存の責任分界・承認境界は変更しません。
+
 > この文書は Human PM 向けの日本語 canonical 文書です。
 > 目的は、pytest pass を見ることではなく、Human PM が input / output / judgment / next prompt drafting を一連で体験することです。
 > 設計意味・責任分界・承認境界は既存文書から変更していません。

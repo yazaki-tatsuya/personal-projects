@@ -122,12 +122,15 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/95_docs_canonicalization_wave1_report.md` - Docs canonicalization Wave 1 report
 - `docs/governance/96_docs_canonicalization_wave2_report.md` - Docs canonicalization Wave 2 report
 - `docs/governance/97_docs_canonicalization_wave3_report.md` - Docs canonicalization Wave 3 report
-- `docs/governance/98_sprint14_hands_on_practice_session.md` - Sprint 14 hands-on practice and operational walkthrough guide
-- `docs/governance/99_sprint14_operational_hands_on_lab.md` - Sprint 14 operational hands-on lab for end-to-end Human PM review UX
-- `docs/governance/100_sprint14_pm_review_hands_on_runbook.md` - Sprint 14 PM review hands-on runbook for step-by-step Human PM operation
+- `docs/governance/98_sprint14_hands_on_practice_session.md` - Sprint 14 の experimental / optional hands-on practice（履歴資料、canonical Phase 4 readiness baseline ではない）
+- `docs/governance/99_sprint14_operational_hands_on_lab.md` - Sprint 14 の experimental operational lab and UX-gap discovery（履歴資料、canonical Phase 4 readiness baseline ではない）
+- `docs/governance/100_sprint14_pm_review_hands_on_runbook.md` - Sprint 14 の historical hands-on runbook（canonical Phase 4 entry point ではない）
+- `docs/governance/101_phase4_readiness_cleanup_report.md` - canonical Phase 4 readiness cleanup report and PM cockpit UX baseline
 - `docs/governance/73_policy_review_note_generator_usage_guide.md` - Policy review note generator利用ガイド (Japanese canonical document)
 
 Docs canonicalization will migrate Japanese content into the existing `.md` files and remove duplicate `_ja.md` files in phased waves.
+
+Phase 4 readiness の正式な参照先は [`docs/governance/101_phase4_readiness_cleanup_report.md`](docs/governance/101_phase4_readiness_cleanup_report.md) です。`98`〜`100` は削除せず、Sprint 14 時点の任意・履歴資料として保持します。
 
 - `docs/governance/74_policy_review_note_sample_output_review.md` - Policy review note sample output review (Japanese canonical document)
 - `docs/governance/75_policy_ai_role_completion_assessment.md` - Policy AI role completion assessment (Japanese canonical document)

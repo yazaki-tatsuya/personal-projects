@@ -1,5 +1,9 @@
 # Sprint 14 PM Review Hands-on Runbook
 
+> Status: この文書は Sprint 14 時点の PM review hands-on runbook を残す historical document です。
+> 現在も任意の参考手順として利用できますが、Phase 4 readiness の canonical Phase 4 entry point はこの文書ではなく [101_phase4_readiness_cleanup_report.md](./101_phase4_readiness_cleanup_report.md) です。
+> この Runbook の存在は、完全自動の PM cockpit や一気通貫 UX の完成を意味せず、既存の責任分界・承認境界も変更しません。
+
 この文書は、Human PM が 30〜45 分で Sprint 14 の PM review 操作を順番どおりに体験するための Runbook です。
 説明資料ではなく、**横に置いてこの順番で操作する手順書**として使ってください。
 
