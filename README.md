@@ -128,6 +128,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/101_phase4_readiness_cleanup_report.md` - canonical Phase 4 readiness cleanup report and PM cockpit UX baseline
 - `docs/governance/102_multi_agent_coordination_design.md` - Sprint 15 / Phase 4 Task 1 の multi-agent coordination design。role assignment、handoff、dependency、retry / escalation、Human PM checkpoints、anti-self-execution controls を定義する design-only 文書
 - `docs/governance/103_handoff_contract_and_coordination_artifact_design.md` - Sprint 15 / Phase 4 Task 2 の design-only 文書。handoff contract、minimal coordination artifact family、source of truth、append-only history、Human PM controlled boundary を定義する
+- `docs/governance/104_coordination_state_dependency_retry_escalation_design.md` - Sprint 15 / Phase 4 Task 3 の design-only 文書。coordination run state、transition guard、dependency、parallelism、retry、escalation、resume / recovery を定義する。
 - `docs/governance/73_policy_review_note_generator_usage_guide.md` - Policy review note generator利用ガイド (Japanese canonical document)
 
 Docs canonicalization will migrate Japanese content into the existing `.md` files and remove duplicate `_ja.md` files in phased waves.
