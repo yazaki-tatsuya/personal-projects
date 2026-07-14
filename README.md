@@ -130,6 +130,7 @@ Sprint 2時点では、approve 後のみローカルのサンプルコードを�
 - `docs/governance/103_handoff_contract_and_coordination_artifact_design.md` - Sprint 15 / Phase 4 Task 2 の design-only 文書。handoff contract、minimal coordination artifact family、source of truth、append-only history、Human PM controlled boundary を定義する
 - `docs/governance/104_coordination_state_dependency_retry_escalation_design.md` - Sprint 15 / Phase 4 Task 3 の design-only 文書。coordination run state、transition guard、dependency、parallelism、retry、escalation、resume / recovery を定義する。
 - `docs/governance/105_manual_coordination_scenario_and_sample_artifacts.md` - Sprint 15 / Phase 4 Task 4のdocs-only validation文書。1つのmanual scenarioとminimal sample artifact bundleにより、Task 1〜3のcoordination設計、traceability、例外overlayを検証する。
+- `docs/governance/106_minimal_guarded_coordination_implementation_plan.md` - Sprint 15 / Phase 4 Task 5のdocs-only implementation plan。Task 1〜4を最小guarded vertical slice、component、validation、test、Phase 4-B〜D backlogへ落とす。
 - `docs/governance/73_policy_review_note_generator_usage_guide.md` - Policy review note generator利用ガイド (Japanese canonical document)
 
 Docs canonicalization will migrate Japanese content into the existing `.md` files and remove duplicate `_ja.md` files in phased waves.
