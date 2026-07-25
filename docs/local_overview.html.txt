@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workato Recipe AI Foundation 現状サマリ</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #5e6b7f;
+      --line: #dce3ec;
+      --accent: #335cff;
+      --ok: #137a45;
+      --warn: #9a6500;
+      --danger: #b42318;
+      --code: #111827;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+      line-height: 1.65;
+    }
+    .page { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 36px 0 64px; }
+    header {
+      padding: 30px;
+      border-radius: 18px;
+      color: #fff;
+      background: linear-gradient(135deg, #243b80, #335cff);
+      box-shadow: 0 12px 30px rgba(28, 52, 120, .18);
+    }
+    header h1 { margin: 0 0 8px; font-size: clamp(1.65rem, 4vw, 2.45rem); line-height: 1.3; }
+    header p { margin: 0; color: #e8edff; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .14);
+      font-size: .88rem;
+    }
+    main { display: grid; gap: 18px; margin-top: 20px; }
+    .card {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 3px 12px rgba(30, 45, 70, .05);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.25rem; }
+    .card h3 { margin: 20px 0 8px; font-size: 1rem; }
+    .card p:last-child, .card ul:last-child, .card ol:last-child { margin-bottom: 0; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    ul, ol { margin: 8px 0; padding-left: 1.45rem; }
+    li + li { margin-top: 5px; }
+    code { font-family: Consolas, "SFMono-Regular", monospace; font-size: .92em; }
+    :not(pre) > code { padding: 2px 6px; border-radius: 5px; background: #edf1f7; }
+    pre {
+      overflow-x: auto;
+      margin: 12px 0 0;
+      padding: 15px;
+      border-radius: 9px;
+      background: var(--code);
+      color: #e5e7eb;
+      line-height: 1.55;
+    }
+    .status { margin-right: 5px; }
+    .ok { color: var(--ok); font-weight: 700; }
+    .warn { color: var(--warn); font-weight: 700; }
+    .danger { color: var(--danger); font-weight: 700; }
+    .flow { counter-reset: step; display: grid; gap: 10px; list-style: none; padding: 0; }
+    .flow li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; border-left: 4px solid var(--accent); background: #f6f8ff; }
+    .flow li::before { counter-increment: step; content: counter(step, decimal-leading-zero); color: var(--accent); font-weight: 800; }
+    .script-list { display: grid; gap: 9px; }
+    .script-list div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .script-list dt { font-weight: 700; }
+    .script-list dd { margin: 2px 0 0; color: var(--muted); }
+    .tree { white-space: pre; }
+    footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: .85rem; }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 20px, 1120px); padding-top: 10px; }
+      header, .card { padding: 19px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; }
+      .page { width: 100%; padding: 0; }
+      header, .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Workato Recipe AI Foundation 現状サマリ</h1>
+      <p>次のPhaseへ進む前に、PoC基盤の目的・到達点・構成・安全ガード・実行フローを俯瞰するローカル資料です。</p>
+      <div class="legend" aria-label="ステータス凡例">
+        <span class="badge">✅ 確認済み</span>
+        <span class="badge">⚠️ 未確認・要注意</span>
+        <span class="badge">🚫 禁止・未実行</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>1. 目的</h2>
+        <p>WorkatoレシピをGUIだけでなく、<strong>AI/Cline + Workato API</strong>で読み取り・生成・検証・新規作成し、検証用レシピへ安全にPUT更新するためのPoC基盤です。実データと公開可能な仕組みを分離し、次段階の変更を小さく検証できる土台を提供します。</p>
+      </section>
+
+      <section class="card">
+        <h2>2. 現在の到達点</h2>
+        <ul>
+          <li><span class="status">✅</span>RLCM exportの文字化け・フォルダ構造問題をUTF-8展開で解消</li>
+          <li><span class="status">✅</span>Recipes APIで既存recipe code/configを取得</li>
+          <li><span class="status">✅</span>既存code/configから検証用レシピを新規作成</li>
+          <li><span class="status">✅</span>AI修正版codeから検証用レシピを新規作成</li>
+          <li><span class="status">✅</span>既存の検証用レシピへPUT更新</li>
+          <li><span class="status">✅</span>更新対象をcomment 1箇所だけに限定</li>
+          <li><span class="status">🚫</span>start / stop / delete等は未実行</li>
+          <li><span class="status">🚫</span>本番レシピは未更新</li>
+        </ul>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h2>3. ディレクトリ構成</h2>
+          <pre class="tree"><code>scripts/                     # 実行・安全確認スクリプト
+docs/                        # 公開可能な説明・テンプレート
+├─ local_overview.html       # 本サマリ
+├─ poc_result_template.md    # Git管理対象テンプレート
+└─ poc_result.md             # Git管理外のローカル証跡
+.workato-local/
+├─ .env                      # Git管理外のローカル設定
+└─ outputs/                  # Git管理外の実行成果物</code></pre>
+        </section>
+
+        <section class="card">
+          <h2>4. Git管理方針</h2>
+          <ul>
+            <li><span class="status">✅</span>仕組み・テンプレート・安全設計はGit管理</li>
+            <li><span class="status">🚫</span>個別実行結果・APIレスポンス・環境固有識別子・認証情報・outputsはGit管理外</li>
+            <li><code>docs/poc_result.md</code> はローカル証跡</li>
+            <li><code>docs/poc_result_template.md</code> は公開可能テンプレート</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>5. 主要スクリプト一覧</h2>
+        <dl class="script-list">
+          <div><dt><code>00_git_safety_check.ps1</code></dt><dd>追跡・ステージ対象を許可リストと禁止パターンで検査し、秘密情報やローカル成果物の混入を防ぎます。</dd></div>
+          <div><dt><code>01_check_auth.ps1</code></dt><dd>認証の有効性だけを確認します。機密値やレスポンスは保存・表示しません。</dd></div>
+          <div><dt><code>02_list_projects.ps1</code></dt><dd>利用可能なプロジェクトを確認し、結果をローカル成果物領域へ保存します。</dd></div>
+          <div><dt><code>03_create_sandbox_folder.ps1</code></dt><dd>許可された親領域の下へ検証用フォルダを新規作成します。既存結果があれば重複防止のため停止します。</dd></div>
+          <div><dt><code>04_export_seed_recipe.ps1</code></dt><dd>seedレシピを読み取り、detail・code・configをローカル成果物領域へ分離保存します。既存レシピは変更しません。</dd></div>
+          <div><dt><code>05_create_recipe_from_seed.ps1</code></dt><dd>seedのcode/configを使い、停止状態の検証用レシピを新規作成します。</dd></div>
+          <div><dt><code>06_create_recipe_from_generated_code.ps1</code></dt><dd>AI修正版codeの差分と形式を検証し、PASSの場合だけ停止状態の検証用レシピを新規作成します。</dd></div>
+          <div><dt><code>07_prepare_update_code.ps1</code></dt><dd>PUT用codeを生成し、comment 1箇所以外が不変であることを厳格に検証します。</dd></div>
+          <div><dt><code>08_update_generated_recipe.ps1</code></dt><dd>06で作成した停止中の検証用レシピだけを対象に、事前ガード通過後にPUT更新します。</dd></div>
+          <div><dt><code>_common.ps1</code></dt><dd>設定読込、出力先解決、JSON処理、API呼出し、PUT先制限などの共通処理を提供します。</dd></div>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2>6. 実行フロー</h2>
+        <ol class="flow">
+          <li><div><strong>認証確認</strong><br>接続前提を確認し、機密値は表示しない。</div></li>
+          <li><div><strong>プロジェクト確認</strong><br>検証対象の配置先候補を確認する。</div></li>
+          <li><div><strong>サンドボックスフォルダ作成</strong><br>PoC専用の作業領域を新規作成する。</div></li>
+          <li><div><strong>seed recipe取得</strong><br>既存レシピからcode/configを読み取る。</div></li>
+          <li><div><strong>seed code/configで新規作成</strong><br>取得内容を使って検証用レシピを作成する。</div></li>
+          <li><div><strong>generated codeで新規作成</strong><br>AI修正版を事前検証して新規作成する。</div></li>
+          <li><div><strong>PUT更新用code生成・検証</strong><br>comment限定差分であることを確認する。</div></li>
+          <li><div><strong>検証用レシピへPUT更新</strong><br>対象・停止状態・validationを再確認して更新する。</div></li>
+        </ol>
+        <h3>実行例</h3>
+        <pre><code>pwsh -ExecutionPolicy Bypass -File scripts/01_check_auth.ps1
+pwsh -ExecutionPolicy Bypass -File scripts/02_list_projects.ps1
+pwsh -ExecutionPolicy Bypass -File scripts/03_create_sandbox_folder.ps1
+pwsh -ExecutionPolicy Bypass -File scripts/04_export_seed_recipe.ps1
+pwsh -ExecutionPolicy Bypass -File scripts/05_create_recipe_from_seed.ps1
+pwsh -ExecutionPolicy Bypass -File scripts/06_create_recipe_from_generated_code.ps1
+pwsh -ExecutionPolicy Bypass -File scripts/07_prepare_update_code.ps1
+pwsh -ExecutionPolicy Bypass -File scripts/08_update_generated_recipe.ps1</code></pre>
+      </section>
+
+      <section class="card">
+        <h2>7. 安全ガード</h2>
+        <div class="grid">
+          <div>
+            <h3 class="ok">✅ ローカル分離</h3>
+            <ul>
+              <li><code>.env</code> は <code>.workato-local/.env</code> 配置を推奨</li>
+              <li>outputsは <code>.workato-local/outputs</code> に隔離</li>
+              <li><code>.workato-local</code> 全体をGit管理外に設定</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="danger">🚫 操作制限</h3>
+            <ul>
+              <li>PUTは <code>/api/recipes/{正の数値ID}</code> のみ許可</li>
+              <li>start / stop / delete / force_run / reset_triggerは禁止</li>
+              <li>稼働中なら停止操作をせず中止</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="ok">✅ PUT body制限</h3>
+            <ul>
+              <li>送信対象は <code>recipe.code</code> と <code>recipe.description</code> のみ</li>
+              <li><code>name</code> / <code>folder_id</code> / <code>config</code> は送らない</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="warn">⚠️ 実行前検証</h3>
+            <ul>
+              <li>対象名prefix <code>AI_GENERATED_UPLOAD_TEST_</code> を必須確認</li>
+              <li><code>running=true</code> なら中止</li>
+              <li>validationがPASSでなければ中止</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h2>8. 現時点で確認済み</h2>
+          <ul>
+            <li>✅ 新規作成PoC成功</li>
+            <li>✅ AI修正版codeの新規作成成功</li>
+            <li>✅ PUT更新PoC成功</li>
+            <li>✅ prefixガードが誤対象で停止した実績あり</li>
+            <li>✅ <code>.workato-local/.env</code> 参照対応済み</li>
+            <li>✅ ExecutionPolicyは子プロセス限定Bypassで対応可能</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>9. 未確認事項</h2>
+          <ul>
+            <li>⚠️ 実業務マッピング変更</li>
+            <li>⚠️ 複数step変更</li>
+            <li>⚠️ Lookup Table / Data Tableの変更</li>
+            <li>⚠️ RLCM package再import</li>
+            <li>🚫 本番反映</li>
+            <li>⚠️ チーム運用</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>10. 次のPhase候補</h2>
+        <ol>
+          <li><strong>Phase 2:</strong> comment / metadata系の別変更</li>
+          <li><strong>Phase 3:</strong> 検証用レシピで1項目マッピング変更</li>
+          <li><strong>Phase 4:</strong> 小さな条件分岐・エラー文言変更</li>
+          <li><strong>Phase 5:</strong> RLCM export → Git差分 → AIレビュー → API反映の一連化</li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <h2>11. よくある注意点</h2>
+        <ul>
+          <li>⚠️ Windows標準ZIP展開では、ファイル名やフォルダ構造が文字化けする可能性があります。UTF-8を扱える方法で展開します。</li>
+          <li>⚠️ PowerShell ExecutionPolicyにより実行できない場合は、永続設定を変えず子プロセス限定のBypassを使います。</li>
+          <li>⚠️ <code>.env</code> は推奨配置を使い、複数箇所へ重複配置しません。値は画面・ログ・文書へ出しません。</li>
+          <li>⚠️ PC切替時はローカル成果物が引き継がれないため、パスと前提ファイルを再確認します。</li>
+          <li>🚫 Clineへ機密値を表示させず、ローカル成果物の内容を会話や公開文書へ貼り付けません。</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>ローカル閲覧専用・外部リソース不使用。個別実行結果や環境固有情報は含みません。</footer>
+  </div>
+</body>
+</html>
