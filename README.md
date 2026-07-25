@@ -1,15 +1,18 @@
 # Workato Recipe 作成ツール
 
-AIで生成・修正した Workato recipe code JSON を事前検証し、**検証用フォルダへ新規レシピとして作成するだけ**の汎用PowerShellツールです。実recipe・APIレスポンス・認証情報は、Git管理対象から分離した `.workato-local/` にのみ保存します。
+AIで生成・修正した Workato recipe code JSON を事前検証し、検証用フォルダへ新規レシピとして作成します。追加のPUT更新PoCは、**手順7（スクリプト06）で作成した停止中の検証用レシピだけ**を対象にします。実recipe・APIレスポンスはGitルートの `.workato-local/outputs/`、認証設定は推奨配置の `.workato-local/.env` に保存し、いずれもGit管理対象から分離します。
 
 ## 安全方針
 
 - API認証は Bearer token を使用し、トークンをログへ出力しません。
 - `.workato-local/` 全体は `.gitignore` の対象です。
-- `.env`、recipe code/config、APIレスポンス、差分、個別PoC結果はすべて `.workato-local/` に隔離します。
-- 既存レシピに対する `PUT` / `DELETE` は実装していません。
+- `.env` の推奨配置は `.workato-local/.env` です。互換性のためGitルート直下の `.env` も利用できますが、両方に存在する場合は設定の取り違えを防ぐためAPI通信前に停止します。
+- recipe code/config、APIレスポンス、差分、個別PoC結果は既定で `.workato-local/outputs/` に隔離します。
+- `PUT` は `/api/recipes/{数値ID}` に限定し、手順7で作成結果を保存した検証用レシピだけに使用します。本番レシピ更新は対象外です。
+- `DELETE` / `PATCH` は実装していません。
 - レシピの start / stop API は実装していません。作成したレシピは起動しません。
-- レシピ作成は `POST /api/recipes` のみです。
+- レシピの接続、trigger reset、強制実行を行うAPIは実装していません。
+- 新規レシピ作成は `POST /api/recipes` のみです。
 - `generated_code.json` は、差分と事前検証結果を保存して PASS になった場合だけ投入します。
 - 作成結果ファイルが既にある場合は、意図しない重複作成を防ぐため停止します。
 
@@ -28,12 +31,13 @@ AIで生成・修正した Workato recipe code JSON を事前検証し、**検�
 PowerShell 7でリポジトリルートから実行します。
 
 ```powershell
-New-Item -ItemType Directory -Path .workato-local -Force
-Copy-Item .env.example .workato-local/.env
+New-Item -ItemType Directory -Path .workato-local/outputs -Force
 code .workato-local/.env
 ```
 
-`.workato-local/.env` に以下を設定します。このファイルと同ディレクトリの全内容はGit管理しません。
+推奨配置である `.workato-local/.env` に以下を設定します。互換配置としてGitルート直下の `.env` も参照できます。探索順はGitルート直下、次に `.workato-local/.env` ですが、両方が存在する場合は曖昧な設定を選ばず停止します。どちらも存在しない場合もAPI通信前に停止します。`.env` と `.workato-local/` はGit管理しません。各スクリプトは `git rev-parse --show-toplevel` でGitルートを検出します。
+
+成果物ディレクトリはスクリプトが自動作成しません。存在しない場合はAPI通信前に停止します。
 
 ## 実行順
 
@@ -118,8 +122,10 @@ pwsh -File scripts/06_create_recipe_from_generated_code.ps1
 任意の名前を指定する場合:
 
 ```powershell
-pwsh -File scripts/06_create_recipe_from_generated_code.ps1 -Name 'AI generated recipe PoC'
+pwsh -File scripts/06_create_recipe_from_generated_code.ps1 -Name 'AI_GENERATED_UPLOAD_TEST_my-poc'
 ```
+
+更新PoCの安全ガードに使用するため、名前を指定する場合も必ず `AI_GENERATED_UPLOAD_TEST_` で始めてください。既定名もこのprefixで始まります。
 
 以下を順に行います。
 
@@ -132,9 +138,30 @@ pwsh -File scripts/06_create_recipe_from_generated_code.ps1 -Name 'AI generated 
 
 検証がFAILの場合、APIには投入しません。差分は簡易的な行単位比較のため、人によるレビューも行ってください。
 
+### 8. 06で作成した検証用レシピのcomment限定PUT更新PoC
+
+必ず次の順で実行します。
+
+```powershell
+pwsh -File scripts/07_prepare_update_code.ps1
+pwsh -File scripts/08_update_generated_recipe.ps1
+```
+
+1. `07_prepare_update_code.ps1` が `generated_code.json` の `$.block[0].comment` を「APIトークンよりアクセストークンを取得（PoC検証用コピー）」から「APIトークンよりアクセストークンを取得（PoC検証用PUT更新）」へ変更します。
+2. trigger、step数・順序、connector/provider、datapillを含む全input、およびconnection/configを含むその他すべての値が不変であることを検証します。
+3. PASSの場合だけ `update_code.json` を作成します。差分と検証結果は `update_code_diff.md`、`update_code_validation.md` に保存します。
+4. `08_update_generated_recipe.ps1` は `generated_recipe_created.json` の作成結果からだけIDを取得し、更新前の詳細をGETして `update_target_before.json` に保存します。手入力IDや環境変数のrecipe IDは使用しません。
+5. 対象名が `AI_GENERATED_UPLOAD_TEST_` で始まり、`running=false` で、07の検証がPASSの場合だけ `PUT /api/recipes/{id}` を実行します。稼働中でも停止操作は行わず中止します。
+6. PUT結果を `update_recipe_result.json`、更新後のGET結果を `update_target_after.json` に保存します。
+
+> [!CAUTION]
+> PUT更新対象は06で作成した検証用レシピのみです。本番レシピ、Seedレシピ、05で作成したレシピは更新対象外です。name / folder_id / config、connection、trigger、step構成は変更しません。
+
 ## ローカル専用成果物
 
 `.workato-local/outputs/` の生成物は機密情報やレシピ実装を含むため、ディレクトリ全体を `.gitignore` でGit管理対象外にしています。旧 `outputs/` と成果物固有のファイル名も多重にignoreし、誤配置時の事故を防ぎます。
+
+`WORKATO_OUTPUT_DIR` を指定しない限り、04〜08を含む全スクリプトの入力・出力先はGitルート配下の `.workato-local/outputs/` です。08は同ディレクトリの `generated_recipe_created.json`、`update_code.json`、`update_code_validation.md` を入力とし、`update_target_before.json`、`update_recipe_result.json`、`update_target_after.json` を出力します。
 
 | ファイル | 内容 |
 |---|---|
@@ -148,6 +175,12 @@ pwsh -File scripts/06_create_recipe_from_generated_code.ps1 -Name 'AI generated 
 | `generated_code_diff.md` | Seedとの差分 |
 | `generated_code_validation.md` | API投入前の検証結果 |
 | `generated_recipe_created.json` | 生成コードによる新規作成結果 |
+| `update_code.json` | commentだけを変更し、事前検証にPASSした更新用recipe code |
+| `update_code_diff.md` | 更新用codeの許可された差分 |
+| `update_code_validation.md` | PUT投入前の厳格な検証結果 |
+| `update_target_before.json` | PUT更新前の対象レシピ詳細 |
+| `update_recipe_result.json` | PUT更新結果 |
+| `update_target_after.json` | PUT更新後の対象レシピ詳細 |
 
 ## 再実行時の注意
 
@@ -186,5 +219,6 @@ git diff --cached --stat
 | POST | `/api/folders` | 検証用フォルダ新規作成 |
 | GET | `/api/recipes/:id` | Seedレシピ読み取り |
 | POST | `/api/recipes` | レシピ新規作成 |
+| PUT | `/api/recipes/{数値ID}` | 06で作成した停止中の検証用レシピのcomment限定更新 |
 
-`PUT`、`DELETE`、start/stop エンドポイントはコード内にありません。
+`PUT` は共通関数と08の両方で `/api/recipes/{数値ID}` だけに制限します。`DELETE` / `PATCH` や、start / stop / connect / reset trigger / force run の各操作は実装していません。

@@ -20,6 +20,7 @@ try {
         '^\.gitignore$',
         '^README\.md$',
         '^docs/security\.md$',
+        '^docs/poc_result_template\.md$',
         '^\.githooks/pre-commit$',
         '^scripts/[^/]+\.ps1$'
     )

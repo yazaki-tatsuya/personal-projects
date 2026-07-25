@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Name = "Generated code validation $(Get-Date -Format 'yyyyMMdd-HHmmss')"
+    [string]$Name = "AI_GENERATED_UPLOAD_TEST_$(Get-Date -Format 'yyyyMMdd-HHmmss')"
 )
 
 . (Join-Path $PSScriptRoot '_common.ps1')

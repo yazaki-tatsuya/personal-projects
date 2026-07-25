@@ -2,7 +2,11 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 function Get-RepositoryRoot {
-    return (Split-Path -Parent $PSScriptRoot)
+    $root = & git -C $PSScriptRoot rev-parse --show-toplevel 2>$null
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($root)) {
+        throw 'Gitルートを検出できません。Gitリポジトリ内から実行してください。'
+    }
+    return [System.IO.Path]::GetFullPath($root.Trim())
 }
 
 function Get-LocalWorkspaceRoot {
@@ -10,13 +14,25 @@ function Get-LocalWorkspaceRoot {
 }
 
 function Import-DotEnv {
-    param([string]$Path = (Join-Path (Get-LocalWorkspaceRoot) '.env'))
+    $repositoryRoot = Get-RepositoryRoot
+    $rootDotEnvPath = Join-Path $repositoryRoot '.env'
+    $localDotEnvPath = Join-Path (Join-Path $repositoryRoot '.workato-local') '.env'
+    $existingPaths = @(
+        @(
+            $rootDotEnvPath
+            $localDotEnvPath
+        ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf }
+    )
 
-    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
-        throw ".env が見つかりません: $Path (.env.example を .workato-local/.env へコピーして設定してください)"
+    if ($existingPaths.Count -eq 0) {
+        throw '.env が見つかりません。推奨配置 .workato-local/.env またはGitルート直下の .env を作成してください。'
     }
+    if ($existingPaths.Count -gt 1) {
+        throw '.env がGitルート直下と .workato-local 配下の両方に存在します。設定の取り違えを防ぐため、使用する一方だけを残して再実行してください。'
+    }
+    $path = $existingPaths[0]
 
-    foreach ($line in Get-Content -LiteralPath $Path -Encoding UTF8) {
+    foreach ($line in Get-Content -LiteralPath $path -Encoding UTF8) {
         $trimmed = $line.Trim()
         if (-not $trimmed -or $trimmed.StartsWith('#')) { continue }
 
@@ -34,6 +50,26 @@ function Import-DotEnv {
     }
 }
 
+function Get-LocalOutputDirectory {
+    $repositoryRoot = Get-RepositoryRoot
+    $configuredPath = [Environment]::GetEnvironmentVariable('WORKATO_OUTPUT_DIR', 'Process')
+    if ([string]::IsNullOrWhiteSpace($configuredPath)) {
+        $configuredPath = '.workato-local/outputs'
+    }
+
+    $outputDirectory = if ([System.IO.Path]::IsPathRooted($configuredPath)) {
+        [System.IO.Path]::GetFullPath($configuredPath)
+    }
+    else {
+        [System.IO.Path]::GetFullPath((Join-Path $repositoryRoot $configuredPath))
+    }
+
+    if (-not (Test-Path -LiteralPath $outputDirectory -PathType Container)) {
+        throw "ローカル成果物ディレクトリが見つかりません: $outputDirectory (既定: .workato-local/outputs、WORKATO_OUTPUT_DIRで上書き可能)"
+    }
+    return $outputDirectory
+}
+
 function Get-RequiredEnvironmentVariable {
     param([Parameter(Mandatory)][string]$Name)
 
@@ -47,10 +83,10 @@ function Get-RequiredEnvironmentVariable {
 function Initialize-WorkatoContext {
     Import-DotEnv
 
+    # API設定を組み立てる前に、ローカル成果物ディレクトリの前提を検証する。
+    $outputDirectory = Get-LocalOutputDirectory
     $token = Get-RequiredEnvironmentVariable 'WORKATO_TOKEN'
     $baseUrl = (Get-RequiredEnvironmentVariable 'WORKATO_BASE_URL').TrimEnd('/')
-    $outputDirectory = Join-Path (Get-LocalWorkspaceRoot) 'outputs'
-    New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null
 
     return @{
         BaseUrl = $baseUrl
@@ -65,10 +101,14 @@ function Initialize-WorkatoContext {
 function Invoke-WorkatoApi {
     param(
         [Parameter(Mandatory)][hashtable]$Context,
-        [Parameter(Mandatory)][ValidateSet('GET', 'POST')][string]$Method,
+        [Parameter(Mandatory)][ValidateSet('GET', 'POST', 'PUT')][string]$Method,
         [Parameter(Mandatory)][string]$Path,
         [AllowNull()][object]$Body
     )
+
+    if ($Method -eq 'PUT' -and $Path -notmatch '^/api/recipes/[1-9][0-9]*$') {
+        throw "PUTは /api/recipes/{数値ID} にのみ許可されています (path=$Path)。"
+    }
 
     $parameters = @{
         Method = $Method

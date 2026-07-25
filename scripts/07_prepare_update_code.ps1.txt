@@ -1,0 +1,196 @@
+[CmdletBinding()]
+param()
+
+. (Join-Path $PSScriptRoot '_common.ps1')
+
+$beforeComment = 'APIトークンよりアクセストークンを取得（PoC検証用コピー）'
+$afterComment = 'APIトークンよりアクセストークンを取得（PoC検証用PUT更新）'
+Import-DotEnv
+$outputDirectory = Get-LocalOutputDirectory
+$generatedPath = Join-Path $outputDirectory 'generated_code.json'
+$updatePath = Join-Path $outputDirectory 'update_code.json'
+$diffPath = Join-Path $outputDirectory 'update_code_diff.md'
+$validationPath = Join-Path $outputDirectory 'update_code_validation.md'
+
+function ConvertFrom-RecipeCodeValue {
+    param([Parameter(Mandatory)][object]$Value)
+
+    if ($Value -is [string]) {
+        return $Value | ConvertFrom-Json -Depth 100
+    }
+    return $Value
+}
+
+function ConvertTo-CanonicalJson {
+    param([AllowNull()][object]$Value)
+    return ($Value | ConvertTo-Json -Depth 100 -Compress)
+}
+
+function Copy-JsonValue {
+    param([Parameter(Mandatory)][object]$Value)
+    return (ConvertTo-CanonicalJson $Value) | ConvertFrom-Json -Depth 100
+}
+
+function Add-Check {
+    param(
+        [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
+        [AllowEmptyString()]
+        [System.Collections.Generic.List[string]]$Report,
+        [Parameter(Mandatory)][bool]$Passed,
+        [Parameter(Mandatory)][string]$Message
+    )
+    $mark = if ($Passed) { 'x' } else { ' ' }
+    $Report.Add("- [$mark] $Message")
+}
+
+function Get-TriggerOnly {
+    param([Parameter(Mandatory)][object]$Code)
+    $copy = Copy-JsonValue $Code
+    if ($copy.PSObject.Properties.Name -contains 'block') {
+        $copy.PSObject.Properties.Remove('block')
+    }
+    return $copy
+}
+
+function Get-StepIdentity {
+    param([Parameter(Mandatory)][object]$Step)
+    $parts = foreach ($name in @('number', 'uuid', 'as', 'provider', 'name', 'keyword')) {
+        $value = if ($Step.PSObject.Properties.Name -contains $name) { $Step.$name } else { $null }
+        "$name=$(ConvertTo-CanonicalJson $value)"
+    }
+    return ($parts -join '|')
+}
+
+function Write-UpdateDiffReport {
+    param(
+        [Parameter(Mandatory)][string]$OldValue,
+        [Parameter(Mandatory)][string]$NewValue,
+        [Parameter(Mandatory)][string]$Path
+    )
+    $content = @(
+        '# update_code.json 差分'
+        ''
+        "生成日時: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K')"
+        ''
+        '許可された変更パス: `$.block[0].comment`'
+        ''
+        '```diff'
+        "- $.block[0].comment: $OldValue"
+        "+ $.block[0].comment: $NewValue"
+        '```'
+        ''
+    ) -join "`n"
+    [System.IO.File]::WriteAllText($Path, $content, [System.Text.UTF8Encoding]::new($false))
+}
+
+foreach ($stalePath in @($updatePath, $diffPath)) {
+    if (Test-Path -LiteralPath $stalePath) {
+        throw "既存成果物を削除・上書きしないため停止しました: $stalePath"
+    }
+}
+
+$report = [System.Collections.Generic.List[string]]::new()
+$report.Add('# update_code.json 事前検証結果')
+$report.Add('')
+$report.Add("検証日時: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K')")
+$report.Add('')
+$isValid = $true
+
+try {
+    $storedGeneratedCode = Read-JsonFile $generatedPath
+    $generatedCode = ConvertFrom-RecipeCodeValue $storedGeneratedCode
+    if ($null -eq $generatedCode -or $generatedCode -is [ValueType] -or $generatedCode -is [string]) {
+        throw 'generated_code.json のrecipe codeはJSONオブジェクトではありません。'
+    }
+    if (-not ($generatedCode.PSObject.Properties.Name -contains 'block') -or @($generatedCode.block).Count -lt 1) {
+        throw 'generated_code.json に $.block[0] がありません。'
+    }
+    if (-not ($generatedCode.block[0].PSObject.Properties.Name -contains 'comment')) {
+        throw 'generated_code.json に $.block[0].comment がありません。'
+    }
+
+    $actualBeforeComment = [string]$generatedCode.block[0].comment
+    $commentMatches = $actualBeforeComment -ceq $beforeComment
+    Add-Check $report $commentMatches '変更前の $.block[0].comment が期待値と完全一致します。'
+    $isValid = $isValid -and $commentMatches
+
+    $updateCode = Copy-JsonValue $generatedCode
+    $updateCode.block[0].comment = $afterComment
+
+    $triggerMatches = (ConvertTo-CanonicalJson (Get-TriggerOnly $generatedCode)) -ceq
+        (ConvertTo-CanonicalJson (Get-TriggerOnly $updateCode))
+    Add-Check $report $triggerMatches 'triggerが完全一致します。'
+    $isValid = $isValid -and $triggerMatches
+
+    $oldSteps = @($generatedCode.block)
+    $newSteps = @($updateCode.block)
+    $stepCountMatches = $oldSteps.Count -eq $newSteps.Count
+    Add-Check $report $stepCountMatches 'step数が完全一致します。'
+    $isValid = $isValid -and $stepCountMatches
+
+    $oldOrder = @($oldSteps | ForEach-Object { Get-StepIdentity $_ })
+    $newOrder = @($newSteps | ForEach-Object { Get-StepIdentity $_ })
+    $stepOrderMatches = (ConvertTo-CanonicalJson $oldOrder) -ceq (ConvertTo-CanonicalJson $newOrder)
+    Add-Check $report $stepOrderMatches 'stepの追加・削除・並べ替えがありません。'
+    $isValid = $isValid -and $stepOrderMatches
+
+    $oldProviders = @($oldSteps | ForEach-Object { if ($_.PSObject.Properties.Name -contains 'provider') { $_.provider } else { $null } })
+    $newProviders = @($newSteps | ForEach-Object { if ($_.PSObject.Properties.Name -contains 'provider') { $_.provider } else { $null } })
+    $providersMatch = (ConvertTo-CanonicalJson $oldProviders) -ceq (ConvertTo-CanonicalJson $newProviders)
+    Add-Check $report $providersMatch '全stepのconnector/providerが完全一致します。'
+    $isValid = $isValid -and $providersMatch
+
+    $oldInputs = @($oldSteps | ForEach-Object { if ($_.PSObject.Properties.Name -contains 'input') { $_.input } else { $null } })
+    $newInputs = @($newSteps | ForEach-Object { if ($_.PSObject.Properties.Name -contains 'input') { $_.input } else { $null } })
+    $inputsMatch = (ConvertTo-CanonicalJson $oldInputs) -ceq (ConvertTo-CanonicalJson $newInputs)
+    Add-Check $report $inputsMatch 'datapill参照を含む全inputが完全一致します。'
+    $isValid = $isValid -and $inputsMatch
+
+    $restoredCode = Copy-JsonValue $updateCode
+    $restoredCode.block[0].comment = $actualBeforeComment
+    $onlyAllowedDifference = (ConvertTo-CanonicalJson $restoredCode) -ceq (ConvertTo-CanonicalJson $generatedCode)
+    Add-Check $report $onlyAllowedDifference 'connection/configを含め、許可した $.block[0].comment 以外に差分がありません。'
+    $isValid = $isValid -and $onlyAllowedDifference
+
+    $commentChanged = ([string]$updateCode.block[0].comment -ceq $afterComment) -and
+        ([string]$updateCode.block[0].comment -cne $actualBeforeComment)
+    Add-Check $report $commentChanged '$.block[0].comment のみが指定した変更後の値になっています。'
+    $isValid = $isValid -and $commentChanged
+
+    Write-UpdateDiffReport -OldValue $actualBeforeComment -NewValue ([string]$updateCode.block[0].comment) -Path $diffPath
+    if ($isValid) {
+        # 入力がJSON文字列なら同じ保存形式を維持する。
+        $valueToWrite = if ($storedGeneratedCode -is [string]) { ConvertTo-CanonicalJson $updateCode } else { $updateCode }
+        Write-JsonFile -Value $valueToWrite -Path $updatePath
+    }
+}
+catch {
+    $isValid = $false
+    Add-Check $report $false "検証エラー: $($_.Exception.Message)"
+    $failureDiff = @(
+        '# update_code.json 差分'
+        ''
+        "生成日時: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K')"
+        ''
+        '**差分生成失敗: 検証が完了していないため投入禁止**'
+        ''
+    ) -join "`n"
+    [System.IO.File]::WriteAllText($diffPath, $failureDiff, [System.Text.UTF8Encoding]::new($false))
+}
+
+$report.Add('')
+if ($isValid) {
+    $report.Add('**結果: PASS（PUT投入可能）**')
+}
+else {
+    $report.Add('**結果: FAIL（PUT投入禁止）**')
+}
+$report.Add('')
+$report.Add('> PASSの場合だけ update_code.json を作成します。既存成果物は削除・上書きせず停止します。')
+[System.IO.File]::WriteAllText($validationPath, ($report -join "`n"), [System.Text.UTF8Encoding]::new($false))
+
+if (-not $isValid) {
+    throw "PUT更新用codeの検証に失敗しました。結果: $validationPath"
+}
+Write-Host "comment限定の更新code・差分・検証結果を作成しました: $updatePath"

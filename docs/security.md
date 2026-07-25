@@ -6,6 +6,7 @@
 - `README.md`: 利用手順
 - `.env.example`: 値を持たない設定テンプレート
 - `docs/security.md`: 本方針
+- `docs/poc_result_template.md`: 機密情報・環境固有値を持たない汎用PoC結果テンプレート
 - `.githooks/`: コミット前チェック
 
 ## 追跡しないもの
@@ -18,6 +19,8 @@
 - プロジェクト、フォルダ、レシピのID
 - 生成コード、差分、validation結果
 - 個別PoCの実施結果
+
+`docs/poc_result.md` は個別PoCのローカル証跡としてGitへ登録しません。リポジトリへ登録するPoC文書は、実値を含まない `docs/poc_result_template.md` のみとします。
 
 旧 `outputs/` や誤配置されやすい成果物名も `.gitignore` で個別に拒否します。
 
