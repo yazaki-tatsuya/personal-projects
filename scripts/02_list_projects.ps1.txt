@@ -1,0 +1,10 @@
+[CmdletBinding()]
+param()
+
+. (Join-Path $PSScriptRoot '_common.ps1')
+
+$context = Initialize-WorkatoContext
+$response = Invoke-WorkatoApi -Context $context -Method GET -Path '/api/projects'
+$outputPath = Join-Path $context.OutputDirectory 'projects.json'
+Write-JsonFile -Value $response -Path $outputPath
+Write-Host "プロジェクト一覧を保存しました: $outputPath"

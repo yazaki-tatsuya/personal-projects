@@ -1,0 +1,34 @@
+# ============================================================
+# ローカル専用領域（Workatoの実データ・APIレスポンス・検証記録）
+# ============================================================
+.workato-local/
+
+# 旧構成への誤出力も追跡しない
+/outputs/
+/docs/poc_result.md
+
+# 環境変数・秘密情報
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Workato実データを別フォルダへ誤配置した場合の防波堤
+**/projects.json
+**/sandbox_folder.json
+**/seed_recipe_detail.json
+**/seed_code.json
+**/seed_config.json
+**/seed_recipe_created.json
+**/generated_code.json
+**/generated_code_diff.md
+**/generated_code_validation.md
+**/generated_recipe_created.json
+
+# PowerShell / editor temporary files
+*.tmp
+*.log
+.vscode/

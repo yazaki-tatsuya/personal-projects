@@ -1,0 +1,121 @@
+[CmdletBinding()]
+param(
+    [string]$Name = "Generated code validation $(Get-Date -Format 'yyyyMMdd-HHmmss')"
+)
+
+. (Join-Path $PSScriptRoot '_common.ps1')
+
+function ConvertTo-CanonicalJson {
+    param([Parameter(Mandatory)][object]$Value)
+    return ($Value | ConvertTo-Json -Depth 100)
+}
+
+function Write-DiffReport {
+    param(
+        [Parameter(Mandatory)][string]$SeedJson,
+        [Parameter(Mandatory)][string]$GeneratedJson,
+        [Parameter(Mandatory)][string]$Path
+    )
+
+    $seedLines = $SeedJson -split "`r?`n"
+    $generatedLines = $GeneratedJson -split "`r?`n"
+    $comparison = Compare-Object -ReferenceObject $seedLines -DifferenceObject $generatedLines
+    $diffLines = foreach ($item in $comparison) {
+        $prefix = if ($item.SideIndicator -eq '<=') { '-' } else { '+' }
+        "$prefix$($item.InputObject)"
+    }
+    if (-not $diffLines) { $diffLines = @('(差分なし)') }
+
+    $report = @(
+        '# generated_code.json 差分'
+        ''
+        "生成日時: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K')"
+        ''
+        '> 注意: 配列順序や同一行の位置までは表現しない簡易的な行単位差分です。投入前に内容をレビューしてください。'
+        ''
+        '```diff'
+        ($diffLines -join "`n")
+        '```'
+        ''
+    ) -join "`n"
+    [System.IO.File]::WriteAllText($Path, $report, [System.Text.UTF8Encoding]::new($false))
+}
+
+$context = Initialize-WorkatoContext
+$seedPath = Join-Path $context.OutputDirectory 'seed_code.json'
+$generatedPath = Join-Path $context.OutputDirectory 'generated_code.json'
+$diffPath = Join-Path $context.OutputDirectory 'generated_code_diff.md'
+$validationPath = Join-Path $context.OutputDirectory 'generated_code_validation.md'
+$createdPath = Join-Path $context.OutputDirectory 'generated_recipe_created.json'
+
+$validation = [System.Collections.Generic.List[string]]::new()
+$validation.Add('# generated_code.json 事前検証結果')
+$validation.Add('')
+$validation.Add("検証日時: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K')")
+$validation.Add('')
+$isValid = $true
+
+try {
+    $seedCode = Read-JsonFile $seedPath
+    $generatedCode = Read-JsonFile $generatedPath
+    $seedJson = ConvertTo-CanonicalJson $seedCode
+    $generatedJson = ConvertTo-CanonicalJson $generatedCode
+    Write-DiffReport -SeedJson $seedJson -GeneratedJson $generatedJson -Path $diffPath
+
+    $validation.Add('- [x] seed_code.json は有効なJSONです。')
+    $validation.Add('- [x] generated_code.json は有効なJSONです。')
+    $validation.Add('- [x] 差分レポートを generated_code_diff.md に保存しました。')
+
+    if ($generatedJson -eq $seedJson) {
+        $validation.Add('- [ ] seed_code.json との差分がありません。AI生成/修正後のコードを投入してください。')
+        $isValid = $false
+    }
+    else {
+        $validation.Add('- [x] seed_code.json との差分があります。')
+    }
+
+    if ($null -eq $generatedCode -or $generatedCode -is [ValueType]) {
+        $validation.Add('- [ ] generated_code.json のルートは文字列、オブジェクト、配列のいずれでもありません。')
+        $isValid = $false
+    }
+    else {
+        $validation.Add('- [x] JSONルートはWorkato APIへ投入可能な文字列、オブジェクト、または配列です。')
+    }
+}
+catch {
+    $isValid = $false
+    $validation.Add("- [ ] 検証エラー: $($_.Exception.Message)")
+}
+
+$validation.Add('')
+if ($isValid) {
+    $validation.Add('**結果: PASS（API投入可能）**')
+}
+else {
+    $validation.Add('**結果: FAIL（API投入を中止）**')
+}
+$validation.Add('')
+$validation.Add('> この検証はJSON形式と差分の事前検証です。最終的なWorkato recipe codeの妥当性はPOST APIの応答でも確認してください。')
+[System.IO.File]::WriteAllText($validationPath, ($validation -join "`n"), [System.Text.UTF8Encoding]::new($false))
+
+if (-not $isValid) {
+    throw "事前検証に失敗したためレシピ作成を中止しました。結果: $validationPath"
+}
+if (Test-Path -LiteralPath $createdPath) {
+    throw "重複作成防止のため停止しました。既存ファイルを確認してください: $createdPath"
+}
+
+$folderId = Get-SandboxFolderId -Context $context
+$seedConfig = Read-JsonFile (Join-Path $context.OutputDirectory 'seed_config.json')
+$body = @{
+    recipe = @{
+        name = $Name
+        folder_id = $folderId
+        code = ConvertTo-WorkatoJsonString $generatedCode
+        config = ConvertTo-WorkatoJsonString $seedConfig
+    }
+}
+$response = Invoke-WorkatoApi -Context $context -Method POST -Path '/api/recipes' -Body $body
+Write-JsonFile -Value $response -Path $createdPath
+Write-Host "差分・検証結果を保存後、停止状態のレシピを新規作成しました: $createdPath"
+Write-Host 'このスクリプトはレシピを起動しません。'

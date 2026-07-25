@@ -1,0 +1,29 @@
+[CmdletBinding()]
+param(
+    [string]$Name = "Seed copy $(Get-Date -Format 'yyyyMMdd-HHmmss')"
+)
+
+. (Join-Path $PSScriptRoot '_common.ps1')
+
+$context = Initialize-WorkatoContext
+$folderId = Get-SandboxFolderId -Context $context
+$outputPath = Join-Path $context.OutputDirectory 'seed_recipe_created.json'
+
+if (Test-Path -LiteralPath $outputPath) {
+    throw "重複作成防止のため停止しました。既存ファイルを確認してください: $outputPath"
+}
+
+$seedCode = Read-JsonFile (Join-Path $context.OutputDirectory 'seed_code.json')
+$seedConfig = Read-JsonFile (Join-Path $context.OutputDirectory 'seed_config.json')
+$body = @{
+    recipe = @{
+        name = $Name
+        folder_id = $folderId
+        code = ConvertTo-WorkatoJsonString $seedCode
+        config = ConvertTo-WorkatoJsonString $seedConfig
+    }
+}
+$response = Invoke-WorkatoApi -Context $context -Method POST -Path '/api/recipes' -Body $body
+Write-JsonFile -Value $response -Path $outputPath
+Write-Host "停止状態のレシピを新規作成しました。作成結果: $outputPath"
+Write-Host 'このスクリプトはレシピを起動しません。'

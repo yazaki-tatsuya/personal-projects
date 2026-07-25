@@ -1,0 +1,151 @@
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+function Get-RepositoryRoot {
+    return (Split-Path -Parent $PSScriptRoot)
+}
+
+function Get-LocalWorkspaceRoot {
+    return (Join-Path (Get-RepositoryRoot) '.workato-local')
+}
+
+function Import-DotEnv {
+    param([string]$Path = (Join-Path (Get-LocalWorkspaceRoot) '.env'))
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw ".env が見つかりません: $Path (.env.example を .workato-local/.env へコピーして設定してください)"
+    }
+
+    foreach ($line in Get-Content -LiteralPath $Path -Encoding UTF8) {
+        $trimmed = $line.Trim()
+        if (-not $trimmed -or $trimmed.StartsWith('#')) { continue }
+
+        $separator = $trimmed.IndexOf('=')
+        if ($separator -lt 1) { continue }
+
+        $name = $trimmed.Substring(0, $separator).Trim()
+        $value = $trimmed.Substring($separator + 1).Trim()
+        if (($value.StartsWith('"') -and $value.EndsWith('"')) -or
+            ($value.StartsWith("'") -and $value.EndsWith("'"))) {
+            $value = $value.Substring(1, $value.Length - 2)
+        }
+
+        [Environment]::SetEnvironmentVariable($name, $value, 'Process')
+    }
+}
+
+function Get-RequiredEnvironmentVariable {
+    param([Parameter(Mandatory)][string]$Name)
+
+    $value = [Environment]::GetEnvironmentVariable($Name, 'Process')
+    if ([string]::IsNullOrWhiteSpace($value)) {
+        throw "必須環境変数 $Name が未設定です。"
+    }
+    return $value
+}
+
+function Initialize-WorkatoContext {
+    Import-DotEnv
+
+    $token = Get-RequiredEnvironmentVariable 'WORKATO_TOKEN'
+    $baseUrl = (Get-RequiredEnvironmentVariable 'WORKATO_BASE_URL').TrimEnd('/')
+    $outputDirectory = Join-Path (Get-LocalWorkspaceRoot) 'outputs'
+    New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null
+
+    return @{
+        BaseUrl = $baseUrl
+        Headers = @{
+            Authorization = "Bearer $token"
+            Accept = 'application/json'
+        }
+        OutputDirectory = $outputDirectory
+    }
+}
+
+function Invoke-WorkatoApi {
+    param(
+        [Parameter(Mandatory)][hashtable]$Context,
+        [Parameter(Mandatory)][ValidateSet('GET', 'POST')][string]$Method,
+        [Parameter(Mandatory)][string]$Path,
+        [AllowNull()][object]$Body
+    )
+
+    $parameters = @{
+        Method = $Method
+        Uri = "$($Context.BaseUrl)$Path"
+        Headers = $Context.Headers
+        ContentType = 'application/json; charset=utf-8'
+    }
+    if ($PSBoundParameters.ContainsKey('Body')) {
+        $parameters.Body = $Body | ConvertTo-Json -Depth 100 -Compress
+    }
+
+    try {
+        return Invoke-RestMethod @parameters
+    }
+    catch {
+        # Authorizationヘッダーやトークンは出力しない。
+        $status = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 'N/A' }
+        throw "Workato API呼び出しに失敗しました (method=$Method, path=$Path, status=$status)。APIレスポンスと設定値を確認してください。"
+    }
+}
+
+function Write-JsonFile {
+    param(
+        [Parameter(Mandatory)][object]$Value,
+        [Parameter(Mandatory)][string]$Path
+    )
+
+    $json = $Value | ConvertTo-Json -Depth 100
+    [System.IO.File]::WriteAllText($Path, "$json`n", [System.Text.UTF8Encoding]::new($false))
+}
+
+function Read-JsonFile {
+    param([Parameter(Mandatory)][string]$Path)
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw "JSONファイルが見つかりません: $Path"
+    }
+    return Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json -Depth 100
+}
+
+function ConvertTo-WorkatoJsonString {
+    param(
+        [Parameter(Mandatory)]
+        [AllowEmptyString()]
+        [object]$Value
+    )
+
+    if ($Value -is [string]) {
+        return $Value
+    }
+
+    return ($Value | ConvertTo-Json -Depth 100 -Compress)
+}
+
+function Get-ResponseProperty {
+    param(
+        [Parameter(Mandatory)][object]$Response,
+        [Parameter(Mandatory)][string]$Name
+    )
+
+    if ($Response.PSObject.Properties.Name -contains $Name) {
+        return $Response.$Name
+    }
+    if (($Response.PSObject.Properties.Name -contains 'recipe') -and
+        ($Response.recipe.PSObject.Properties.Name -contains $Name)) {
+        return $Response.recipe.$Name
+    }
+    throw "APIレスポンスに '$Name' がありません。.workato-local/outputs/seed_recipe_detail.json を確認してください。"
+}
+
+function Get-SandboxFolderId {
+    param([Parameter(Mandatory)][hashtable]$Context)
+
+    $path = Join-Path $Context.OutputDirectory 'sandbox_folder.json'
+    $folder = Read-JsonFile $path
+    if ($folder.PSObject.Properties.Name -contains 'id') { return [string]$folder.id }
+    if (($folder.PSObject.Properties.Name -contains 'folder') -and
+        ($folder.folder.PSObject.Properties.Name -contains 'id')) { return [string]$folder.folder.id }
+    throw "sandbox_folder.json からフォルダIDを取得できません。"
+}

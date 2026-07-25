@@ -1,0 +1,105 @@
+[CmdletBinding()]
+param(
+    [switch]$StagedOnly
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$repositoryRoot = Split-Path -Parent $PSScriptRoot
+Push-Location $repositoryRoot
+try {
+    if (-not (Test-Path -LiteralPath '.git')) {
+        throw 'Gitリポジトリが初期化されていません。git init 後に再実行してください。'
+    }
+
+    # 汎用ツールとして公開を許可するパスだけを列挙する。
+    # 新しい公開ファイル種別を追加する場合は、レビュー後に明示的に更新すること。
+    $allowedPathPatterns = @(
+        '^\.env\.example$',
+        '^\.gitignore$',
+        '^README\.md$',
+        '^docs/security\.md$',
+        '^\.githooks/pre-commit$',
+        '^scripts/[^/]+\.ps1$'
+    )
+
+    $forbiddenPathPatterns = @(
+        '(^|/)\.workato-local/',
+        '(^|/)outputs/',
+        '(^|/)\.env($|\.)',
+        '(^|/)poc_result\.md$',
+        '(^|/)(seed|generated)_code\.json$',
+        '(^|/)seed_config\.json$',
+        '(^|/)seed_recipe_detail\.json$',
+        '(^|/).+_recipe_created\.json$',
+        '(^|/)sandbox_folder\.json$',
+        '(^|/)projects\.json$'
+    )
+
+    $files = if ($StagedOnly) {
+        @(git diff --cached --name-only --diff-filter=ACMR)
+    }
+    else {
+        @(
+            git ls-files
+            git diff --cached --name-only --diff-filter=ACMR
+        ) | Sort-Object -Unique
+    }
+
+    $violations = [System.Collections.Generic.List[string]]::new()
+    foreach ($file in $files) {
+        $normalized = $file.Replace('\', '/')
+
+        $isAllowed = $false
+        foreach ($allowedPattern in $allowedPathPatterns) {
+            if ($normalized -match $allowedPattern) {
+                $isAllowed = $true
+                break
+            }
+        }
+        if (-not $isAllowed) {
+            $violations.Add("許可リスト外のパス: $normalized")
+        }
+
+        foreach ($pattern in $forbiddenPathPatterns) {
+            if ($normalized -match $pattern -and $normalized -ne '.env.example') {
+                $violations.Add("禁止パス: $normalized")
+                break
+            }
+        }
+
+        if ($StagedOnly) {
+            $contentLines = @(git show ":$normalized" 2>$null)
+            $content = $contentLines -join "`n"
+        }
+        else {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { continue }
+            $content = Get-Content -LiteralPath $file -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
+        }
+        if ($null -eq $content) { continue }
+
+        $contentRules = @(
+            @{ Name = '秘密鍵'; Pattern = '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----' },
+            # 検出文字列を分割し、この安全チェックスクリプト自身の誤検知を防ぐ。
+            @{ Name = 'Workato recipe datapill'; Pattern = ('_d' + 'p\(') },
+            @{ Name = '埋め込みclient secret'; Pattern = '(?i)["'']client[_-]?secret["'']\s*:\s*["''][^"'']+["'']' },
+            @{ Name = 'Bearer token値'; Pattern = '(?i)Authorization["'']?\s*[:=]\s*["'']Bearer\s+[A-Za-z0-9._~+/=-]{16,}' }
+        )
+        foreach ($rule in $contentRules) {
+            if ($content -match $rule.Pattern) {
+                $violations.Add("$($rule.Name)の疑い: $normalized")
+            }
+        }
+    }
+
+    if ($violations.Count -gt 0) {
+        $violations | Sort-Object -Unique | ForEach-Object { Write-Error $_ }
+        throw 'Git安全チェックに失敗しました。上記ファイルを追跡対象から除外してください。'
+    }
+
+    Write-Host "Git安全チェック: PASS（対象 $($files.Count) ファイル）"
+}
+finally {
+    Pop-Location
+}
