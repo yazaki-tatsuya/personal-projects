@@ -164,7 +164,9 @@ docs/                        # 公開可能な説明・テンプレート
 
       <section class="card">
         <h2>5. 主要スクリプト一覧</h2>
+        <p><strong>ユーザー向け入口は <code>scripts/workato-ai.ps1</code> です。</strong> 状態確認、差分準備、安全な適用を少ないコマンドで実行できます。01〜08は既存の成功済み動作と安全ガードを保持する <em>internal building blocks</em> です。</p>
         <dl class="script-list">
+          <div><dt><code>workato-ai.ps1</code></dt><dd>利用者向けの共通CLI入口です。API通信なしのstatus/prepareと、明示確認後に既存08へ委譲するapplyを提供します。</dd></div>
           <div><dt><code>00_git_safety_check.ps1</code></dt><dd>追跡・ステージ対象を許可リストと禁止パターンで検査し、秘密情報やローカル成果物の混入を防ぎます。</dd></div>
           <div><dt><code>01_check_auth.ps1</code></dt><dd>認証の有効性だけを確認します。機密値やレスポンスは保存・表示しません。</dd></div>
           <div><dt><code>02_list_projects.ps1</code></dt><dd>利用可能なプロジェクトを確認し、結果をローカル成果物領域へ保存します。</dd></div>
@@ -190,7 +192,12 @@ docs/                        # 公開可能な説明・テンプレート
           <li><div><strong>PUT更新用code生成・検証</strong><br>comment限定差分であることを確認する。</div></li>
           <li><div><strong>検証用レシピへPUT更新</strong><br>対象・停止状態・validationを再確認して更新する。</div></li>
         </ol>
-        <h3>実行例</h3>
+        <h3>基本操作（ユーザー向け）</h3>
+        <pre><code>pwsh scripts/workato-ai.ps1 status
+pwsh scripts/workato-ai.ps1 prepare-basic
+pwsh scripts/workato-ai.ps1 apply-basic</code></pre>
+        <p>今後もPhaseごとのPUTスクリプトは増やさず、prepareで差分を生成し、共通applyで既存ガードを通して適用する方針です。</p>
+        <h3>詳細手順（internal building blocks）</h3>
         <pre><code>pwsh -ExecutionPolicy Bypass -File scripts/01_check_auth.ps1
 pwsh -ExecutionPolicy Bypass -File scripts/02_list_projects.ps1
 pwsh -ExecutionPolicy Bypass -File scripts/03_create_sandbox_folder.ps1

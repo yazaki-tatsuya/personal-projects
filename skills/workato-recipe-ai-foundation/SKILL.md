@@ -9,6 +9,7 @@ Workato recipe codeの取得・生成・検証・新規作成・限定的なPUT�
 - 公開可能なスクリプトと文書だけをGit管理します。
 - 認証設定、recipe code/config、API実行成果物、個別PoC結果はローカル専用領域へ分離します。
 - `scripts/_common.ps1` と `scripts/01`〜`08` が実行Harnessを構成します。
+- 利用者向け入口は `scripts/workato-ai.ps1` とし、`scripts/01`〜`08` は詳細手順および内部部品として維持します。
 - Backlog原本は `docs/backlog.md`、Harness境界は `docs/harness_contract.md` に従います。
 
 ## Cline/AIが守るべき原則
@@ -19,6 +20,9 @@ Workato recipe codeの取得・生成・検証・新規作成・限定的なPUT�
 4. 変更範囲を最小化し、未知・曖昧・検証不能な状態では実行せず停止する。
 5. Gitへのstage、commit、pushを無断で行わない。
 6. 今回と関係のない既存変更を変更せず、分けて報告する。
+7. 新しいPhaseごとに安易に新規PUTスクリプトを増やさず、まず既存Harnessと共通入口で実現できるかを検討する。
+8. prepareでレビュー可能な差分とvalidationを生成し、安全な共通applyへ適用処理を集約する。
+9. ユーザー体験を簡素化し、利用者が覚えるコマンド数を増やさない。
 
 ## 実行してよいこと
 

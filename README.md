@@ -46,6 +46,27 @@ code .workato-local/.env
 
 ## 実行順
 
+### 基本操作（推奨）
+
+利用者向け入口は `scripts/workato-ai.ps1` です。日常的な状態確認、差分準備、安全な適用は次の3コマンドに集約します。
+
+```powershell
+pwsh scripts/workato-ai.ps1 status
+pwsh scripts/workato-ai.ps1 prepare-basic
+pwsh scripts/workato-ai.ps1 apply-basic
+```
+
+- `status` はローカル設定・主要成果物の存在だけを表示し、内容の読み取りやAPI通信は行いません。
+- `prepare-basic` は既存の07を呼び出し、差分とvalidationを生成します。API通信は行いません。
+- `apply-basic` はAPI通信を伴うことを警告し、明示確認後にだけ既存の08を呼び出します。
+
+> [!IMPORTANT]
+> 今後の変更も「prepareでレビュー可能な差分を生成し、共通applyで安全にPUTする」形へ寄せます。Phaseごとに新しいPUTスクリプトを増やしません。
+
+### 詳細手順（internal building blocks）
+
+以下の01〜08は、既存の成功済み動作と安全ガードを担う内部部品兼詳細手順です。削除せず維持しますが、利用者が通常すべての番号を覚える必要はありません。
+
 ### 1. API認証確認
 
 ```powershell
@@ -145,7 +166,14 @@ pwsh -File scripts/06_create_recipe_from_generated_code.ps1 -Name 'AI_GENERATED_
 
 ### 8. 06で作成した検証用レシピのcomment限定PUT更新PoC
 
-必ず次の順で実行します。
+共通CLIを使う場合は、必ず次の順で実行します。
+
+```powershell
+pwsh scripts/workato-ai.ps1 prepare-basic
+pwsh scripts/workato-ai.ps1 apply-basic
+```
+
+内部部品を直接確認・実行する詳細手順は次のとおりです。
 
 ```powershell
 pwsh -File scripts/07_prepare_update_code.ps1

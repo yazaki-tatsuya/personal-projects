@@ -41,6 +41,16 @@ pwsh -File scripts/00_git_safety_check.ps1
 
 フックは補助防御であり、`git status` と `git diff --cached` の目視確認も必須です。新しい公開ファイル種別を追加する場合は、`scripts/00_git_safety_check.ps1` の許可リストをレビューして明示的に更新してください。
 
+## 外部共有用zip
+
+外部共有用zipは、現在のコミットに含まれる追跡済みファイルだけを出力する `git archive` で作成します。
+
+```powershell
+git archive --format=zip --output=workato-recipe-ai-foundation.zip HEAD
+```
+
+この方法では `.workato-local`、`.env`、`docs/poc_result.md`、未追跡成果物を含めません。Git ignoreは通常のzip作成には適用されないため、エクスプローラーでリポジトリ全体を直接zip化しないでください。
+
 ## 誤ってステージした場合
 
 まだコミットしていない場合:
