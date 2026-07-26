@@ -83,6 +83,7 @@
     .script-list dt { font-weight: 700; }
     .script-list dd { margin: 2px 0 0; color: var(--muted); }
     .tree { white-space: pre; }
+    a { color: var(--accent); }
     footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: .85rem; }
     @media (max-width: 760px) {
       .page { width: min(100% - 20px, 1120px); padding-top: 10px; }
@@ -109,6 +110,15 @@
     </header>
 
     <main>
+      <section class="card">
+        <h2>関連ドキュメント</h2>
+        <ul>
+          <li><a href="backlog.md">Backlog原本</a> — Phase、優先項目、成功条件、安全制約</li>
+          <li><a href="../skills/workato-recipe-ai-foundation/SKILL.md">AI/Cline Skill</a> — 実行順、必須ガード、禁止事項</li>
+          <li><a href="harness_contract.md">Harness contract</a> — scriptsとローカル専用領域の入出力契約</li>
+        </ul>
+      </section>
+
       <section class="card">
         <h2>1. 目的</h2>
         <p>WorkatoレシピをGUIだけでなく、<strong>AI/Cline + Workato API</strong>で読み取り・生成・検証・新規作成し、検証用レシピへ安全にPUT更新するためのPoC基盤です。実データと公開可能な仕組みを分離し、次段階の変更を小さく検証できる土台を提供します。</p>

@@ -2,6 +2,11 @@
 
 AIで生成・修正した Workato recipe code JSON を事前検証し、検証用フォルダへ新規レシピとして作成します。追加のPUT更新PoCは、**手順7（スクリプト06）で作成した停止中の検証用レシピだけ**を対象にします。実recipe・APIレスポンスはGitルートの `.workato-local/outputs/`、認証設定は推奨配置の `.workato-local/.env` に保存し、いずれもGit管理対象から分離します。
 
+- [Backlog](docs/backlog.md)
+- [Skill](skills/workato-recipe-ai-foundation/SKILL.md)
+- [Harness contract](docs/harness_contract.md)
+- [Local overview](docs/local_overview.html)
+
 ## 安全方針
 
 - API認証は Bearer token を使用し、トークンをログへ出力しません。

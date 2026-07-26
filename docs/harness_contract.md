@@ -1,0 +1,88 @@
+# Workato Recipe AI Foundation Harness Contract
+
+## Harnessの目的
+
+Workato recipeの新規作成と限定的なPUT更新について、スクリプトの実行順、ローカル専用の入力・出力、安全境界を固定する契約です。AI/Cline、人、スクリプトのいずれが作業しても、通信前検証と安全側停止が崩れないことを目的とします。
+
+## 構成要素
+
+| 構成要素 | 契約上の役割 |
+|---|---|
+| `scripts/_common.ps1` | Gitルート・設定・出力先の解決、JSON処理、API呼出し、PUT先制限などの共通処理 |
+| `scripts/00_git_safety_check.ps1` | Git対象パスを許可リストと禁止規則で検査し、ローカル成果物や機密情報の混入を防止 |
+| `scripts/01`〜`06` | 認証確認、配置先確認、検証領域準備、seed取得、検証用レシピ新規作成、generated codeの差分・validation・新規作成 |
+| `scripts/07`〜`08` | PUT用の最小差分生成・validationと、停止中の検証用レシピへのガード付きPUT更新 |
+| `.workato-local/.env` | Git管理外のローカル設定。内容は公開文書・ログ・会話へ出さない |
+| `.workato-local/outputs` | Git管理外の入力、差分、validation、API実行成果物の隔離先 |
+
+## 入力
+
+| 入力 | 用途 | 取扱い |
+|---|---|---|
+| `.workato-local/.env` | Harnessが必要とするローカル設定 | 内容を表示・Git登録しない |
+| `generated_code.json` | seedを基にAIまたは人が最小変更した新規作成用code | ローカル専用。差分とvalidationを必須とする |
+| `update_code.json` | 07がvalidation PASS時だけ生成するPUT用code | 手編集や別経路での置換を前提にしない |
+| validation md | generated codeまたはupdate codeの投入可否 | 明示的なPASSがない場合は通信しない |
+
+入力ファイルは既定で `.workato-local/outputs` に置き、Git管理対象へ移動しません。
+
+## 出力
+
+| 出力 | 内容 |
+|---|---|
+| `seed_recipe_detail.json` | 読み取り対象の詳細を保存するローカル成果物 |
+| `seed_code.json` | 新規作成・差分比較の基準となるcode |
+| `generated_recipe_created.json` | generated codeによる新規作成結果。08の対象決定元 |
+| `update_target_before.json` | PUT前の対象状態とガード確認用詳細 |
+| `update_recipe_result.json` | PUT実行結果 |
+| `update_target_after.json` | PUT後の確認用詳細 |
+
+上記のほか、差分md、validation md、config、新規作成結果など、Harnessが生成する実行成果物はすべてローカル専用です。
+
+## Git管理対象と非対象
+
+### Git管理対象
+
+- `scripts/` の汎用Harnessと安全チェック。
+- `README.md`、`docs/` の公開可能な説明・テンプレート。
+- `skills/` のAI/Cline向け安全規約。
+
+### Git管理対象外
+
+- `.workato-local/` 全体と `.env`。
+- recipe code/config、API実行成果物、差分・validationの実体。
+- `docs/poc_result.md` と個別PoC結果。
+- 認証値、接続情報、環境固有識別子、本番レシピを特定できる情報。
+
+## API許可範囲
+
+- 01〜08に実装済みの、認証確認、プロジェクト確認、検証用フォルダ新規作成、recipe読み取り、検証用recipe新規作成、限定PUTだけを対象とします。
+- PUTは `/api/recipes/{正の数値ID}` に限定します。
+- PUT対象は06の作成結果から一意に決定でき、検証用prefixに一致し、`running=false` で、validationがPASSのものだけです。
+- PUT bodyは意図したcodeとdescriptionに限定し、`name` / `folder_id` / `config` を送信しません。
+- API通信は人の明示許可がある作業でのみ行います。
+
+## 禁止操作
+
+- start / stop / delete / force_run / reset_trigger。
+- 本番レシピを対象とする読み替え、更新、retry。
+- 手入力ID、環境設定、別成果物によるPUT対象の差替え。
+- validationの迂回・改変、prefixやrunningガードの無効化。
+- APIレスポンス、recipe実体、ローカル設定、個別PoC結果のGit登録・転載。
+- 無断のAPI通信、stage、commit、push。
+
+## 失敗時の原則
+
+1. 不明値、欠損、形式不一致、ガード不成立では安全側に停止します。
+2. 対象が稼働中でもstopせず中止します。
+3. retry時に対象を本番や別レシピへ向けません。
+4. 成果物は削除・上書きせず退避し、人が状態を確認してから再開します。
+5. エラーを理由に実行順やvalidationを飛ばしません。
+
+## 今後拡張するときのルール
+
+1. まずfixtureや公開可能なダミーデータで通信なし検証を追加します。
+2. 新しい変更種別・API操作・出力ごとに安全チェックと停止条件を追加します。
+3. 実行順、構成、到達点、安全ガードが変わる場合は `docs/local_overview.html` を更新します。
+4. Phase、成功条件、優先順位が変わる場合は原本 `docs/backlog.md` を更新します。
+5. SkillとHarness契約を先にレビューし、安全境界が合意されるまでAPI通信を行いません。
