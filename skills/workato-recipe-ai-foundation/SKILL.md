@@ -23,6 +23,7 @@ Workato recipe codeの取得・生成・検証・新規作成・限定的なPUT�
 7. 新しいPhaseごとに安易に新規PUTスクリプトを増やさず、まず既存Harnessと共通入口で実現できるかを検討する。
 8. prepareでレビュー可能な差分とvalidationを生成し、安全な共通applyへ適用処理を集約する。
 9. 新機能では機能数を増やすことより、利用者が覚える操作数を増やさないことを優先する。既存のstatus / prepare / applyと共通入口への集約を先に検討する。
+10. 人間レビューはread-onlyブラウザUIを優先し、元のdiff / validation / JSON証跡もローカルに保持する。UI表示だけを根拠にvalidationや安全判定を書き換えない。
 
 ## 実行してよいこと
 

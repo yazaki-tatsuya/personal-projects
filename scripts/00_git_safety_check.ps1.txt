@@ -26,6 +26,8 @@ try {
         '^docs/poc_result_template\.md$',
         '^skills/workato-recipe-ai-foundation/SKILL\.md$',
         '^\.githooks/pre-commit$',
+        '^requirements\.txt$',
+        '^app/review_(app|data)\.py$',
         '^scripts/workato-ai\.ps1$',
         '^scripts/[^/]+\.ps1$'
     )

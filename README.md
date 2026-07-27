@@ -18,6 +18,14 @@ pwsh scripts/workato-ai.ps1 apply-basic
 
 単一mapping変更では `.workato-local/change_profile.json` に既存stepの1 input path、前後値、ユーザー価値、rollback値を置きます。操作は上記3つのままで、`prepare-basic` が許可外差分を拒否します。
 
+`prepare-basic` がPASSしたら、APPLY前にブラウザレビューを開きます。変更前後、安全性チェック、Workatoでの確認場所、rollbackを1画面で確認できます。画面はread-onlyでAPI通信しません。
+
+```powershell
+streamlit run app/review_app.py
+```
+
+初回だけ `python -m pip install -r requirements.txt` でStreamlitをローカル環境へ導入してください。MarkdownやJSONの原本は証跡として保持しますが、通常の人間レビューはブラウザ画面を主導線とします。
+
 まず [`docs/local_overview.html`](docs/local_overview.html) をブラウザで開くと、運用フロー、各操作の影響、01〜08の役割を30秒で俯瞰できます。
 
 ### ドキュメント
@@ -188,9 +196,10 @@ pwsh -File scripts/08_update_generated_recipe.ps1
 1. `07_prepare_update_code.ps1` がローカルprofileで許可された既存stepの単一input mappingを変更します。
 2. trigger、step数・順序・識別子、connector/provider、許可外input、output schema、connection、外部request先、認証関連が不変であることを検証します。
 3. PASSの場合だけ `update_code.json` を作成します。差分と検証結果は `update_code_diff.md`、`update_code_validation.md` に保存します。
-4. `08_update_generated_recipe.ps1` は `generated_recipe_created.json` の作成結果からだけIDを取得し、更新前の詳細をGETして `update_target_before.json` に保存します。手入力IDや環境変数のrecipe IDは使用しません。
-5. 対象名が `AI_GENERATED_UPLOAD_TEST_` で始まり、`running=false` で、07の検証がPASSの場合だけ `PUT /api/recipes/{id}` を実行します。稼働中でも停止操作は行わず中止します。
-6. PUT bodyは検証済みcodeだけとし、結果を `update_recipe_result.json`、更新後のGET結果を `update_target_after.json` に保存して同じ不変条件を再検証します。
+4. `streamlit run app/review_app.py` でread-onlyレビュー画面を開き、変更内容、安全判定、画面確認先、rollbackを確認します。
+5. `08_update_generated_recipe.ps1` は `generated_recipe_created.json` の作成結果からだけIDを取得し、更新前の詳細をGETして `update_target_before.json` に保存します。手入力IDや環境変数のrecipe IDは使用しません。
+6. 対象名が `AI_GENERATED_UPLOAD_TEST_` で始まり、`running=false` で、07の検証がPASSの場合だけ `PUT /api/recipes/{id}` を実行します。稼働中でも停止操作を行わず中止します。
+7. PUT bodyは検証済みcodeだけとし、結果を `update_recipe_result.json`、更新後のGET結果を `update_target_after.json` に保存して同じ不変条件を再検証します。
 
 > [!CAUTION]
 > PUT更新対象は06で作成した検証用レシピのみです。本番レシピ、Seedレシピ、05で作成したレシピは更新対象外です。name / folder_id / config、connection、trigger、step構成は変更しません。

@@ -22,7 +22,7 @@ AI/Cline + 人が単一mapping変更profileを作成
    ↓
 Harnessが差分・validationを生成
    ↓
-人がレビューして明示承認
+Browser Reviewで変更・安全性・確認場所・rollbackを確認
    ↓
 停止中の検証用レシピへ反映
    ↓
@@ -35,15 +35,16 @@ Workato画面で最終確認</code></pre><div class="internal"><h3>Phase 3 · �
 <section id="workflow"><h2>誰が・何をするか：担当別レーン</h2><p class="section-intro">横方向が時間の流れ、縦方向が担当です。各セルの番号は後続のスクリプト一覧と対応します。日常操作は太字の共通入口を使用します。</p><div class="lane-legend"><span class="lane-key human">人</span><span class="lane-key ai">AI/Cline</span><span class="lane-key harness-actor">Harness</span><span class="lane-key workato">Workato</span></div>
 <div class="swimlane" role="table" aria-label="担当別の運用フロー">
 <div class="lane-head">担当＼工程</div><div class="phase-head">1 取得</div><div class="phase-head">2 変更案</div><div class="phase-head">3 事前検証</div><div class="phase-head">4 レビュー</div><div class="phase-head">5 反映</div><div class="phase-head">6 最終確認</div>
-<div class="lane-name human">人</div><div class="lane-cell active"><strong>対象を選ぶ</strong><small>初期セットアップ時に対象・配置先を確認</small></div><div class="lane-cell active"><strong>AIへ意図を伝える</strong><small>変更範囲を小さく指定</small></div><div class="lane-cell"></div><div class="lane-cell active"><strong>diff / validation確認</strong><small>想定差分だけか判断</small></div><div class="lane-cell active"><strong>APPLYと入力</strong><small>明示承認する</small></div><div class="lane-cell active"><strong>Workato画面で確認</strong></div>
+<div class="lane-name human">人</div><div class="lane-cell active"><strong>対象を選ぶ</strong><small>初期セットアップ時に対象・配置先を確認</small></div><div class="lane-cell active"><strong>AIへ意図を伝える</strong><small>変更範囲を小さく指定</small></div><div class="lane-cell"></div><div class="lane-cell active"><strong>Browser Review</strong><small>Streamlitで変更・安全性・確認場所・rollbackを判断</small></div><div class="lane-cell active"><strong>APPLYと入力</strong><small>明示承認する</small></div><div class="lane-cell active"><strong>Workato画面で確認</strong></div>
 <div class="lane-name ai">AI/Cline</div><div class="lane-cell"></div><div class="lane-cell active"><strong>変更profileを生成</strong><small>目的・1 path・前後値・価値・rollbackを整理</small><span class="script-ref">Phase 3 · single mapping</span></div><div class="lane-cell"></div><div class="lane-cell active"><strong>レビューを支援</strong><small>差分の意味を説明</small></div><div class="lane-cell"></div><div class="lane-cell"></div>
-<div class="lane-name harness-actor">Harness</div><div class="lane-cell active"><strong>既存レシピを取得</strong><small>code/configを保存</small><span class="script-ref">04 EXPORT</span></div><div class="lane-cell"></div><div class="lane-cell active"><strong>1項目差分・validation</strong><small>許可外差分は通信前FAIL</small><span class="script-ref">ENTRY prepare-basic → 07</span></div><div class="lane-cell"></div><div class="lane-cell active"><strong>安全ガード確認・PUT</strong><small>before/result/afterと事後差分を検証</small><span class="script-ref">ENTRY apply-basic → 08</span></div><div class="lane-cell"></div>
+<div class="lane-name harness-actor">Harness</div><div class="lane-cell active"><strong>既存レシピを取得</strong><small>code/configを保存</small><span class="script-ref">04 EXPORT</span></div><div class="lane-cell"></div><div class="lane-cell active"><strong>1項目差分・validation</strong><small>許可外差分は通信前FAIL</small><span class="script-ref">ENTRY prepare-basic → 07</span></div><div class="lane-cell active"><strong>read-only UI</strong><small>validationを正本にローカル成果物を安全表示</small><span class="script-ref">app/review_app.py</span></div><div class="lane-cell active"><strong>安全ガード確認・PUT</strong><small>before/result/afterと事後差分を検証</small><span class="script-ref">ENTRY apply-basic → 08</span></div><div class="lane-cell"></div>
 <div class="lane-name workato">Workato</div><div class="lane-cell active"><strong>既存レシピ</strong><small>GETされる・変更なし</small></div><div class="lane-cell"></div><div class="lane-cell"></div><div class="lane-cell"></div><div class="lane-cell active"><strong>検証用レシピ</strong><small>承認後だけPUT</small></div><div class="lane-cell active"><strong>画面に結果を表示</strong></div>
 </div><div class="setup-flow"><strong>初期セットアップ用 internal building blocks:</strong><span>01 CHECK</span><span>02 DISCOVER</span><span>03 SETUP</span><span>04 EXPORT</span><span>05 CREATE</span><span>06 CREATE-AI</span></div><p class="foundation-note"><strong>全工程を支えるもの:</strong> 00 SAFETYがGit・機密情報を検査し、_commonが共通設定・API・安全ガードを提供します。日常利用者はENTRY（workato-ai.ps1）から07/08を間接的に使います。</p></section>
 <section id="harness-map"><h2>ユーザー操作と内部Harness</h2><div class="harness"><pre class="tree"><code>workato-ai.ps1  [ENTRY]
 ├─ status
 ├─ prepare-basic
-│  └─ 07_prepare_update_code.ps1
+│  ├─ 07_prepare_update_code.ps1
+│  └─ Browser Review (Streamlit / API通信なし)
 └─ apply-basic
    └─ 08_update_generated_recipe.ps1</code></pre><div class="internal"><h3>01〜06 = internal building blocks</h3><p>初期セットアップ、既存レシピ取得、新規作成、AI変更案の検証用レシピ作成を担います。通常利用者が直接覚える入口ではありません。</p><p><strong>通常利用者が直接使うのは、原則 <code>workato-ai.ps1</code> のみです。</strong></p></div></div></section>
 <section id="scripts"><h2>スクリプト役割ラベル</h2><p class="muted">API通信・Workato変更を伴う内部スクリプトは、セットアップまたはトラブルシュート時だけ契約を確認して使用します。</p><div class="table-wrap"><table><thead><tr><th>番号</th><th>ラベル</th><th>役割</th><th>API通信</th><th>Workato変更</th><th>通常利用者が直接使うか</th></tr></thead><tbody>
@@ -60,6 +61,6 @@ Workato画面で最終確認</code></pre><div class="internal"><h3>Phase 3 · �
 <tr><td>workato-ai</td><td><span class="label">ENTRY</span></td><td>利用者向け共通入口</td><td>操作による</td><td>applyのみ</td><td><strong>はい（原則これだけ）</strong></td></tr>
 </tbody></table></div></section>
 <section id="impact"><h2>操作別の影響</h2><div class="table-wrap"><table><thead><tr><th>操作</th><th>API通信</th><th>Workato変更</th><th>人間承認</th><th>主な成果</th></tr></thead><tbody><tr><td><code>status</code></td><td class="no">なし</td><td class="no">なし</td><td>不要</td><td>作業可能状態</td></tr><tr><td><code>prepare-basic</code></td><td class="no">なし</td><td class="no">なし</td><td>不要</td><td>diff / validation</td></tr><tr><td><code>apply-basic</code></td><td class="yes">あり</td><td class="change">検証用PUT</td><td><code>APPLY</code>入力</td><td>before / result / after</td></tr></tbody></table></div></section>
-<section id="decision-guide"><h2>迷ったときの判断ガイド</h2><ol class="decision"><li>まずstatus</li><li>missing/conflictなら設定を直す</li><li>presentならprepare-basic</li><li>validationを人間確認</li><li>問題なければapply-basic</li><li>Workato画面で最終確認</li></ol><p class="muted">apply-basicは検証用レシピだけを対象とし、APPLY以外の入力ではAPI通信せず中止します。本番反映、start / stop / delete / force_run / reset_triggerは対象外です。</p></section>
+<section id="decision-guide"><h2>迷ったときの判断ガイド</h2><ol class="decision"><li>まずstatus</li><li>missing/conflictなら設定を直す</li><li>presentならprepare-basic</li><li>Browser Reviewを開く</li><li>問題なければapply-basic</li><li>Workato画面で最終確認</li></ol><p class="muted">Browser Reviewは既存validationを正本とするread-only画面で、API通信しません。apply-basicは検証用レシピだけを対象とし、APPLY以外の入力ではAPI通信せず中止します。本番反映、start / stop / delete / force_run / reset_triggerは対象外です。</p></section>
 <section id="documents"><h2>関連ドキュメント</h2><nav class="links"><a href="../README.md">README / Quick Start</a><a href="backlog.md">Backlog原本</a><a href="harness_contract.md">Harness contract</a><a href="../skills/workato-recipe-ai-foundation/SKILL.md">AI/Cline Skill</a><a href="security.md">Security</a></nav></section>
 </main><footer>ローカル閲覧専用・外部ライブラリ不使用。機密値、環境固有情報、個別実行結果は含みません。</footer></div></body></html>

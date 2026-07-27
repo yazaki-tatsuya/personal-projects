@@ -51,7 +51,7 @@ switch ($Command.ToLowerInvariant()) {
         Write-PresenceStatus -Label 'prepared update code' -Present $status.PreparedUpdateCodePresent
         Write-Host 'API通信は行っていません。'
         if ($status.UpdateValidationPresent -and $status.PreparedUpdateCodePresent) {
-            Write-Host '次の推奨: diff / validationを確認後、pwsh scripts/workato-ai.ps1 apply-basic'
+            Write-Host '次の推奨: streamlit run app/review_app.py でブラウザレビュー'
         }
         elseif ($status.DotEnvStatus -eq 'present' -and
             $status.OutputDirectoryPresent -and
@@ -73,11 +73,13 @@ switch ($Command.ToLowerInvariant()) {
             Write-Host '入力・既存成果物・update_code_validation.mdを確認してください。'
             throw 'prepare-basicは安全側で停止しました。'
         }
-        Write-Host '結果: PASS。変更箇所・ユーザー価値は update_code_diff.md、安全条件は update_code_validation.md を確認してください。'
+        Write-Host '結果: PASS。ブラウザのレビュー画面で変更内容・安全性・確認場所・rollbackを確認してください。'
+        Write-Host 'レビュー画面: streamlit run app/review_app.py'
         Write-Host '次の推奨: 内容を人が確認後、pwsh scripts/workato-ai.ps1 apply-basic'
         Write-Host 'API通信は行っていません。'
     }
     'apply-basic' {
+        Write-Warning '先にレビュー画面（streamlit run app/review_app.py）を確認してください。'
         Write-Warning 'APPLY: 明示承認後にAPI通信（GET / PUT）とWorkato更新を行います。'
         Write-Warning '対象: 06で作成した、停止中かつ検証用prefixのレシピだけです。'
         Write-Warning 'PUT送信: 検証済みcodeのみ。送信しない: name / folder_id / config / description。'

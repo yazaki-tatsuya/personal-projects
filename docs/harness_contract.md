@@ -15,6 +15,7 @@ Workato recipeの新規作成と限定的なPUT更新について、スクリプ
 | `scripts/07`〜`08` | PUT用の最小差分生成・validationと、停止中の検証用レシピへのガード付きPUT更新 |
 | `.workato-local/.env` | Git管理外のローカル設定。内容は公開文書・ログ・会話へ出さない |
 | `.workato-local/outputs` | Git管理外の入力、差分、validation、API実行成果物の隔離先 |
+| `app/review_app.py` | ローカル成果物を安全に要約するread-only human review layer。API通信や変更操作を行わない |
 
 ## 入力
 
@@ -35,6 +36,7 @@ Workato recipeの新規作成と限定的なPUT更新について、スクリプ
 - `status` はローカル設定・成果物の存在だけを確認し、内容の表示やAPI通信を行いません。
 - `prepare-basic` はローカルprofileを読み、単一mappingの差分生成・validationを既存の07へ委譲し、API通信を行いません。
 - `apply-basic` は通信を伴うことを明示して確認した後、既存の08へ委譲します。対象判定、validation、停止状態、PUT先などの安全ガードは08を唯一の実装元として維持します。
+- prepare後の人間レビューはStreamlit画面を主導線とします。機械判定の正本は既存validationであり、UIは判定を再実装・上書きしません。
 - 既存01〜08は削除せず、詳細手順と `internal building blocks` として維持します。共通CLIは安全ロジックを複製・迂回しません。
 
 ## 出力
@@ -49,6 +51,8 @@ Workato recipeの新規作成と限定的なPUT更新について、スクリプ
 | `update_target_after.json` | PUT後の確認用詳細 |
 
 上記のほか、差分md、validation md、config、新規作成結果など、Harnessが生成する実行成果物はすべてローカル専用です。
+
+Streamlitはこれらをローカルから読み取るだけです。API通信は行わず、PUT / POST / DELETE / PATCH、start / stop / force_run / reset_triggerを実行するUIを提供しません。安全にマスクできない詳細成果物は内容を表示せず、存在状態だけを示します。
 
 ## Git管理対象と非対象
 
