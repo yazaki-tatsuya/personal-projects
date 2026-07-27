@@ -29,6 +29,7 @@ Workato recipeの新規作成と限定的なPUT更新について、スクリプ
 
 ## ユーザー向けCLI入口
 
+- `scripts/workato-ai.ps1` を通常利用者向けの唯一の入口とします。01〜08の直接実行は初期セットアップまたはトラブルシュート用です。
 - 利用者は原則として `scripts/workato-ai.ps1` から主要操作を実行します。
 - `status` はローカル設定・成果物の存在だけを確認し、内容の表示やAPI通信を行いません。
 - `prepare-basic` は差分生成・validationを既存の07へ委譲し、API通信を行いません。

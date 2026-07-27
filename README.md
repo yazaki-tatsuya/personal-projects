@@ -1,11 +1,30 @@
-# Workato Recipe 作成ツール
+# Workato Recipe AI Foundation
 
-AIで生成・修正した Workato recipe code JSON を事前検証し、検証用フォルダへ新規レシピとして作成します。追加のPUT更新PoCは、**手順7（スクリプト06）で作成した停止中の検証用レシピだけ**を対象にします。実recipe・APIレスポンスはGitルートの `.workato-local/outputs/`、認証設定は推奨配置の `.workato-local/.env` に保存し、いずれもGit管理対象から分離します。
+Workatoレシピを、AIで生成・検証し、安全ガード付きで検証環境へ反映する軽量なバイブコーディング基盤です。通常利用者向け入口は `scripts/workato-ai.ps1` だけです。
 
-- [Backlog](docs/backlog.md)
-- [Skill](skills/workato-recipe-ai-foundation/SKILL.md)
+## Quick Start — 覚えるのは3操作
+
+```powershell
+pwsh scripts/workato-ai.ps1 status
+pwsh scripts/workato-ai.ps1 prepare-basic
+pwsh scripts/workato-ai.ps1 apply-basic
+```
+
+| 操作 | 目的 | API通信 |
+|---|---|---|
+| `status` | 現在作業可能かを確認 | なし |
+| `prepare-basic` | PUT用の差分とvalidationを作成・検証 | なし |
+| `apply-basic` | 検証済み変更を停止中の検証用レシピへ反映 | `APPLY`入力後にあり |
+
+まず [`docs/local_overview.html`](docs/local_overview.html) をブラウザで開くと、運用フロー、各操作の影響、01〜08の役割を30秒で俯瞰できます。
+
+### ドキュメント
+
+- [30秒で分かる全体像](docs/local_overview.html)
+- [Backlog原本](docs/backlog.md)
 - [Harness contract](docs/harness_contract.md)
-- [Local overview](docs/local_overview.html)
+- [AI/Cline Skill](skills/workato-recipe-ai-foundation/SKILL.md)
+- [Security](docs/security.md)
 
 ## 安全方針
 
@@ -44,28 +63,12 @@ code .workato-local/.env
 
 成果物ディレクトリはスクリプトが自動作成しません。存在しない場合はAPI通信前に停止します。
 
-## 実行順
+## 内部Harness・トラブルシュート
 
-### 基本操作（推奨）
-
-利用者向け入口は `scripts/workato-ai.ps1` です。日常的な状態確認、差分準備、安全な適用は次の3コマンドに集約します。
-
-```powershell
-pwsh scripts/workato-ai.ps1 status
-pwsh scripts/workato-ai.ps1 prepare-basic
-pwsh scripts/workato-ai.ps1 apply-basic
-```
-
-- `status` はローカル設定・主要成果物の存在だけを表示し、内容の読み取りやAPI通信は行いません。
-- `prepare-basic` は既存の07を呼び出し、差分とvalidationを生成します。API通信は行いません。
-- `apply-basic` はAPI通信を伴うことを警告し、明示確認後にだけ既存の08を呼び出します。
+以下の01〜08は、既存の成功済み動作と安全ガードを担う内部部品兼詳細手順です。削除せず維持しますが、利用者が通常すべての番号を覚える必要はありません。
 
 > [!IMPORTANT]
 > 今後の変更も「prepareでレビュー可能な差分を生成し、共通applyで安全にPUTする」形へ寄せます。Phaseごとに新しいPUTスクリプトを増やしません。
-
-### 詳細手順（internal building blocks）
-
-以下の01〜08は、既存の成功済み動作と安全ガードを担う内部部品兼詳細手順です。削除せず維持しますが、利用者が通常すべての番号を覚える必要はありません。
 
 ### 1. API認証確認
 
