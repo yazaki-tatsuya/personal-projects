@@ -43,15 +43,15 @@ try {
         '(^|/)projects\.json$'
     )
 
-    $files = if ($StagedOnly) {
-        @(git diff --cached --name-only --diff-filter=ACMR)
+    $files = @(if ($StagedOnly) {
+        git diff --cached --name-only --diff-filter=ACMR
     }
     else {
         @(
             git ls-files
             git diff --cached --name-only --diff-filter=ACMR
         ) | Sort-Object -Unique
-    }
+    })
 
     $violations = [System.Collections.Generic.List[string]]::new()
     foreach ($file in $files) {
