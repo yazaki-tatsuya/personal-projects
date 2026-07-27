@@ -23,16 +23,17 @@ Workato recipeの新規作成と限定的なPUT更新について、スクリプ
 | `.workato-local/.env` | Harnessが必要とするローカル設定 | 内容を表示・Git登録しない |
 | `generated_code.json` | seedを基にAIまたは人が最小変更した新規作成用code | ローカル専用。差分とvalidationを必須とする |
 | `update_code.json` | 07がvalidation PASS時だけ生成するPUT用code | 手編集や別経路での置換を前提にしない |
+| `.workato-local/change_profile.json` | 変更目的、単一input path、前後値、ユーザー価値、rollback値 | ローカル専用。ID、token、接続情報を含めない |
 | validation md | generated codeまたはupdate codeの投入可否 | 明示的なPASSがない場合は通信しない |
 
-入力ファイルは既定で `.workato-local/outputs` に置き、Git管理対象へ移動しません。
+実行成果物は既定で `.workato-local/outputs`、変更profileは `.workato-local` 直下に置き、Git管理対象へ移動しません。
 
 ## ユーザー向けCLI入口
 
 - `scripts/workato-ai.ps1` を通常利用者向けの唯一の入口とします。01〜08の直接実行は初期セットアップまたはトラブルシュート用です。
 - 利用者は原則として `scripts/workato-ai.ps1` から主要操作を実行します。
 - `status` はローカル設定・成果物の存在だけを確認し、内容の表示やAPI通信を行いません。
-- `prepare-basic` は差分生成・validationを既存の07へ委譲し、API通信を行いません。
+- `prepare-basic` はローカルprofileを読み、単一mappingの差分生成・validationを既存の07へ委譲し、API通信を行いません。
 - `apply-basic` は通信を伴うことを明示して確認した後、既存の08へ委譲します。対象判定、validation、停止状態、PUT先などの安全ガードは08を唯一の実装元として維持します。
 - 既存01〜08は削除せず、詳細手順と `internal building blocks` として維持します。共通CLIは安全ロジックを複製・迂回しません。
 
@@ -69,7 +70,7 @@ Workato recipeの新規作成と限定的なPUT更新について、スクリプ
 - 01〜08に実装済みの、認証確認、プロジェクト確認、検証用フォルダ新規作成、recipe読み取り、検証用recipe新規作成、限定PUTだけを対象とします。
 - PUTは `/api/recipes/{正の数値ID}` に限定します。
 - PUT対象は06の作成結果から一意に決定でき、検証用prefixに一致し、`running=false` で、validationがPASSのものだけです。
-- PUT bodyは意図したcodeとdescriptionに限定し、`name` / `folder_id` / `config` を送信しません。
+- PUT bodyは検証済みcodeだけに限定し、`name` / `folder_id` / `config` / `description` を送信しません。
 - API通信は人の明示許可がある作業でのみ行います。
 
 ## 禁止操作
@@ -80,6 +81,13 @@ Workato recipeの新規作成と限定的なPUT更新について、スクリプ
 - validationの迂回・改変、prefixやrunningガードの無効化。
 - APIレスポンス、recipe実体、ローカル設定、個別PoC結果のGit登録・転載。
 - 無断のAPI通信、stage、commit、push。
+
+## 単一mapping変更profile
+
+- 許可pathは `$.block[n].input.field` 形式の既存input 1項目だけです。
+- profileは変更目的、期待する変更前値、変更後値、ユーザー価値、rollback値を必須とします。
+- prepareは変更対象を元値へ戻したcodeが基準codeと完全一致することを確認し、trigger、step数・順序・識別子、provider、許可外input、output schema、connection、外部request先、認証関連の差分を拒否します。
+- applyはGETした現在codeがprepare基準と一致することをPUT前に確認し、PUT後は停止状態、指定mapping、name / folder_id / config、全構造の不変性を再検証します。
 
 ## 失敗時の原則
 

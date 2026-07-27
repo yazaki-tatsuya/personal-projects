@@ -89,6 +89,9 @@ Workato recipe codeの取得・生成・検証・新規作成・限定的なPUT�
 - API投入可否を示すvalidationを必ず出す。
 - trigger、step構成、connector/provider、input、connection/configなどの不変条件をPhaseに応じて検証する。
 - 機密値、環境固有値、実データを出さない。
+- mapping変更は既存stepの単一inputをprofileで明示し、期待する変更前値、変更後値、ユーザー価値、rollback値を固定する。
+- 変更対象を元値へ戻したcodeが基準codeと完全一致しなければ、1項目変更とはみなさず通信前に停止する。
+- PUT後も同じ最小差分判定を行い、Workatoが返したcodeに意図しない正規化・構造差分があれば成功扱いにしない。
 
 ## Clineへの標準作業姿勢
 

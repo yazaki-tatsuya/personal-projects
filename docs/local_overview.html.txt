@@ -18,7 +18,7 @@
 <section id="scope"><h2>できること・まだしないこと</h2><div class="scope-grid"><div class="scope-box okay"><h3>現在できること</h3><div class="status-grid" aria-label="現在のステータス"><div class="status">AI変更案生成<strong>✅ 対応済み</strong></div><div class="status">差分・validation<strong>✅ 対応済み</strong></div><div class="status">新規作成<strong>✅ 検証済み</strong></div><div class="status">検証用PUT更新<strong>✅ 検証済み</strong></div></div></div><div class="scope-box out"><h3>対象外</h3><ul><li>本番レシピへの反映</li><li>レシピのstart / stop</li><li>delete / force_run / reset_trigger</li><li>人間レビューの省略</li></ul></div></div></section>
 <section id="concept"><h2>全体の仕組み</h2><p class="section-intro"><span class="actor ai">AI/Cline</span> が変更案を支援し、<span class="actor harness-actor">Harness</span> が機械的に検証し、<span class="actor human">人</span> が最終判断します。Workatoを変更するのは最後のAPPLYだけです。</p><div class="harness"><pre class="tree"><code>既存レシピ
    ↓ 読み取り
-AI/Cline + 人が変更案を作成
+AI/Cline + 人が単一mapping変更profileを作成
    ↓
 Harnessが差分・validationを生成
    ↓
@@ -26,7 +26,7 @@ Harnessが差分・validationを生成
    ↓
 停止中の検証用レシピへ反映
    ↓
-Workato画面で最終確認</code></pre><div class="internal"><h3>安全境界</h3><p>AIは直接Workatoを更新しません。Harnessも、validation・対象prefix・停止状態・人の明示承認が揃わなければ更新しません。</p><p><strong>本番反映は未対応です。</strong></p></div></div></section>
+Workato画面で最終確認</code></pre><div class="internal"><h3>Phase 3 · 単一mapping</h3><p>変更依頼をローカルprofileへ整理し、既存stepの1 inputだけをprepareで検証、レビュー後に共通applyで反映します。</p><p><strong>本番反映は未対応です。</strong></p></div></div></section>
 <section id="three-actions"><h2>日常利用で覚えるのは、この3操作</h2><p class="section-intro">目的と仕組みを理解したら、通常利用者は内部スクリプト番号を覚える必要はありません。共通入口から「確認 → 準備 → 適用」の順に進みます。</p><div class="command-grid">
 <article class="command-card"><span class="number">1 · STATUS</span><h3>現在作業可能かを確認</h3><code>pwsh scripts/workato-ai.ps1 status</code><p class="impact">API通信なし</p></article>
 <article class="command-card"><span class="number">2 · PREPARE</span><h3>AI変更案の差分と安全性を検証</h3><code>pwsh scripts/workato-ai.ps1 prepare-basic</code><p class="impact">API通信なし</p></article>
@@ -36,8 +36,8 @@ Workato画面で最終確認</code></pre><div class="internal"><h3>安全境界<
 <div class="swimlane" role="table" aria-label="担当別の運用フロー">
 <div class="lane-head">担当＼工程</div><div class="phase-head">1 取得</div><div class="phase-head">2 変更案</div><div class="phase-head">3 事前検証</div><div class="phase-head">4 レビュー</div><div class="phase-head">5 反映</div><div class="phase-head">6 最終確認</div>
 <div class="lane-name human">人</div><div class="lane-cell active"><strong>対象を選ぶ</strong><small>初期セットアップ時に対象・配置先を確認</small></div><div class="lane-cell active"><strong>AIへ意図を伝える</strong><small>変更範囲を小さく指定</small></div><div class="lane-cell"></div><div class="lane-cell active"><strong>diff / validation確認</strong><small>想定差分だけか判断</small></div><div class="lane-cell active"><strong>APPLYと入力</strong><small>明示承認する</small></div><div class="lane-cell active"><strong>Workato画面で確認</strong></div>
-<div class="lane-name ai">AI/Cline</div><div class="lane-cell"></div><div class="lane-cell active"><strong>変更案を生成</strong><small>generated codeを人と作る。06はその案を検証して新規作成</small><span class="script-ref">AI/Cline編集 → 06 CREATE-AI</span></div><div class="lane-cell"></div><div class="lane-cell active"><strong>レビューを支援</strong><small>差分の意味を説明</small></div><div class="lane-cell"></div><div class="lane-cell"></div>
-<div class="lane-name harness-actor">Harness</div><div class="lane-cell active"><strong>既存レシピを取得</strong><small>code/configを保存</small><span class="script-ref">04 EXPORT</span></div><div class="lane-cell"></div><div class="lane-cell active"><strong>差分・validation生成</strong><small>Workato通信なし</small><span class="script-ref">ENTRY prepare-basic → 07</span></div><div class="lane-cell"></div><div class="lane-cell active"><strong>安全ガード確認・PUT</strong><small>before/result/afterを保存</small><span class="script-ref">ENTRY apply-basic → 08</span></div><div class="lane-cell"></div>
+<div class="lane-name ai">AI/Cline</div><div class="lane-cell"></div><div class="lane-cell active"><strong>変更profileを生成</strong><small>目的・1 path・前後値・価値・rollbackを整理</small><span class="script-ref">Phase 3 · single mapping</span></div><div class="lane-cell"></div><div class="lane-cell active"><strong>レビューを支援</strong><small>差分の意味を説明</small></div><div class="lane-cell"></div><div class="lane-cell"></div>
+<div class="lane-name harness-actor">Harness</div><div class="lane-cell active"><strong>既存レシピを取得</strong><small>code/configを保存</small><span class="script-ref">04 EXPORT</span></div><div class="lane-cell"></div><div class="lane-cell active"><strong>1項目差分・validation</strong><small>許可外差分は通信前FAIL</small><span class="script-ref">ENTRY prepare-basic → 07</span></div><div class="lane-cell"></div><div class="lane-cell active"><strong>安全ガード確認・PUT</strong><small>before/result/afterと事後差分を検証</small><span class="script-ref">ENTRY apply-basic → 08</span></div><div class="lane-cell"></div>
 <div class="lane-name workato">Workato</div><div class="lane-cell active"><strong>既存レシピ</strong><small>GETされる・変更なし</small></div><div class="lane-cell"></div><div class="lane-cell"></div><div class="lane-cell"></div><div class="lane-cell active"><strong>検証用レシピ</strong><small>承認後だけPUT</small></div><div class="lane-cell active"><strong>画面に結果を表示</strong></div>
 </div><div class="setup-flow"><strong>初期セットアップ用 internal building blocks:</strong><span>01 CHECK</span><span>02 DISCOVER</span><span>03 SETUP</span><span>04 EXPORT</span><span>05 CREATE</span><span>06 CREATE-AI</span></div><p class="foundation-note"><strong>全工程を支えるもの:</strong> 00 SAFETYがGit・機密情報を検査し、_commonが共通設定・API・安全ガードを提供します。日常利用者はENTRY（workato-ai.ps1）から07/08を間接的に使います。</p></section>
 <section id="harness-map"><h2>ユーザー操作と内部Harness</h2><div class="harness"><pre class="tree"><code>workato-ai.ps1  [ENTRY]

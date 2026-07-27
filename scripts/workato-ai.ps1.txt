@@ -50,7 +50,10 @@ switch ($Command.ToLowerInvariant()) {
         Write-PresenceStatus -Label 'update validation' -Present $status.UpdateValidationPresent
         Write-PresenceStatus -Label 'prepared update code' -Present $status.PreparedUpdateCodePresent
         Write-Host 'API通信は行っていません。'
-        if ($status.DotEnvStatus -eq 'present' -and
+        if ($status.UpdateValidationPresent -and $status.PreparedUpdateCodePresent) {
+            Write-Host '次の推奨: diff / validationを確認後、pwsh scripts/workato-ai.ps1 apply-basic'
+        }
+        elseif ($status.DotEnvStatus -eq 'present' -and
             $status.OutputDirectoryPresent -and
             $status.GeneratedRecipeResultPresent) {
             Write-Host '次の推奨: pwsh scripts/workato-ai.ps1 prepare-basic'
@@ -61,7 +64,7 @@ switch ($Command.ToLowerInvariant()) {
     }
     'prepare-basic' {
         Write-Host '=== PREPARE: PUT用変更の作成・検証（API通信なし） ==='
-        Write-Host '07を使い、comment限定の変更code・diff・validationを生成します。'
+        Write-Host '07を使い、ローカルprofileで許可した単一mappingのcode・diff・validationを生成します。'
         try {
             & (Join-Path $PSScriptRoot '07_prepare_update_code.ps1')
         }
@@ -70,15 +73,16 @@ switch ($Command.ToLowerInvariant()) {
             Write-Host '入力・既存成果物・update_code_validation.mdを確認してください。'
             throw 'prepare-basicは安全側で停止しました。'
         }
-        Write-Host '結果: PASS。差分は update_code_diff.md、検証結果は update_code_validation.md を確認してください。'
+        Write-Host '結果: PASS。変更箇所・ユーザー価値は update_code_diff.md、安全条件は update_code_validation.md を確認してください。'
         Write-Host '次の推奨: 内容を人が確認後、pwsh scripts/workato-ai.ps1 apply-basic'
         Write-Host 'API通信は行っていません。'
     }
     'apply-basic' {
         Write-Warning 'APPLY: 明示承認後にAPI通信（GET / PUT）とWorkato更新を行います。'
         Write-Warning '対象: 06で作成した、停止中かつ検証用prefixのレシピだけです。'
-        Write-Warning 'PUT送信: 検証済みcodeとdescription。送信しない: name / folder_id / config。'
+        Write-Warning 'PUT送信: 検証済みcodeのみ。送信しない: name / folder_id / config / description。'
         Write-Warning '08がvalidation、対象prefix、停止状態、PUT先を再確認します。'
+        Write-Warning '影響範囲: profileで許可した1つのinput mappingだけ。構造・接続・triggerは不変です。'
         $confirmation = Read-Host '実行する場合だけ APPLY と入力してください'
         if ($confirmation -cne 'APPLY') {
             Write-Host 'キャンセルしました。API通信は行っていません。'

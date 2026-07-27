@@ -210,6 +210,55 @@ function ConvertTo-WorkatoJsonString {
     return ($Value | ConvertTo-Json -Depth 100 -Compress)
 }
 
+function ConvertFrom-RecipeCodeValue {
+    param([Parameter(Mandatory)][object]$Value)
+    if ($Value -is [string]) { return $Value | ConvertFrom-Json -Depth 100 }
+    return $Value
+}
+
+function ConvertTo-CanonicalJson {
+    param([AllowNull()][object]$Value)
+    return ($Value | ConvertTo-Json -Depth 100 -Compress)
+}
+
+function Copy-JsonValue {
+    param([Parameter(Mandatory)][object]$Value)
+    return (ConvertTo-CanonicalJson $Value) | ConvertFrom-Json -Depth 100
+}
+
+function Get-ChangeProfile {
+    param([Parameter(Mandatory)][string]$OutputDirectory)
+    $path = Join-Path (Split-Path $OutputDirectory -Parent) 'change_profile.json'
+    $profile = Read-JsonFile $path
+    foreach ($name in @('purpose', 'allowed_path', 'expected_before', 'after', 'user_value', 'rollback')) {
+        if ($profile.PSObject.Properties.Name -notcontains $name -or [string]::IsNullOrWhiteSpace([string]$profile.$name)) {
+            throw "change_profile.json の必須項目がありません: $name"
+        }
+    }
+    if ([string]$profile.allowed_path -notmatch '^\$\.block\[(0|[1-9][0-9]*)\]\.input\.[A-Za-z_][A-Za-z0-9_]*$') {
+        throw '許可pathは既存stepの単一input mappingだけを指定してください。'
+    }
+    return $profile
+}
+
+function Resolve-AllowedInputMapping {
+    param(
+        [Parameter(Mandatory)][object]$Code,
+        [Parameter(Mandatory)][string]$Path
+    )
+    if ($Path -notmatch '^\$\.block\[(?<index>0|[1-9][0-9]*)\]\.input\.(?<field>[A-Za-z_][A-Za-z0-9_]*)$') {
+        throw '許可pathの形式が不正です。'
+    }
+    $steps = @($Code.block)
+    $index = [int]$Matches.index
+    $field = $Matches.field
+    if ($index -ge $steps.Count -or $null -eq $steps[$index].input -or
+        $steps[$index].input.PSObject.Properties.Name -notcontains $field) {
+        throw '許可pathに既存のinput mappingがありません。'
+    }
+    return [pscustomobject]@{ Step = $steps[$index]; StepIndex = $index; Field = $field }
+}
+
 function Get-ResponseProperty {
     param(
         [Parameter(Mandatory)][object]$Response,

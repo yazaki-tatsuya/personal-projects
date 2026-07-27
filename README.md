@@ -16,6 +16,8 @@ pwsh scripts/workato-ai.ps1 apply-basic
 | `prepare-basic` | PUT用の差分とvalidationを作成・検証 | なし |
 | `apply-basic` | 検証済み変更を停止中の検証用レシピへ反映 | `APPLY`入力後にあり |
 
+単一mapping変更では `.workato-local/change_profile.json` に既存stepの1 input path、前後値、ユーザー価値、rollback値を置きます。操作は上記3つのままで、`prepare-basic` が許可外差分を拒否します。
+
 まず [`docs/local_overview.html`](docs/local_overview.html) をブラウザで開くと、運用フロー、各操作の影響、01〜08の役割を30秒で俯瞰できます。
 
 ### ドキュメント
@@ -167,7 +169,7 @@ pwsh -File scripts/06_create_recipe_from_generated_code.ps1 -Name 'AI_GENERATED_
 
 検証がFAILの場合、APIには投入しません。差分は簡易的な行単位比較のため、人によるレビューも行ってください。
 
-### 8. 06で作成した検証用レシピのcomment限定PUT更新PoC
+### 8. 06で作成した検証用レシピの単一mapping PUT更新PoC
 
 共通CLIを使う場合は、必ず次の順で実行します。
 
@@ -183,12 +185,12 @@ pwsh -File scripts/07_prepare_update_code.ps1
 pwsh -File scripts/08_update_generated_recipe.ps1
 ```
 
-1. `07_prepare_update_code.ps1` が `generated_code.json` の `$.block[0].comment` を「APIトークンよりアクセストークンを取得（PoC検証用コピー）」から「APIトークンよりアクセストークンを取得（PoC検証用PUT更新）」へ変更します。
-2. trigger、step数・順序、connector/provider、datapillを含む全input、およびconnection/configを含むその他すべての値が不変であることを検証します。
+1. `07_prepare_update_code.ps1` がローカルprofileで許可された既存stepの単一input mappingを変更します。
+2. trigger、step数・順序・識別子、connector/provider、許可外input、output schema、connection、外部request先、認証関連が不変であることを検証します。
 3. PASSの場合だけ `update_code.json` を作成します。差分と検証結果は `update_code_diff.md`、`update_code_validation.md` に保存します。
 4. `08_update_generated_recipe.ps1` は `generated_recipe_created.json` の作成結果からだけIDを取得し、更新前の詳細をGETして `update_target_before.json` に保存します。手入力IDや環境変数のrecipe IDは使用しません。
 5. 対象名が `AI_GENERATED_UPLOAD_TEST_` で始まり、`running=false` で、07の検証がPASSの場合だけ `PUT /api/recipes/{id}` を実行します。稼働中でも停止操作は行わず中止します。
-6. PUT結果を `update_recipe_result.json`、更新後のGET結果を `update_target_after.json` に保存します。
+6. PUT bodyは検証済みcodeだけとし、結果を `update_recipe_result.json`、更新後のGET結果を `update_target_after.json` に保存して同じ不変条件を再検証します。
 
 > [!CAUTION]
 > PUT更新対象は06で作成した検証用レシピのみです。本番レシピ、Seedレシピ、05で作成したレシピは更新対象外です。name / folder_id / config、connection、trigger、step構成は変更しません。
@@ -211,7 +213,7 @@ pwsh -File scripts/08_update_generated_recipe.ps1
 | `generated_code_diff.md` | Seedとの差分 |
 | `generated_code_validation.md` | API投入前の検証結果 |
 | `generated_recipe_created.json` | 生成コードによる新規作成結果 |
-| `update_code.json` | commentだけを変更し、事前検証にPASSした更新用recipe code |
+| `update_code.json` | profileで許可した単一mappingだけを変更し、事前検証にPASSした更新用recipe code |
 | `update_code_diff.md` | 更新用codeの許可された差分 |
 | `update_code_validation.md` | PUT投入前の厳格な検証結果 |
 | `update_target_before.json` | PUT更新前の対象レシピ詳細 |
@@ -255,6 +257,6 @@ git diff --cached --stat
 | POST | `/api/folders` | 検証用フォルダ新規作成 |
 | GET | `/api/recipes/:id` | Seedレシピ読み取り |
 | POST | `/api/recipes` | レシピ新規作成 |
-| PUT | `/api/recipes/{数値ID}` | 06で作成した停止中の検証用レシピのcomment限定更新 |
+| PUT | `/api/recipes/{数値ID}` | 06で作成した停止中の検証用レシピの単一mapping限定更新 |
 
 `PUT` は共通関数と08の両方で `/api/recipes/{数値ID}` だけに制限します。`DELETE` / `PATCH` や、start / stop / connect / reset trigger / force run の各操作は実装していません。
