@@ -1,15 +1,11 @@
-# ai-chatbot-sample-python
-AIチャットボットのサンプルアプリです。
-* 機能一覧
-    * AI応答機能 (Speech2Text × gpt-35-turbo)
-    * スレッド内の過去の発言を加味した会話機能 (スレッド内の会話を蓄積してAIに渡す)
-    * AI応答の音声読み上げ機能 (Text2Speech)
+# personal-projects
 
-# 概要
-* Fletを使わず、通常のHTML画面でAIとのチャットを実現したアプリ。
+個人開発の試作と学習で作成したコードを保管するリポジトリです。
 
-# 背景
-課題No.28でFlet画面ではマイクの音を取得する事が困難である事から
-他のアプローチで検討をした結果の代替手段の一つとして、通常のHTMLで実装したもの。
-Azure Speech SDKを用いて声を録音し、テキスト化する処理を実装に加え、
-それをチャット形式でAIとやり取りするインターフェースも実装している。
+## アーカイブ
+
+- [Web AI Chatbot Sample](archive/web-ai-chatbot-sample/README.md) — PythonのWebアプリで、OpenAIを利用した会話とテキスト・音声入力を試したサンプルです。
+
+## 素材の出典
+
+サンプルの [`favicon.ico`](archive/web-ai-chatbot-sample/static/favicon.ico) は Twemoji の Left Speech Bubble（U+1F5E8）に基づきます。Twemoji graphics © Twitter, Inc. and other contributors。ライセンスは [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) です。[原画](https://github.com/twitter/twemoji/blob/v14.0.2/assets/svg/1f5e8.svg)を16、32、48ピクセルのICO形式で収録しています。
