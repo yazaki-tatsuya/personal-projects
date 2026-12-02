@@ -1,0 +1,4 @@
+requests
+azure-ai-formrecognizer
+azure-core
+openai
