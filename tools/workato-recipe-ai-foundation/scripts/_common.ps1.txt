@@ -13,7 +13,7 @@ function Get-LocalWorkspaceRoot {
     return (Join-Path (Get-RepositoryRoot) '.workato-local')
 }
 
-function Import-DotEnv {
+function Get-DotEnvPath {
     $repositoryRoot = Get-RepositoryRoot
     $rootDotEnvPath = Join-Path $repositoryRoot '.env'
     $localDotEnvPath = Join-Path (Join-Path $repositoryRoot '.workato-local') '.env'
@@ -25,14 +25,24 @@ function Import-DotEnv {
     )
 
     if ($existingPaths.Count -eq 0) {
-        throw '.env が見つかりません。推奨配置 .workato-local/.env またはGitルート直下の .env を作成してください。'
+        return [pscustomobject]@{ Status = 'missing'; Path = $null }
     }
     if ($existingPaths.Count -gt 1) {
+        return [pscustomobject]@{ Status = 'conflict'; Path = $null }
+    }
+    return [pscustomobject]@{ Status = 'present'; Path = $existingPaths[0] }
+}
+
+function Import-DotEnv {
+    $dotEnv = Get-DotEnvPath
+    if ($dotEnv.Status -eq 'missing') {
+        throw '.env が見つかりません。推奨配置 .workato-local/.env またはGitルート直下の .env を作成してください。'
+    }
+    if ($dotEnv.Status -eq 'conflict') {
         throw '.env がGitルート直下と .workato-local 配下の両方に存在します。設定の取り違えを防ぐため、使用する一方だけを残して再実行してください。'
     }
-    $path = $existingPaths[0]
 
-    foreach ($line in Get-Content -LiteralPath $path -Encoding UTF8) {
+    foreach ($line in Get-Content -LiteralPath $dotEnv.Path -Encoding UTF8) {
         $trimmed = $line.Trim()
         if (-not $trimmed -or $trimmed.StartsWith('#')) { continue }
 
@@ -68,6 +78,43 @@ function Get-LocalOutputDirectory {
         throw "ローカル成果物ディレクトリが見つかりません: $outputDirectory (既定: .workato-local/outputs、WORKATO_OUTPUT_DIRで上書き可能)"
     }
     return $outputDirectory
+}
+
+function Test-LocalWorkatoStatus {
+    $dotEnv = Get-DotEnvPath
+    if ($dotEnv.Status -ne 'present') {
+        return [pscustomobject]@{
+            DotEnvStatus = $dotEnv.Status
+            OutputDirectoryPresent = $false
+            GeneratedRecipeResultPresent = $false
+            UpdateValidationPresent = $false
+            PreparedUpdateCodePresent = $false
+        }
+    }
+
+    # WORKATO_OUTPUT_DIRを共通Harnessと同じ方法で解決するため設定を読み込む。
+    # 値と解決パスは返却・表示しない。
+    Import-DotEnv
+    try {
+        $outputDirectory = Get-LocalOutputDirectory
+    }
+    catch {
+        return [pscustomobject]@{
+            DotEnvStatus = 'present'
+            OutputDirectoryPresent = $false
+            GeneratedRecipeResultPresent = $false
+            UpdateValidationPresent = $false
+            PreparedUpdateCodePresent = $false
+        }
+    }
+
+    return [pscustomobject]@{
+        DotEnvStatus = 'present'
+        OutputDirectoryPresent = $true
+        GeneratedRecipeResultPresent = Test-Path -LiteralPath (Join-Path $outputDirectory 'generated_recipe_created.json') -PathType Leaf
+        UpdateValidationPresent = Test-Path -LiteralPath (Join-Path $outputDirectory 'update_code_validation.md') -PathType Leaf
+        PreparedUpdateCodePresent = Test-Path -LiteralPath (Join-Path $outputDirectory 'update_code.json') -PathType Leaf
+    }
 }
 
 function Get-RequiredEnvironmentVariable {
@@ -161,6 +208,55 @@ function ConvertTo-WorkatoJsonString {
     }
 
     return ($Value | ConvertTo-Json -Depth 100 -Compress)
+}
+
+function ConvertFrom-RecipeCodeValue {
+    param([Parameter(Mandatory)][object]$Value)
+    if ($Value -is [string]) { return $Value | ConvertFrom-Json -Depth 100 }
+    return $Value
+}
+
+function ConvertTo-CanonicalJson {
+    param([AllowNull()][object]$Value)
+    return ($Value | ConvertTo-Json -Depth 100 -Compress)
+}
+
+function Copy-JsonValue {
+    param([Parameter(Mandatory)][object]$Value)
+    return (ConvertTo-CanonicalJson $Value) | ConvertFrom-Json -Depth 100
+}
+
+function Get-ChangeProfile {
+    param([Parameter(Mandatory)][string]$OutputDirectory)
+    $path = Join-Path (Split-Path $OutputDirectory -Parent) 'change_profile.json'
+    $profile = Read-JsonFile $path
+    foreach ($name in @('purpose', 'allowed_path', 'expected_before', 'after', 'user_value', 'rollback')) {
+        if ($profile.PSObject.Properties.Name -notcontains $name -or [string]::IsNullOrWhiteSpace([string]$profile.$name)) {
+            throw "change_profile.json の必須項目がありません: $name"
+        }
+    }
+    if ([string]$profile.allowed_path -notmatch '^\$\.block\[(0|[1-9][0-9]*)\]\.input\.[A-Za-z_][A-Za-z0-9_]*$') {
+        throw '許可pathは既存stepの単一input mappingだけを指定してください。'
+    }
+    return $profile
+}
+
+function Resolve-AllowedInputMapping {
+    param(
+        [Parameter(Mandatory)][object]$Code,
+        [Parameter(Mandatory)][string]$Path
+    )
+    if ($Path -notmatch '^\$\.block\[(?<index>0|[1-9][0-9]*)\]\.input\.(?<field>[A-Za-z_][A-Za-z0-9_]*)$') {
+        throw '許可pathの形式が不正です。'
+    }
+    $steps = @($Code.block)
+    $index = [int]$Matches.index
+    $field = $Matches.field
+    if ($index -ge $steps.Count -or $null -eq $steps[$index].input -or
+        $steps[$index].input.PSObject.Properties.Name -notcontains $field) {
+        throw '許可pathに既存のinput mappingがありません。'
+    }
+    return [pscustomobject]@{ Step = $steps[$index]; StepIndex = $index; Field = $field }
 }
 
 function Get-ResponseProperty {

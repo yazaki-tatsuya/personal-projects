@@ -9,6 +9,7 @@ Workato recipe codeの取得・生成・検証・新規作成・限定的なPUT�
 - 公開可能なスクリプトと文書だけをGit管理します。
 - 認証設定、recipe code/config、API実行成果物、個別PoC結果はローカル専用領域へ分離します。
 - `scripts/_common.ps1` と `scripts/01`〜`08` が実行Harnessを構成します。
+- 利用者向け入口は `scripts/workato-ai.ps1` とし、`scripts/01`〜`08` は詳細手順および内部部品として維持します。
 - Backlog原本は `docs/backlog.md`、Harness境界は `docs/harness_contract.md` に従います。
 
 ## Cline/AIが守るべき原則
@@ -19,6 +20,10 @@ Workato recipe codeの取得・生成・検証・新規作成・限定的なPUT�
 4. 変更範囲を最小化し、未知・曖昧・検証不能な状態では実行せず停止する。
 5. Gitへのstage、commit、pushを無断で行わない。
 6. 今回と関係のない既存変更を変更せず、分けて報告する。
+7. 新しいPhaseごとに安易に新規PUTスクリプトを増やさず、まず既存Harnessと共通入口で実現できるかを検討する。
+8. prepareでレビュー可能な差分とvalidationを生成し、安全な共通applyへ適用処理を集約する。
+9. 新機能では機能数を増やすことより、利用者が覚える操作数を増やさないことを優先する。既存のstatus / prepare / applyと共通入口への集約を先に検討する。
+10. 人間レビューはread-onlyブラウザUIを優先し、元のdiff / validation / JSON証跡もローカルに保持する。UI表示だけを根拠にvalidationや安全判定を書き換えない。
 
 ## 実行してよいこと
 
@@ -85,6 +90,9 @@ Workato recipe codeの取得・生成・検証・新規作成・限定的なPUT�
 - API投入可否を示すvalidationを必ず出す。
 - trigger、step構成、connector/provider、input、connection/configなどの不変条件をPhaseに応じて検証する。
 - 機密値、環境固有値、実データを出さない。
+- mapping変更は既存stepの単一inputをprofileで明示し、期待する変更前値、変更後値、ユーザー価値、rollback値を固定する。
+- 変更対象を元値へ戻したcodeが基準codeと完全一致しなければ、1項目変更とはみなさず通信前に停止する。
+- PUT後も同じ最小差分判定を行い、Workatoが返したcodeに意図しない正規化・構造差分があれば成功扱いにしない。
 
 ## Clineへの標準作業姿勢
 

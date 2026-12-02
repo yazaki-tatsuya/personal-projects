@@ -1,0 +1,103 @@
+[CmdletBinding()]
+param(
+    [Parameter(Position = 0)]
+    [string]$Command = 'help'
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+function Write-Help {
+    Write-Host 'Workato Recipe AI Foundation CLI'
+    Write-Host ''
+    Write-Host 'まず覚える3操作:'
+    Write-Host '  status         現在作業可能かを確認                    [API通信なし]'
+    Write-Host '  prepare-basic  PUT用の差分とvalidationを作成・検証     [API通信なし]'
+    Write-Host '  apply-basic    検証済み変更を検証用レシピへ安全PUT     [承認後にAPI通信あり]'
+    Write-Host ''
+    Write-Host '最初に実行: pwsh scripts/workato-ai.ps1 status'
+    Write-Host '使い方:     pwsh scripts/workato-ai.ps1 <command>'
+    Write-Host '注意: start / stop / delete / force_run / reset_trigger はサポートしません。'
+}
+
+function Write-PresenceStatus {
+    param(
+        [Parameter(Mandatory)][string]$Label,
+        [Parameter(Mandatory)][bool]$Present
+    )
+
+    $state = if ($Present) { 'present' } else { 'missing' }
+    Write-Host ("{0}: {1}" -f $Label, $state)
+}
+
+switch ($Command.ToLowerInvariant()) {
+    'status' {
+        Write-Host '=== STATUS: 作業可能状態（API通信なし） ==='
+        Write-Host 'present=準備済み / missing=未準備 / conflict=設定重複のため停止'
+        # READMEの基本コマンドをExecutionPolicyに依存させず、共通Harnessの関数を同一スコープへ読み込む。
+        $commonScript = [scriptblock]::Create((Get-Content -LiteralPath (Join-Path $PSScriptRoot '_common.ps1') -Raw -Encoding UTF8))
+        . $commonScript
+        $status = Test-LocalWorkatoStatus
+        Write-Host ("local settings: {0}" -f $status.DotEnvStatus)
+        if ($status.DotEnvStatus -eq 'conflict') {
+            Write-Warning '設定ファイルが複数存在するため、共通Harnessと同様に安全側で停止しました。'
+            Write-Host 'API通信は行っていません。'
+            Write-Host '次の操作: 設定重複を解消してから status を再実行してください。'
+            return
+        }
+        Write-PresenceStatus -Label 'outputs directory' -Present $status.OutputDirectoryPresent
+        Write-PresenceStatus -Label 'generated recipe result' -Present $status.GeneratedRecipeResultPresent
+        Write-PresenceStatus -Label 'update validation' -Present $status.UpdateValidationPresent
+        Write-PresenceStatus -Label 'prepared update code' -Present $status.PreparedUpdateCodePresent
+        Write-Host 'API通信は行っていません。'
+        if ($status.UpdateValidationPresent -and $status.PreparedUpdateCodePresent) {
+            Write-Host '次の推奨: streamlit run app/review_app.py でブラウザレビュー'
+        }
+        elseif ($status.DotEnvStatus -eq 'present' -and
+            $status.OutputDirectoryPresent -and
+            $status.GeneratedRecipeResultPresent) {
+            Write-Host '次の推奨: pwsh scripts/workato-ai.ps1 prepare-basic'
+        }
+        else {
+            Write-Host '次の操作: missing の前提をセットアップしてから status を再実行してください。'
+        }
+    }
+    'prepare-basic' {
+        Write-Host '=== PREPARE: PUT用変更の作成・検証（API通信なし） ==='
+        Write-Host '07を使い、ローカルprofileで許可した単一mappingのcode・diff・validationを生成します。'
+        try {
+            & (Join-Path $PSScriptRoot '07_prepare_update_code.ps1')
+        }
+        catch {
+            Write-Host '結果: FAIL。API通信は行っていません。'
+            Write-Host '入力・既存成果物・update_code_validation.mdを確認してください。'
+            throw 'prepare-basicは安全側で停止しました。'
+        }
+        Write-Host '結果: PASS。ブラウザのレビュー画面で変更内容・安全性・確認場所・rollbackを確認してください。'
+        Write-Host 'レビュー画面: streamlit run app/review_app.py'
+        Write-Host '次の推奨: 内容を人が確認後、pwsh scripts/workato-ai.ps1 apply-basic'
+        Write-Host 'API通信は行っていません。'
+    }
+    'apply-basic' {
+        Write-Warning '先にレビュー画面（streamlit run app/review_app.py）を確認してください。'
+        Write-Warning 'APPLY: 明示承認後にAPI通信（GET / PUT）とWorkato更新を行います。'
+        Write-Warning '対象: 06で作成した、停止中かつ検証用prefixのレシピだけです。'
+        Write-Warning 'PUT送信: 検証済みcodeのみ。送信しない: name / folder_id / config / description。'
+        Write-Warning '08がvalidation、対象prefix、停止状態、PUT先を再確認します。'
+        Write-Warning '影響範囲: profileで許可した1つのinput mappingだけ。構造・接続・triggerは不変です。'
+        $confirmation = Read-Host '実行する場合だけ APPLY と入力してください'
+        if ($confirmation -cne 'APPLY') {
+            Write-Host 'キャンセルしました。API通信は行っていません。'
+            return
+        }
+        & (Join-Path $PSScriptRoot '08_update_generated_recipe.ps1')
+    }
+    'help' {
+        Write-Help
+    }
+    default {
+        Write-Error "不明なコマンドです: $Command"
+        Write-Help
+        exit 2
+    }
+}

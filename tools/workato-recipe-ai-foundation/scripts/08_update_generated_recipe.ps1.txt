@@ -52,8 +52,45 @@ function Test-ValidationPassed {
     return $content -match '(?m)^\*\*結果: PASS（PUT投入可能）\*\*$'
 }
 
+function Get-RecipeCode {
+    param([Parameter(Mandatory)][object]$Response)
+    return ConvertFrom-RecipeCodeValue (Get-RecipeDetailValue -Response $Response -Name 'code')
+}
+
+function Assert-PostUpdateState {
+    param(
+        [Parameter(Mandatory)][object]$Before,
+        [Parameter(Mandatory)][object]$After,
+        [Parameter(Mandatory)][object]$ExpectedCode,
+        [Parameter(Mandatory)][object]$Profile
+    )
+    foreach ($name in @('name', 'folder_id', 'config')) {
+        if ((ConvertTo-CanonicalJson (Get-RecipeDetailValue $Before $name)) -cne
+            (ConvertTo-CanonicalJson (Get-RecipeDetailValue $After $name))) {
+            throw "PUT後に不変項目が変化しました: $name"
+        }
+    }
+    $afterRunning = Get-RecipeDetailValue $After 'running'
+    if (($afterRunning -is [bool] -and $afterRunning) -or [string]$afterRunning -match '^(?i:true)$') {
+        throw 'PUT後に対象がrunning=trueになったため検証失敗です。'
+    }
+    $beforeCode = Get-RecipeCode $Before
+    $afterCode = Get-RecipeCode $After
+    $expected = ConvertFrom-RecipeCodeValue $ExpectedCode
+    if ((ConvertTo-CanonicalJson $afterCode) -cne (ConvertTo-CanonicalJson $expected)) {
+        throw 'PUT後のcodeが検証済みupdate_codeと完全一致しません。'
+    }
+    $restored = Copy-JsonValue $afterCode
+    $restoredMapping = Resolve-AllowedInputMapping $restored $Profile.allowed_path
+    $restoredMapping.Step.input.($restoredMapping.Field) = $Profile.expected_before
+    if ((ConvertTo-CanonicalJson $restored) -cne (ConvertTo-CanonicalJson $beforeCode)) {
+        throw 'PUT後に許可した1項目以外の差分を検出しました。'
+    }
+}
+
 $context = Initialize-WorkatoContext
 $createdPath = Join-Path $context.OutputDirectory 'generated_recipe_created.json'
+$generatedCodePath = Join-Path $context.OutputDirectory 'generated_code.json'
 $updateCodePath = Join-Path $context.OutputDirectory 'update_code.json'
 $validationPath = Join-Path $context.OutputDirectory 'update_code_validation.md'
 $beforePath = Join-Path $context.OutputDirectory 'update_target_before.json'
@@ -64,6 +101,8 @@ if (-not (Test-ValidationPassed $validationPath)) {
     throw "update_code_validation.md がPASSではないため中止しました: $validationPath"
 }
 $updateCode = Read-JsonFile $updateCodePath
+$generatedCode = ConvertFrom-RecipeCodeValue (Read-JsonFile $generatedCodePath)
+$profile = Get-ChangeProfile $context.OutputDirectory
 
 $creationResult = Read-JsonFile $createdPath
 $recipeId = Get-GeneratedRecipeId $creationResult
@@ -110,10 +149,14 @@ if ($isRunning) {
     throw "対象レシピがrunning=trueのため中止しました。停止操作は行いません。詳細: $beforePath"
 }
 
+$beforeCode = Get-RecipeCode $before
+if ((ConvertTo-CanonicalJson $beforeCode) -cne (ConvertTo-CanonicalJson $generatedCode)) {
+    throw "GETした現在codeがprepare基準と一致しないため、PUT前に中止しました。詳細: $beforePath"
+}
+
 $body = @{
     recipe = @{
         code = ConvertTo-WorkatoJsonString $updateCode
-        description = 'PoC: Updated by Recipes API using AI-generated code. Do not run in production.'
     }
 }
 
@@ -122,4 +165,5 @@ Write-JsonFile -Value $result -Path $resultPath
 
 $after = Invoke-WorkatoApi -Context $context -Method GET -Path $recipePath
 Write-JsonFile -Value $after -Path $afterPath
-Write-Host "06で作成した停止中の検証用レシピをcomment限定codeで更新しました: $resultPath"
+Assert-PostUpdateState -Before $before -After $after -ExpectedCode $updateCode -Profile $profile
+Write-Host "停止中の検証用レシピを単一mapping限定で更新し、GET事後検証にPASSしました: $resultPath"

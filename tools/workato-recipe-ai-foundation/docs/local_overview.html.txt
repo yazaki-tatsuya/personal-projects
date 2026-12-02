@@ -1,292 +1,66 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workato Recipe AI Foundation 現状サマリ</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --bg: #f3f6fa;
-      --surface: #ffffff;
-      --text: #172033;
-      --muted: #5e6b7f;
-      --line: #dce3ec;
-      --accent: #335cff;
-      --ok: #137a45;
-      --warn: #9a6500;
-      --danger: #b42318;
-      --code: #111827;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
-      line-height: 1.65;
-    }
-    .page { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 36px 0 64px; }
-    header {
-      padding: 30px;
-      border-radius: 18px;
-      color: #fff;
-      background: linear-gradient(135deg, #243b80, #335cff);
-      box-shadow: 0 12px 30px rgba(28, 52, 120, .18);
-    }
-    header h1 { margin: 0 0 8px; font-size: clamp(1.65rem, 4vw, 2.45rem); line-height: 1.3; }
-    header p { margin: 0; color: #e8edff; }
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, .14);
-      font-size: .88rem;
-    }
-    main { display: grid; gap: 18px; margin-top: 20px; }
-    .card {
-      padding: 24px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--surface);
-      box-shadow: 0 3px 12px rgba(30, 45, 70, .05);
-    }
-    .card h2 { margin: 0 0 14px; font-size: 1.25rem; }
-    .card h3 { margin: 20px 0 8px; font-size: 1rem; }
-    .card p:last-child, .card ul:last-child, .card ol:last-child { margin-bottom: 0; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    ul, ol { margin: 8px 0; padding-left: 1.45rem; }
-    li + li { margin-top: 5px; }
-    code { font-family: Consolas, "SFMono-Regular", monospace; font-size: .92em; }
-    :not(pre) > code { padding: 2px 6px; border-radius: 5px; background: #edf1f7; }
-    pre {
-      overflow-x: auto;
-      margin: 12px 0 0;
-      padding: 15px;
-      border-radius: 9px;
-      background: var(--code);
-      color: #e5e7eb;
-      line-height: 1.55;
-    }
-    .status { margin-right: 5px; }
-    .ok { color: var(--ok); font-weight: 700; }
-    .warn { color: var(--warn); font-weight: 700; }
-    .danger { color: var(--danger); font-weight: 700; }
-    .flow { counter-reset: step; display: grid; gap: 10px; list-style: none; padding: 0; }
-    .flow li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; border-left: 4px solid var(--accent); background: #f6f8ff; }
-    .flow li::before { counter-increment: step; content: counter(step, decimal-leading-zero); color: var(--accent); font-weight: 800; }
-    .script-list { display: grid; gap: 9px; }
-    .script-list div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
-    .script-list dt { font-weight: 700; }
-    .script-list dd { margin: 2px 0 0; color: var(--muted); }
-    .tree { white-space: pre; }
-    a { color: var(--accent); }
-    footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: .85rem; }
-    @media (max-width: 760px) {
-      .page { width: min(100% - 20px, 1120px); padding-top: 10px; }
-      header, .card { padding: 19px; }
-      .grid { grid-template-columns: 1fr; }
-    }
-    @media print {
-      body { background: #fff; }
-      .page { width: 100%; padding: 0; }
-      header, .card { box-shadow: none; break-inside: avoid; }
-    }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workato Recipe AI Foundation</title>
+<style>
+:root{--bg:#f4f7fb;--surface:#fff;--ink:#172033;--muted:#5f6c80;--line:#dbe3ee;--brand:#335cff;--brand2:#243b80;--ok:#087443;--warn:#9a6500;--danger:#b42318;--code:#111827}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Yu Gothic UI",Meiryo,sans-serif;line-height:1.6}.page{width:min(1180px,calc(100% - 32px));margin:auto;padding:28px 0 64px}.hero{padding:clamp(26px,5vw,48px);border-radius:22px;color:#fff;background:linear-gradient(135deg,var(--brand2),var(--brand));box-shadow:0 14px 34px #203d9026}h1{margin:0 0 10px;font-size:clamp(2rem,5vw,3.25rem);line-height:1.15}.lead{max-width:920px;margin:0;color:#eef2ff;font-size:clamp(1rem,2vw,1.25rem)}.status-grid,.command-grid{display:grid;gap:14px}.status-grid{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:26px}.status{padding:12px;border:1px solid #ffffff38;border-radius:12px;background:#ffffff16;font-size:.9rem}.status strong{display:block}main{display:grid;gap:20px;margin-top:20px}section{padding:26px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 3px 14px #1e2d460a}h2{margin:0 0 16px;font-size:1.4rem}h3{margin:0 0 8px}p{margin:8px 0}.muted{color:var(--muted)}.command-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.command-card{display:flex;flex-direction:column;padding:20px;border:2px solid var(--line);border-radius:14px}.number{color:var(--brand);font-weight:800;letter-spacing:.08em}.command-card code{display:block;margin:10px 0;padding:12px;border-radius:8px;background:var(--code);color:#fff;overflow-wrap:anywhere}.impact{margin-top:auto;color:var(--ok);font-weight:700}.impact.api{color:var(--warn)}.flow{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:28px;overflow-x:auto;padding:4px 2px 12px}.flow-step{position:relative;min-height:210px;padding:17px;border:1px solid var(--line);border-top:5px solid var(--brand);border-radius:12px;background:#f8faff}.flow-step:not(:last-child)::after{content:"→";position:absolute;right:-23px;top:45%;color:var(--brand);font-size:1.6rem;font-weight:900}.meta{margin:12px 0 0;padding:0;list-style:none;font-size:.86rem;color:var(--muted)}.meta strong{color:var(--ink)}.harness{display:grid;grid-template-columns:1fr 1.25fr;gap:22px;align-items:start}.tree{margin:0;padding:20px;border-radius:12px;background:var(--code);color:#e5e7eb;overflow:auto;line-height:1.8}.internal{padding:18px;border:1px dashed var(--line);border-radius:12px;background:#fafbfd}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f2f5fa;white-space:nowrap}.label{display:inline-block;padding:2px 8px;border-radius:999px;background:#e9efff;color:#2448c5;font-size:.78rem;font-weight:800;white-space:nowrap}.no{color:var(--ok);font-weight:700}.yes{color:var(--warn);font-weight:700}.change{color:var(--danger);font-weight:700}.decision{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0;list-style:none}.decision li{padding:9px 12px;border-radius:999px;background:#eef3ff;font-weight:650}.decision li:not(:last-child)::after{content:" →";color:var(--brand)}.links{display:flex;flex-wrap:wrap;gap:12px}a{color:var(--brand)}footer{margin-top:22px;text-align:center;color:var(--muted);font-size:.86rem}@media(max-width:900px){.status-grid{grid-template-columns:repeat(2,1fr)}.command-grid,.harness{grid-template-columns:1fr}}@media(max-width:620px){.page{width:calc(100% - 18px);padding-top:9px}.hero,section{padding:20px}.status-grid{grid-template-columns:1fr}}@media print{body{background:#fff}.page{width:100%}.hero,section{box-shadow:none;break-inside:avoid}}
+</style>
+<style>
+.hero-note{max-width:880px;margin:22px 0 0;padding:14px 16px;border-left:4px solid #fff;background:#ffffff14;border-radius:0 10px 10px 0}.value-grid,.scope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.value-card{padding:18px;border-radius:12px;background:#f4f7ff}.value-card strong{display:block;margin-bottom:5px;color:var(--brand)}.scope-grid{grid-template-columns:1.4fr 1fr}.scope-box{padding:18px;border:1px solid var(--line);border-radius:12px}.scope-box.okay{border-left:5px solid var(--ok)}.scope-box.out{border-left:5px solid var(--danger)}.scope-box ul{margin:8px 0 0;padding-left:1.3rem}.status-grid{margin-top:0}.section-intro{max-width:900px;margin:-6px 0 18px;color:var(--muted)}.lane-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.lane-key,.actor{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.78rem;font-weight:800}.human{background:#fff0d8;color:#805000}.ai{background:#eee7ff;color:#5b35aa}.harness-actor{background:#e6efff;color:#204bb5}.workato{background:#e1f5eb;color:#087443}.swimlane{display:grid;grid-template-columns:130px repeat(6,minmax(155px,1fr));overflow-x:auto;border:1px solid var(--line);border-radius:12px}.lane-head,.phase-head,.lane-name,.lane-cell{padding:12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.lane-head{background:var(--code);color:#fff;font-weight:800}.phase-head{background:#edf2ff;color:#2448c5;font-size:.82rem;font-weight:800}.lane-name{font-weight:800}.lane-cell{min-height:105px;background:#fff}.lane-cell.active{background:#fafcff}.lane-cell strong{display:block;font-size:.9rem}.lane-cell small{display:block;margin-top:5px;color:var(--muted);line-height:1.45}.script-ref{display:inline-block;margin-top:7px;padding:2px 7px;border:1px solid #bdcae4;border-radius:5px;background:#fff;color:#2448c5;font-family:Consolas,monospace;font-size:.74rem;font-weight:800}.setup-flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:14px;border-radius:10px;background:#f7f8fb}.setup-flow span{padding:7px 9px;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:.82rem}.setup-flow span:not(:last-child)::after{content:" →";color:var(--brand);font-weight:800}.read-next{margin-top:16px;font-weight:700;color:#eef2ff}@media(max-width:900px){.value-grid,.scope-grid{grid-template-columns:1fr}.swimlane{grid-template-columns:110px repeat(6,minmax(145px,1fr))}}
+.scope-box .status{border-color:var(--line);background:#f8faff;color:var(--ink)}.foundation-note{margin-top:12px;padding:10px 12px;border-left:4px solid var(--brand);background:#eef3ff;color:var(--muted);font-size:.88rem}
+</style>
 </head>
-<body>
-  <div class="page">
-    <header>
-      <h1>Workato Recipe AI Foundation 現状サマリ</h1>
-      <p>次のPhaseへ進む前に、PoC基盤の目的・到達点・構成・安全ガード・実行フローを俯瞰するローカル資料です。</p>
-      <div class="legend" aria-label="ステータス凡例">
-        <span class="badge">✅ 確認済み</span>
-        <span class="badge">⚠️ 未確認・要注意</span>
-        <span class="badge">🚫 禁止・未実行</span>
-      </div>
-    </header>
-
-    <main>
-      <section class="card">
-        <h2>関連ドキュメント</h2>
-        <ul>
-          <li><a href="backlog.md">Backlog原本</a> — Phase、優先項目、成功条件、安全制約</li>
-          <li><a href="../skills/workato-recipe-ai-foundation/SKILL.md">AI/Cline Skill</a> — 実行順、必須ガード、禁止事項</li>
-          <li><a href="harness_contract.md">Harness contract</a> — scriptsとローカル専用領域の入出力契約</li>
-        </ul>
-      </section>
-
-      <section class="card">
-        <h2>1. 目的</h2>
-        <p>WorkatoレシピをGUIだけでなく、<strong>AI/Cline + Workato API</strong>で読み取り・生成・検証・新規作成し、検証用レシピへ安全にPUT更新するためのPoC基盤です。実データと公開可能な仕組みを分離し、次段階の変更を小さく検証できる土台を提供します。</p>
-      </section>
-
-      <section class="card">
-        <h2>2. 現在の到達点</h2>
-        <ul>
-          <li><span class="status">✅</span>RLCM exportの文字化け・フォルダ構造問題をUTF-8展開で解消</li>
-          <li><span class="status">✅</span>Recipes APIで既存recipe code/configを取得</li>
-          <li><span class="status">✅</span>既存code/configから検証用レシピを新規作成</li>
-          <li><span class="status">✅</span>AI修正版codeから検証用レシピを新規作成</li>
-          <li><span class="status">✅</span>既存の検証用レシピへPUT更新</li>
-          <li><span class="status">✅</span>更新対象をcomment 1箇所だけに限定</li>
-          <li><span class="status">🚫</span>start / stop / delete等は未実行</li>
-          <li><span class="status">🚫</span>本番レシピは未更新</li>
-        </ul>
-      </section>
-
-      <div class="grid">
-        <section class="card">
-          <h2>3. ディレクトリ構成</h2>
-          <pre class="tree"><code>scripts/                     # 実行・安全確認スクリプト
-docs/                        # 公開可能な説明・テンプレート
-├─ local_overview.html       # 本サマリ
-├─ poc_result_template.md    # Git管理対象テンプレート
-└─ poc_result.md             # Git管理外のローカル証跡
-.workato-local/
-├─ .env                      # Git管理外のローカル設定
-└─ outputs/                  # Git管理外の実行成果物</code></pre>
-        </section>
-
-        <section class="card">
-          <h2>4. Git管理方針</h2>
-          <ul>
-            <li><span class="status">✅</span>仕組み・テンプレート・安全設計はGit管理</li>
-            <li><span class="status">🚫</span>個別実行結果・APIレスポンス・環境固有識別子・認証情報・outputsはGit管理外</li>
-            <li><code>docs/poc_result.md</code> はローカル証跡</li>
-            <li><code>docs/poc_result_template.md</code> は公開可能テンプレート</li>
-          </ul>
-        </section>
-      </div>
-
-      <section class="card">
-        <h2>5. 主要スクリプト一覧</h2>
-        <dl class="script-list">
-          <div><dt><code>00_git_safety_check.ps1</code></dt><dd>追跡・ステージ対象を許可リストと禁止パターンで検査し、秘密情報やローカル成果物の混入を防ぎます。</dd></div>
-          <div><dt><code>01_check_auth.ps1</code></dt><dd>認証の有効性だけを確認します。機密値やレスポンスは保存・表示しません。</dd></div>
-          <div><dt><code>02_list_projects.ps1</code></dt><dd>利用可能なプロジェクトを確認し、結果をローカル成果物領域へ保存します。</dd></div>
-          <div><dt><code>03_create_sandbox_folder.ps1</code></dt><dd>許可された親領域の下へ検証用フォルダを新規作成します。既存結果があれば重複防止のため停止します。</dd></div>
-          <div><dt><code>04_export_seed_recipe.ps1</code></dt><dd>seedレシピを読み取り、detail・code・configをローカル成果物領域へ分離保存します。既存レシピは変更しません。</dd></div>
-          <div><dt><code>05_create_recipe_from_seed.ps1</code></dt><dd>seedのcode/configを使い、停止状態の検証用レシピを新規作成します。</dd></div>
-          <div><dt><code>06_create_recipe_from_generated_code.ps1</code></dt><dd>AI修正版codeの差分と形式を検証し、PASSの場合だけ停止状態の検証用レシピを新規作成します。</dd></div>
-          <div><dt><code>07_prepare_update_code.ps1</code></dt><dd>PUT用codeを生成し、comment 1箇所以外が不変であることを厳格に検証します。</dd></div>
-          <div><dt><code>08_update_generated_recipe.ps1</code></dt><dd>06で作成した停止中の検証用レシピだけを対象に、事前ガード通過後にPUT更新します。</dd></div>
-          <div><dt><code>_common.ps1</code></dt><dd>設定読込、出力先解決、JSON処理、API呼出し、PUT先制限などの共通処理を提供します。</dd></div>
-        </dl>
-      </section>
-
-      <section class="card">
-        <h2>6. 実行フロー</h2>
-        <ol class="flow">
-          <li><div><strong>認証確認</strong><br>接続前提を確認し、機密値は表示しない。</div></li>
-          <li><div><strong>プロジェクト確認</strong><br>検証対象の配置先候補を確認する。</div></li>
-          <li><div><strong>サンドボックスフォルダ作成</strong><br>PoC専用の作業領域を新規作成する。</div></li>
-          <li><div><strong>seed recipe取得</strong><br>既存レシピからcode/configを読み取る。</div></li>
-          <li><div><strong>seed code/configで新規作成</strong><br>取得内容を使って検証用レシピを作成する。</div></li>
-          <li><div><strong>generated codeで新規作成</strong><br>AI修正版を事前検証して新規作成する。</div></li>
-          <li><div><strong>PUT更新用code生成・検証</strong><br>comment限定差分であることを確認する。</div></li>
-          <li><div><strong>検証用レシピへPUT更新</strong><br>対象・停止状態・validationを再確認して更新する。</div></li>
-        </ol>
-        <h3>実行例</h3>
-        <pre><code>pwsh -ExecutionPolicy Bypass -File scripts/01_check_auth.ps1
-pwsh -ExecutionPolicy Bypass -File scripts/02_list_projects.ps1
-pwsh -ExecutionPolicy Bypass -File scripts/03_create_sandbox_folder.ps1
-pwsh -ExecutionPolicy Bypass -File scripts/04_export_seed_recipe.ps1
-pwsh -ExecutionPolicy Bypass -File scripts/05_create_recipe_from_seed.ps1
-pwsh -ExecutionPolicy Bypass -File scripts/06_create_recipe_from_generated_code.ps1
-pwsh -ExecutionPolicy Bypass -File scripts/07_prepare_update_code.ps1
-pwsh -ExecutionPolicy Bypass -File scripts/08_update_generated_recipe.ps1</code></pre>
-      </section>
-
-      <section class="card">
-        <h2>7. 安全ガード</h2>
-        <div class="grid">
-          <div>
-            <h3 class="ok">✅ ローカル分離</h3>
-            <ul>
-              <li><code>.env</code> は <code>.workato-local/.env</code> 配置を推奨</li>
-              <li>outputsは <code>.workato-local/outputs</code> に隔離</li>
-              <li><code>.workato-local</code> 全体をGit管理外に設定</li>
-            </ul>
-          </div>
-          <div>
-            <h3 class="danger">🚫 操作制限</h3>
-            <ul>
-              <li>PUTは <code>/api/recipes/{正の数値ID}</code> のみ許可</li>
-              <li>start / stop / delete / force_run / reset_triggerは禁止</li>
-              <li>稼働中なら停止操作をせず中止</li>
-            </ul>
-          </div>
-          <div>
-            <h3 class="ok">✅ PUT body制限</h3>
-            <ul>
-              <li>送信対象は <code>recipe.code</code> と <code>recipe.description</code> のみ</li>
-              <li><code>name</code> / <code>folder_id</code> / <code>config</code> は送らない</li>
-            </ul>
-          </div>
-          <div>
-            <h3 class="warn">⚠️ 実行前検証</h3>
-            <ul>
-              <li>対象名prefix <code>AI_GENERATED_UPLOAD_TEST_</code> を必須確認</li>
-              <li><code>running=true</code> なら中止</li>
-              <li>validationがPASSでなければ中止</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <div class="grid">
-        <section class="card">
-          <h2>8. 現時点で確認済み</h2>
-          <ul>
-            <li>✅ 新規作成PoC成功</li>
-            <li>✅ AI修正版codeの新規作成成功</li>
-            <li>✅ PUT更新PoC成功</li>
-            <li>✅ prefixガードが誤対象で停止した実績あり</li>
-            <li>✅ <code>.workato-local/.env</code> 参照対応済み</li>
-            <li>✅ ExecutionPolicyは子プロセス限定Bypassで対応可能</li>
-          </ul>
-        </section>
-
-        <section class="card">
-          <h2>9. 未確認事項</h2>
-          <ul>
-            <li>⚠️ 実業務マッピング変更</li>
-            <li>⚠️ 複数step変更</li>
-            <li>⚠️ Lookup Table / Data Tableの変更</li>
-            <li>⚠️ RLCM package再import</li>
-            <li>🚫 本番反映</li>
-            <li>⚠️ チーム運用</li>
-          </ul>
-        </section>
-      </div>
-
-      <section class="card">
-        <h2>10. 次のPhase候補</h2>
-        <ol>
-          <li><strong>Phase 2:</strong> comment / metadata系の別変更</li>
-          <li><strong>Phase 3:</strong> 検証用レシピで1項目マッピング変更</li>
-          <li><strong>Phase 4:</strong> 小さな条件分岐・エラー文言変更</li>
-          <li><strong>Phase 5:</strong> RLCM export → Git差分 → AIレビュー → API反映の一連化</li>
-        </ol>
-      </section>
-
-      <section class="card">
-        <h2>11. よくある注意点</h2>
-        <ul>
-          <li>⚠️ Windows標準ZIP展開では、ファイル名やフォルダ構造が文字化けする可能性があります。UTF-8を扱える方法で展開します。</li>
-          <li>⚠️ PowerShell ExecutionPolicyにより実行できない場合は、永続設定を変えず子プロセス限定のBypassを使います。</li>
-          <li>⚠️ <code>.env</code> は推奨配置を使い、複数箇所へ重複配置しません。値は画面・ログ・文書へ出しません。</li>
-          <li>⚠️ PC切替時はローカル成果物が引き継がれないため、パスと前提ファイルを再確認します。</li>
-          <li>🚫 Clineへ機密値を表示させず、ローカル成果物の内容を会話や公開文書へ貼り付けません。</li>
-        </ul>
-      </section>
-    </main>
-
-    <footer>ローカル閲覧専用・外部リソース不使用。個別実行結果や環境固有情報は含みません。</footer>
-  </div>
-</body>
-</html>
+<body><div class="page">
+<header class="hero"><h1>Workato Recipe AI Foundation</h1><p class="lead">Workatoレシピを、AIで生成・検証し、安全ガード付きで検証環境へ反映する軽量なバイブコーディング基盤</p><p class="hero-note"><strong>何を解決するもの？</strong><br>GUI上の手作業だけに頼らず、AIが作った変更案を差分とvalidationで確認し、人が承認したものだけを検証用レシピへ反映できます。</p><p class="read-next">このページは「目的 → 仕組み → 操作 → 詳細」の順に読めます。</p></header>
+<main>
+<section id="purpose"><h2>この基盤で実現すること</h2><p class="section-intro">AIにすべてを任せる自動化ではありません。AI・安全Harness・人間レビューを組み合わせ、変更を理解してから検証環境へ反映するための土台です。</p><div class="value-grid"><article class="value-card"><strong>1. AIで変更案を作る</strong>既存レシピを基に、AI/Clineと人がレビュー可能な変更案を用意します。</article><article class="value-card"><strong>2. 反映前に安全性を確認</strong>Harnessが意図した差分だけかを検証し、diffとvalidationを残します。</article><article class="value-card"><strong>3. 人が承認して検証環境へ</strong>明示承認後だけ、停止中の検証用レシピへ安全ガード付きで反映します。</article></div></section>
+<section id="scope"><h2>できること・まだしないこと</h2><div class="scope-grid"><div class="scope-box okay"><h3>現在できること</h3><div class="status-grid" aria-label="現在のステータス"><div class="status">AI変更案生成<strong>✅ 対応済み</strong></div><div class="status">差分・validation<strong>✅ 対応済み</strong></div><div class="status">新規作成<strong>✅ 検証済み</strong></div><div class="status">検証用PUT更新<strong>✅ 検証済み</strong></div></div></div><div class="scope-box out"><h3>対象外</h3><ul><li>本番レシピへの反映</li><li>レシピのstart / stop</li><li>delete / force_run / reset_trigger</li><li>人間レビューの省略</li></ul></div></div></section>
+<section id="concept"><h2>全体の仕組み</h2><p class="section-intro"><span class="actor ai">AI/Cline</span> が変更案を支援し、<span class="actor harness-actor">Harness</span> が機械的に検証し、<span class="actor human">人</span> が最終判断します。Workatoを変更するのは最後のAPPLYだけです。</p><div class="harness"><pre class="tree"><code>既存レシピ
+   ↓ 読み取り
+AI/Cline + 人が単一mapping変更profileを作成
+   ↓
+Harnessが差分・validationを生成
+   ↓
+Browser Reviewで変更・安全性・確認場所・rollbackを確認
+   ↓
+停止中の検証用レシピへ反映
+   ↓
+Workato画面で最終確認</code></pre><div class="internal"><h3>Phase 3 · 単一mapping</h3><p>変更依頼をローカルprofileへ整理し、既存stepの1 inputだけをprepareで検証、レビュー後に共通applyで反映します。</p><p><strong>本番反映は未対応です。</strong></p></div></div></section>
+<section id="three-actions"><h2>日常利用で覚えるのは、この3操作</h2><p class="section-intro">目的と仕組みを理解したら、通常利用者は内部スクリプト番号を覚える必要はありません。共通入口から「確認 → 準備 → 適用」の順に進みます。</p><div class="command-grid">
+<article class="command-card"><span class="number">1 · STATUS</span><h3>現在作業可能かを確認</h3><code>pwsh scripts/workato-ai.ps1 status</code><p class="impact">API通信なし</p></article>
+<article class="command-card"><span class="number">2 · PREPARE</span><h3>AI変更案の差分と安全性を検証</h3><code>pwsh scripts/workato-ai.ps1 prepare-basic</code><p class="impact">API通信なし</p></article>
+<article class="command-card"><span class="number">3 · APPLY</span><h3>検証済み変更を検証用レシピへ反映</h3><code>pwsh scripts/workato-ai.ps1 apply-basic</code><p class="impact api">明示承認後にAPI通信あり</p></article>
+</div></section>
+<section id="workflow"><h2>誰が・何をするか：担当別レーン</h2><p class="section-intro">横方向が時間の流れ、縦方向が担当です。各セルの番号は後続のスクリプト一覧と対応します。日常操作は太字の共通入口を使用します。</p><div class="lane-legend"><span class="lane-key human">人</span><span class="lane-key ai">AI/Cline</span><span class="lane-key harness-actor">Harness</span><span class="lane-key workato">Workato</span></div>
+<div class="swimlane" role="table" aria-label="担当別の運用フロー">
+<div class="lane-head">担当＼工程</div><div class="phase-head">1 取得</div><div class="phase-head">2 変更案</div><div class="phase-head">3 事前検証</div><div class="phase-head">4 レビュー</div><div class="phase-head">5 反映</div><div class="phase-head">6 最終確認</div>
+<div class="lane-name human">人</div><div class="lane-cell active"><strong>対象を選ぶ</strong><small>初期セットアップ時に対象・配置先を確認</small></div><div class="lane-cell active"><strong>AIへ意図を伝える</strong><small>変更範囲を小さく指定</small></div><div class="lane-cell"></div><div class="lane-cell active"><strong>Browser Review</strong><small>Streamlitで変更・安全性・確認場所・rollbackを判断</small></div><div class="lane-cell active"><strong>APPLYと入力</strong><small>明示承認する</small></div><div class="lane-cell active"><strong>Workato画面で確認</strong></div>
+<div class="lane-name ai">AI/Cline</div><div class="lane-cell"></div><div class="lane-cell active"><strong>変更profileを生成</strong><small>目的・1 path・前後値・価値・rollbackを整理</small><span class="script-ref">Phase 3 · single mapping</span></div><div class="lane-cell"></div><div class="lane-cell active"><strong>レビューを支援</strong><small>差分の意味を説明</small></div><div class="lane-cell"></div><div class="lane-cell"></div>
+<div class="lane-name harness-actor">Harness</div><div class="lane-cell active"><strong>既存レシピを取得</strong><small>code/configを保存</small><span class="script-ref">04 EXPORT</span></div><div class="lane-cell"></div><div class="lane-cell active"><strong>1項目差分・validation</strong><small>許可外差分は通信前FAIL</small><span class="script-ref">ENTRY prepare-basic → 07</span></div><div class="lane-cell active"><strong>read-only UI</strong><small>validationを正本にローカル成果物を安全表示</small><span class="script-ref">app/review_app.py</span></div><div class="lane-cell active"><strong>安全ガード確認・PUT</strong><small>before/result/afterと事後差分を検証</small><span class="script-ref">ENTRY apply-basic → 08</span></div><div class="lane-cell"></div>
+<div class="lane-name workato">Workato</div><div class="lane-cell active"><strong>既存レシピ</strong><small>GETされる・変更なし</small></div><div class="lane-cell"></div><div class="lane-cell"></div><div class="lane-cell"></div><div class="lane-cell active"><strong>検証用レシピ</strong><small>承認後だけPUT</small></div><div class="lane-cell active"><strong>画面に結果を表示</strong></div>
+</div><div class="setup-flow"><strong>初期セットアップ用 internal building blocks:</strong><span>01 CHECK</span><span>02 DISCOVER</span><span>03 SETUP</span><span>04 EXPORT</span><span>05 CREATE</span><span>06 CREATE-AI</span></div><p class="foundation-note"><strong>全工程を支えるもの:</strong> 00 SAFETYがGit・機密情報を検査し、_commonが共通設定・API・安全ガードを提供します。日常利用者はENTRY（workato-ai.ps1）から07/08を間接的に使います。</p></section>
+<section id="harness-map"><h2>ユーザー操作と内部Harness</h2><div class="harness"><pre class="tree"><code>workato-ai.ps1  [ENTRY]
+├─ status
+├─ prepare-basic
+│  ├─ 07_prepare_update_code.ps1
+│  └─ Browser Review (Streamlit / API通信なし)
+└─ apply-basic
+   └─ 08_update_generated_recipe.ps1</code></pre><div class="internal"><h3>01〜06 = internal building blocks</h3><p>初期セットアップ、既存レシピ取得、新規作成、AI変更案の検証用レシピ作成を担います。通常利用者が直接覚える入口ではありません。</p><p><strong>通常利用者が直接使うのは、原則 <code>workato-ai.ps1</code> のみです。</strong></p></div></div></section>
+<section id="scripts"><h2>スクリプト役割ラベル</h2><p class="muted">API通信・Workato変更を伴う内部スクリプトは、セットアップまたはトラブルシュート時だけ契約を確認して使用します。</p><div class="table-wrap"><table><thead><tr><th>番号</th><th>ラベル</th><th>役割</th><th>API通信</th><th>Workato変更</th><th>通常利用者が直接使うか</th></tr></thead><tbody>
+<tr><td>00</td><td><span class="label">SAFETY</span></td><td>Git・機密情報チェック</td><td class="no">なし</td><td class="no">なし</td><td>いいえ</td></tr>
+<tr><td>01</td><td><span class="label">CHECK</span></td><td>Workato API認証確認</td><td class="yes">GET</td><td class="no">なし</td><td>いいえ</td></tr>
+<tr><td>02</td><td><span class="label">DISCOVER</span></td><td>Project一覧取得</td><td class="yes">GET</td><td class="no">なし</td><td>いいえ</td></tr>
+<tr><td>03</td><td><span class="label">SETUP</span></td><td>検証用Sandboxフォルダ作成</td><td class="yes">POST</td><td class="change">フォルダ新規作成</td><td>いいえ</td></tr>
+<tr><td>04</td><td><span class="label">EXPORT</span></td><td>既存レシピのcode/config取得</td><td class="yes">GET</td><td class="no">なし</td><td>いいえ</td></tr>
+<tr><td>05</td><td><span class="label">CREATE</span></td><td>seed codeから新規レシピ作成</td><td class="yes">POST</td><td class="change">検証用を新規作成</td><td>いいえ</td></tr>
+<tr><td>06</td><td><span class="label">CREATE-AI</span></td><td>AI修正版codeから新規レシピ作成</td><td class="yes">POST</td><td class="change">検証用を新規作成</td><td>いいえ</td></tr>
+<tr><td>07</td><td><span class="label">PREPARE</span></td><td>PUT用変更差分・validation生成</td><td class="no">なし</td><td class="no">なし</td><td>入口から使用</td></tr>
+<tr><td>08</td><td><span class="label">APPLY</span></td><td>検証済みcodeを安全PUT</td><td class="yes">GET / PUT</td><td class="change">検証用PUT</td><td>入口から使用</td></tr>
+<tr><td>_common</td><td><span class="label">COMMON</span></td><td>共通設定・API・安全ガード</td><td>呼出元による</td><td>呼出元による</td><td>いいえ</td></tr>
+<tr><td>workato-ai</td><td><span class="label">ENTRY</span></td><td>利用者向け共通入口</td><td>操作による</td><td>applyのみ</td><td><strong>はい（原則これだけ）</strong></td></tr>
+</tbody></table></div></section>
+<section id="impact"><h2>操作別の影響</h2><div class="table-wrap"><table><thead><tr><th>操作</th><th>API通信</th><th>Workato変更</th><th>人間承認</th><th>主な成果</th></tr></thead><tbody><tr><td><code>status</code></td><td class="no">なし</td><td class="no">なし</td><td>不要</td><td>作業可能状態</td></tr><tr><td><code>prepare-basic</code></td><td class="no">なし</td><td class="no">なし</td><td>不要</td><td>diff / validation</td></tr><tr><td><code>apply-basic</code></td><td class="yes">あり</td><td class="change">検証用PUT</td><td><code>APPLY</code>入力</td><td>before / result / after</td></tr></tbody></table></div></section>
+<section id="decision-guide"><h2>迷ったときの判断ガイド</h2><ol class="decision"><li>まずstatus</li><li>missing/conflictなら設定を直す</li><li>presentならprepare-basic</li><li>Browser Reviewを開く</li><li>問題なければapply-basic</li><li>Workato画面で最終確認</li></ol><p class="muted">Browser Reviewは既存validationを正本とするread-only画面で、API通信しません。apply-basicは検証用レシピだけを対象とし、APPLY以外の入力ではAPI通信せず中止します。本番反映、start / stop / delete / force_run / reset_triggerは対象外です。</p></section>
+<section id="documents"><h2>関連ドキュメント</h2><nav class="links"><a href="../README.md">README / Quick Start</a><a href="backlog.md">Backlog原本</a><a href="harness_contract.md">Harness contract</a><a href="../skills/workato-recipe-ai-foundation/SKILL.md">AI/Cline Skill</a><a href="security.md">Security</a></nav></section>
+</main><footer>ローカル閲覧専用・外部ライブラリ不使用。機密値、環境固有情報、個別実行結果は含みません。</footer></div></body></html>
