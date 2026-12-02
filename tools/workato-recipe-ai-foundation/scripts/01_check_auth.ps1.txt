@@ -1,0 +1,9 @@
+[CmdletBinding()]
+param()
+
+. (Join-Path $PSScriptRoot '_common.ps1')
+
+$context = Initialize-WorkatoContext
+Write-Host 'Workato API認証を確認しています（トークンは表示しません）...'
+$null = Invoke-WorkatoApi -Context $context -Method GET -Path '/api/users/me'
+Write-Host '認証に成功しました。'

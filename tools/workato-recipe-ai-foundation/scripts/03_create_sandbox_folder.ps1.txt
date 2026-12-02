@@ -1,0 +1,22 @@
+[CmdletBinding()]
+param(
+    [string]$Name = "Cline Workato API PoC $(Get-Date -Format 'yyyyMMdd-HHmmss')"
+)
+
+. (Join-Path $PSScriptRoot '_common.ps1')
+
+$context = Initialize-WorkatoContext
+$parentFolderId = Get-RequiredEnvironmentVariable 'WORKATO_PARENT_FOLDER_ID'
+$outputPath = Join-Path $context.OutputDirectory 'sandbox_folder.json'
+
+if (Test-Path -LiteralPath $outputPath) {
+    throw "安全のため既存の sandbox_folder.json がある場合は再作成しません。対象を確認し、再実行時は手動でファイルを退避してください: $outputPath"
+}
+
+$body = @{
+    name = $Name
+    parent_id = $parentFolderId
+}
+$response = Invoke-WorkatoApi -Context $context -Method POST -Path '/api/folders' -Body $body
+Write-JsonFile -Value $response -Path $outputPath
+Write-Host "検証用フォルダを新規作成し、結果を保存しました: $outputPath"
