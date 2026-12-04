@@ -1,0 +1,10 @@
+def _build_llm_success_evidence(self, work_item: dict, llm_response: Any) -> list[str]:
+    acceptance_criteria = work_item.get("acceptance_criteria", [])
+    return [
+        f"work_item:{work_item.get('id')}",
+        f"acceptance_criteria:{len(acceptance_criteria)}",
+        "llm_mapped:sprint5_patch4",
+        f"llm_provider:{llm_response.provider}",
+        f"llm_model:{llm_response.model}",
+        f"llm_mode:{llm_response.mode}",
+    ]
